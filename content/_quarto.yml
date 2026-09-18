@@ -1,0 +1,17 @@
+project:
+  type: manuscript
+  output-dir: .render
+
+lang: es
+
+manuscript:
+  article: index.qmd
+
+format:
+  pdf: default
+
+execute:
+  freeze: true
+
+
+
