@@ -1,5 +1,5 @@
 # Byte-compiled / optimized / DLL files
-__pycache__/
+**/__pycache__/
 *.py[codz]
 *$py.class
 
@@ -225,3 +225,10 @@ __marimo__/
 
 
 **/research/**
+
+# Proyecto: datos descargados por los notebooks de experiments/
+data/
+
+# La regla genérica "lib/" de este .gitignore también capturaría experiments/lib/
+!experiments/lib/
+!experiments/lib/**
