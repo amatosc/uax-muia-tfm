@@ -6,6 +6,8 @@ authors:
     roles: writing
     corresponding: true
 bibliography: references.bib
+csl: apa.csl
+citeproc: true
 ---
 
 {{< include _sections/intro.qmd >}}
