@@ -12,4 +12,4 @@ citeproc: true
 
 {{< include _sections/intro.qmd >}}
 
-{{< include _sections/sota.qmd >}}
+{{< include _sections/goals.qmd >}}
