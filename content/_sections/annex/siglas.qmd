@@ -1,0 +1,11 @@
+## Anexo A. Siglas {.unnumbered}
+
+- **ML**: Machine Learning
+- **DL**: Deep Learning
+- **IA**: Inteligencia Artificial
+- **HME**: Hipótesis de los Mercados Eficientes
+- **LSTM**: Long Short-Term Memory
+- **RN**: Redes Neuronales
+- **MSE**: Mean Squared Error
+- **MAE**: Mean Absolute Error
+- **RMSE**: Root Mean Squared Error

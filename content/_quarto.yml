@@ -8,7 +8,11 @@ manuscript:
   article: index.qmd
 
 format:
-  pdf: default
+  pdf:
+    toc-title: Índice
+    toc: true
+    toc-depth: 3
+    number-sections: true
 
 execute:
   freeze: true

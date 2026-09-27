@@ -1,0 +1,31 @@
+# Objetivos del TFM {#sec-objetivos}
+
+El capítulo anterior ha argumentado que el estancamiento de la predicción de tendencias con ML no se explica solo por el modelo, sino por la forma de plantear la tarea. Bajo esa etiqueta común conviven además cuatro problemas distintos —de representación, de optimización, de decisión y de estabilidad— cuyas soluciones no se han evaluado juntas. De ese diagnóstico se derivan los objetivos de este trabajo, que se formulan a continuación en dos niveles: un objetivo general, que fija el propósito del estudio, y un conjunto de objetivos específicos, que lo descomponen en metas concretas y verificables.
+
+## Objetivo general {#sec-objetivo-general}
+
+Construir y evaluar un modelo de predicción de tendencias de mercado que incorpore cuatro componentes, uno por cada problema identificado: un etiquetado sensible al coste y al recorrido del precio, una función de pérdida alineada con la utilidad económica, un mecanismo de abstención y una estrategia de adaptación a los cambios de régimen. Mediante un estudio de ablación, medir cuánto aporta cada componente por separado frente a una línea base representativa del enfoque dominante, así como si sus efectos se suman, se solapan o se estorban entre sí.
+
+La finalidad última no es proponer una arquitectura nueva, sino localizar dónde reside realmente el margen de mejora en esta tarea: en cómo se define lo que se quiere predecir, en cómo se penalizan los errores, en la capacidad del modelo para no pronunciarse cuando carece de evidencia o en su capacidad de reajustarse cuando el mercado cambia de fase.
+
+## Objetivos específicos {#sec-objetivos-especificos}
+
+**OE1. Establecer una línea base sólida y reproducible.** Implementar el enfoque que predomina en la literatura —clasificación binaria del signo del retorno, modelo secuencial, entrenamiento estático y entropía cruzada estándar— y evaluarlo desde el principio con el mismo protocolo riguroso que se aplicará al resto de configuraciones. Sin esta referencia, cualquier mejora posterior sería imposible de interpretar.
+
+**OE2. Diseñar e integrar los componentes de etiquetado y de función de pérdida.** Sustituir la etiqueta binaria por un esquema de triple barrera de tres clases —alcista, bajista y lateral—, con barreras ajustadas a la volatilidad local, de modo que la definición de tendencia incorpore desde el origen cuánto debe moverse el precio para que una operación compense sus costes [@lopezdeprado2018reasons]. Sobre estas etiquetas, incorporar una función de pérdida que pondere cada observación según la magnitud del movimiento asociado, en lugar de penalizar por igual errores que no cuestan lo mismo.
+
+**OE3. Implementar y comparar dos mecanismos de abstención.** Dotar al modelo de la opción de no pronunciarse por dos vías: filtrando sus predicciones por un umbral de confianza tras el entrenamiento [@geifman2017selective] o aprendiendo el rechazo dentro de la propia arquitectura [@geifman2019selectivenet], y comparar ambas mediante la curva riesgo-cobertura. Este objetivo incluye analizar la relación entre abstención y clase lateral: la lateralidad es un estado del mercado que el modelo puede predecir con plena confianza, mientras que la abstención es una decisión del modelo ante la duda [@chalkidis2021trading], y se trata de determinar si ambos mecanismos son necesarios o si uno hace redundante al otro.
+
+**OE4. Incorporar un mecanismo de adaptación a los cambios de régimen (condicional).** Integrar una estrategia que detecte cuándo el mercado ha cambiado de fase y reajuste el modelo en consecuencia [@zhao2023doubleadapt], y compararla con la alternativa simple de reentrenar a intervalos fijos. Este objetivo tiene carácter condicional: su alcance dependerá del tiempo disponible una vez completados los anteriores. Si no llegara a abordarse, la escalera de ablación se cerraría en el componente de abstención y la adaptación quedaría como línea de trabajo futuro.
+
+**OE5. Ejecutar el estudio de ablación.** Evaluar las configuraciones de la escalera línea base → +etiquetado → +pérdida → +abstención → +adaptación, junto con las ablaciones inversas, que retiran un único componente del modelo completo para detectar si alguno es prescindible. El objetivo es estimar la contribución marginal de cada pieza y sus interacciones, con especial atención al posible solapamiento entre los tres primeros componentes, que incorporan la estructura de costes por caminos distintos.
+
+**OE6. Controlar el efecto de la complejidad del modelo.** Mantener fija la arquitectura base a lo largo de la escalera y complementar el estudio con un modelo de control basado en *gradient boosting*, con el fin de descartar que las ganancias observadas provengan de una mayor capacidad del modelo y no de una tarea mejor planteada.
+
+**OE7. Verificar la robustez estadística de las mejoras.** Exigir que toda ganancia observada se sostenga con varias semillas de inicialización, supere contrastes de significación frente a las referencias y se mantenga en regímenes de mercado distintos. Dado que se comparan múltiples configuraciones sobre los mismos datos, los resultados se corregirán por el sesgo de selección asociado a la búsqueda [@bailey2014deflated].
+
+**OE8. Contrastar las métricas de clasificación con la utilidad económica.** Evaluar cada configuración tanto con métricas de clasificación como con su utilidad económica neta de comisiones y deslizamiento, y comprobar si el orden en que quedan según unas y otras coincide. Es plausible que no lo haga —un modelo puede acertar más veces y ganar menos si falla precisamente en los movimientos amplios—, y caracterizar esa divergencia constituye un resultado en sí mismo.
+
+## Criterio de éxito {#sec-criterio-exito}
+
+El trabajo se considerará exitoso si el modelo resultante supera a la línea base y a las demás referencias sobre la misma tarea con significación estadística y en términos de utilidad económica neta de costes de transacción. Conviene subrayar, no obstante, que el diseño en forma de ablación garantiza resultados útiles con independencia del desenlace: cada componente produce una medición, y constatar que uno no aporta o que se solapa con otro es también un hallazgo sobre dónde no reside el margen de mejora.
