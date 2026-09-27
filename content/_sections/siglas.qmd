@@ -1,0 +1,9 @@
+## Anexo A. Siglas {.appendix}
+
+- **ML**: Machine Learning
+- **DL**: Deep Learning
+- **LSTM**: Long Short-Term Memory
+- **RN**: Redes Neuronales
+- **MSE**: Mean Squared Error
+- **MAE**: Mean Absolute Error
+- **RMSE**: Root Mean Squared Error

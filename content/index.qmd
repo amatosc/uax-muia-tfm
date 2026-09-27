@@ -2,14 +2,17 @@
 title: Predicción de tendencias de mercado bajo ruido extremo
 authors:
   - name: Alejandro Matos Caballero
-    affiliation: Universidad Alfonso X el Sabio
+    affiliation: Universidad Alfonso X El Sabio
     roles: writing
     corresponding: true
 bibliography: references.bib
 csl: apa.csl
 citeproc: true
+license: CC BY-NC-ND
 ---
 
 {{< include _sections/intro.qmd >}}
 
 {{< include _sections/goals.qmd >}}
+
+{{< include _sections/siglas.qmd >}}
