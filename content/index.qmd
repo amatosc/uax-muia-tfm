@@ -15,4 +15,6 @@ license: CC BY-NC-ND
 
 {{< include _sections/goals.qmd >}}
 
+{{< include _sections/references.qmd >}}
+
 {{< include _sections/annex.qmd >}}
