@@ -189,3 +189,6 @@ __marimo__/
 # La regla genérica "lib/" de este .gitignore también capturaría experiments/lib/
 !experiments/lib/
 !experiments/lib/**
+
+# ...pero el bytecode compilado dentro de experiments/lib/ debe seguir ignorado
+experiments/lib/**/__pycache__/
