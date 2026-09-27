@@ -254,7 +254,7 @@ def merge_cached_csvs(symbol: str, frequency: str, provider: str, cache_dir: Pat
     frames = []
     for path in cache_paths:
         cached_df = pd.read_csv(path)
-        cached_df["timestamp"] = pd.to_datetime(cached_df["timestamp"])
+        cached_df["timestamp"] = pd.to_datetime(cached_df["timestamp"], utc=True)
         frames.append(cached_df)
 
     merged = pd.concat(frames, ignore_index=True)
