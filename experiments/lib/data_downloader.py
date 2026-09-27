@@ -208,14 +208,71 @@ def save_ohlcv_csv(df: pd.DataFrame, symbol: str, frequency: str, provider: str,
     return path
 
 
+def save_ohlcv_cache_csv(
+    df: pd.DataFrame,
+    symbol: str,
+    frequency: str,
+    provider: str,
+    cache_dir: Path,
+    run_date: str | None = None,
+) -> Path:
+    """Guarda una instantánea fechada de `df` en el caché.
+
+    Ruta: `<cache_dir>/<symbol>/<frequency>/<YYYYMMDD>_<symbol>_<frequency>_<provider>.csv`,
+    donde `YYYYMMDD` es la fecha de la ejecución (no la de los datos). Ejecutar la
+    descarga en días distintos va dejando una instantánea por día; `merge_cached_csvs`
+    las combina para reconstruir un histórico más largo del que da cualquier
+    descarga individual (relevante sobre todo para frecuencias intradía y para
+    Alpha Vantage daily en el free tier).
+
+    Si ya existe una instantánea para `run_date`, se sobrescribe (una ejecución
+    adicional el mismo día no aporta una instantánea nueva).
+    """
+    run_date = run_date or pd.Timestamp.today().strftime("%Y%m%d")
+    target_dir = Path(cache_dir) / symbol / frequency
+    target_dir.mkdir(parents=True, exist_ok=True)
+    path = target_dir / f"{run_date}_{symbol}_{frequency}_{provider}.csv"
+    df.to_csv(path, index=False)
+    return path
+
+
+def merge_cached_csvs(symbol: str, frequency: str, provider: str, cache_dir: Path) -> pd.DataFrame:
+    """Combina todas las instantáneas cacheadas de `symbol`/`frequency`/`provider`.
+
+    Lee todos los ficheros `<cache_dir>/<symbol>/<frequency>/*_<symbol>_<frequency>_<provider>.csv`,
+    los concatena y elimina duplicados por `timestamp`. Los ficheros se ordenan por el
+    prefijo `YYYYMMDD` (orden cronológico de descarga), y `keep="last"` hace que, ante
+    solapamiento entre instantáneas, gane siempre la versión descargada más recientemente.
+    """
+    target_dir = Path(cache_dir) / symbol / frequency
+    cache_paths = sorted(target_dir.glob(f"*_{symbol}_{frequency}_{provider}.csv"))
+    if not cache_paths:
+        raise RuntimeError(
+            f"No hay instantáneas cacheadas para {symbol}/{frequency}/{provider} en {target_dir}"
+        )
+
+    frames = []
+    for path in cache_paths:
+        cached_df = pd.read_csv(path)
+        cached_df["timestamp"] = pd.to_datetime(cached_df["timestamp"])
+        frames.append(cached_df)
+
+    merged = pd.concat(frames, ignore_index=True)
+    merged = merged.drop_duplicates(subset="timestamp", keep="last")
+    return merged.sort_values("timestamp").reset_index(drop=True)[OHLCV_COLUMNS]
+
+
 def download_history(
     symbol: str,
     frequency: str,
     provider: str,
     output_dir: Path,
+    cache_dir: Path,
     api_key: str | None = None,
 ) -> Path:
-    """Descarga el histórico de `symbol`/`frequency` desde `provider` y lo guarda en CSV."""
+    """Descarga el histórico de `symbol`/`frequency` desde `provider`, lo cachea con
+    fecha de ejecución y guarda en `output_dir` el merge de todas las instantáneas
+    cacheadas hasta la fecha."""
     if frequency not in FREQUENCIES:
         raise ValueError(f"Frecuencia no soportada: {frequency!r}. Usa una de {list(FREQUENCIES)}")
 
@@ -231,4 +288,6 @@ def download_history(
     if df.empty:
         raise RuntimeError(f"No se han obtenido datos para {symbol}/{frequency} vía {provider}")
 
-    return save_ohlcv_csv(df, symbol, frequency, provider, output_dir)
+    save_ohlcv_cache_csv(df, symbol, frequency, provider, cache_dir)
+    merged = merge_cached_csvs(symbol, frequency, provider, cache_dir)
+    return save_ohlcv_csv(merged, symbol, frequency, provider, output_dir)
