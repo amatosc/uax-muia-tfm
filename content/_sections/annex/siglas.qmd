@@ -1,4 +1,4 @@
-## Anexo A. Siglas {.appendix}
+## Anexo A. Siglas {.unnumbered}
 
 - **ML**: Machine Learning
 - **DL**: Deep Learning

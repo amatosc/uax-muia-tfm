@@ -3,7 +3,7 @@
 
 Deriva el orden real de lectura del manuscrito siguiendo los `{{< include >}}`
 de content/index.qmd, localiza dónde se define y se usa cada sigla, y lo
-cruza con el anexo (content/_sections/siglas.qmd) para que Claude nunca
+cruza con el anexo (content/_sections/annex/siglas.qmd) para que Claude nunca
 tenga que adivinar si una sigla está definida, duplicada, usada antes de
 tiempo o ausente del anexo.
 
@@ -43,9 +43,16 @@ def looks_spanish(term: str) -> bool:
 
 def resolve_order(index_path: Path) -> tuple[list[Path], set[Path]]:
     """DFS por los `{{< include >}}` a partir de index.qmd. Devuelve
-    (orden_de_lectura, ficheros_visitados)."""
+    (orden_de_lectura, ficheros_visitados).
+
+    Quarto resuelve las rutas de `{{< include >}}` (incluso las anidadas,
+    dentro de un fichero que a su vez fue incluido) relativas al directorio
+    del documento raíz, no al directorio del fichero que contiene el
+    include. Replicamos ese comportamiento aquí para que el orden de
+    lectura coincida con el que realmente usa el render."""
     order: list[Path] = []
     visited: set[Path] = set()
+    root_dir = index_path.resolve().parent
 
     def dfs(path: Path) -> None:
         resolved = path.resolve()
@@ -55,7 +62,7 @@ def resolve_order(index_path: Path) -> tuple[list[Path], set[Path]]:
         order.append(resolved)
         text = resolved.read_text(encoding="utf-8")
         for match in INCLUDE_RE.finditer(text):
-            dfs(resolved.parent / match.group(1))
+            dfs(root_dir / match.group(1))
 
     dfs(index_path)
     return order, visited
@@ -309,7 +316,7 @@ def main() -> int:
     default_root = Path(__file__).resolve().parents[4]
     parser.add_argument("--root", type=Path, default=default_root)
     parser.add_argument("--index", type=Path, default=Path("content/index.qmd"))
-    parser.add_argument("--annex", type=Path, default=Path("content/_sections/siglas.qmd"))
+    parser.add_argument("--annex", type=Path, default=Path("content/_sections/annex/siglas.qmd"))
     parser.add_argument("--acronym", type=str, default=None)
     parser.add_argument("--format", choices=["json", "text"], default="json")
     args = parser.parse_args()
