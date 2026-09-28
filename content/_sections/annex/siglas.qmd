@@ -9,3 +9,14 @@
 - **MSE**: Mean Squared Error
 - **MAE**: Mean Absolute Error
 - **RMSE**: Root Mean Squared Error
+- **GRU**: Gated Recurrent Unit
+- **CUSUM**: Sumas acumuladas (Cumulative Sum)
+- **DDM**: Drift Detection Method
+- **ADWIN**: Adaptive Windowing
+- **MAML**: Model-Agnostic Meta-Learning
+- **CPCV**: Combinatorial Purged Cross-Validation
+- **PBO**: Probabilidad de *overfitting* del backtest (Probability of Backtest Overfitting)
+- **DSR**: Deflated Sharpe Ratio
+- **MCC**: Coeficiente de correlación de Matthews (Matthews Correlation Coefficient)
+- **RNN**: Recurrent Neural Networks
+- **CNN**: Convolution Neural Networks
