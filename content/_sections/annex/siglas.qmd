@@ -13,7 +13,7 @@
 - **ADWIN**: Adaptive Windowing
 - **MAML**: Model-Agnostic Meta-Learning
 - **CPCV**: Combinatorial Purged Cross-Validation
-- **PBO**: Probabilidad de *overfitting* del backtest (Probability of Backtest Overfitting)
+- **PBO**: Probabilidad de sobreajuste del backtest (Probability of Backtest Overfitting)
 - **DSR**: Deflated Sharpe Ratio
 - **MCC**: Coeficiente de correlación de Matthews (Matthews Correlation Coefficient)
 - **RNN**: Recurrent Neural Networks
