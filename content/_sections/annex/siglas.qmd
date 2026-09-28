@@ -18,3 +18,6 @@
 - **MCC**: Coeficiente de correlación de Matthews (Matthews Correlation Coefficient)
 - **RNN**: Recurrent Neural Networks
 - **CNN**: Convolutional Neural Networks
+- **ARIMA**: AutoRegressive Integrated Moving Average
+- **ARCH**: AutoRegressive Conditional Heteroskedasticity
+- **GARCH**: Generalized AutoRegressive Conditional Heteroskedasticity
