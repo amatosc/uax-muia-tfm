@@ -1,5 +1,6 @@
 ## Anexo A. Siglas {.unnumbered}
 
+- **TFM**: Trabajo Fin de Máster
 - **ML**: Machine Learning
 - **DL**: Deep Learning
 - **IA**: Inteligencia Artificial
