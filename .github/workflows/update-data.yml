@@ -42,7 +42,7 @@ jobs:
             --output-dir "$RUNNER_TEMP" download_market_data.ipynb
           # El notebook captura las excepciones por descarga y sigue; se comprueba
           # la salida ejecutada para no abrir una PR con datos parciales.
-          python - <<'PY'
+          uv run python - <<'PY'
           import json
           import os
           import sys
