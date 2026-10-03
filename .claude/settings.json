@@ -1,5 +1,18 @@
 {
   "permissions": {
     "deny": ["Read(./artefacts/Propuesta temática TFM.docx)"]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tracker-status.sh 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }
