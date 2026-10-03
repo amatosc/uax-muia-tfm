@@ -1,0 +1,65 @@
+name: Update data
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # lunes 06:00 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      # .cache/ no está versionada: sin esto, el merge solo vería la descarga de hoy
+      # y sobrescribiría el histórico acumulado en data/. El prefijo 00000000 ordena
+      # la semilla primero, así que ante solapamiento gana la descarga nueva.
+      - name: Seed cache from committed data
+        run: |
+          find data -type f -name '*.csv' | while read -r f; do
+            rel="${f#data/}"
+            dir="$(dirname "$rel")"
+            name="$(basename "$rel")"
+            mkdir -p ".cache/data/$dir"
+            cp "$f" ".cache/data/$dir/00000000_$name"
+          done
+
+      - name: Download market data
+        working-directory: experiments
+        env:
+          ALPHA_VANTAGE_KEY: ${{ secrets.ALPHA_VANTAGE_KEY }}
+        run: |
+          uv run jupyter nbconvert --to notebook --execute \
+            --output-dir "$RUNNER_TEMP" download_market_data.ipynb
+          # El notebook captura las excepciones por descarga y sigue; se comprueba
+          # el resultado ejecutado para no abrir una PR con datos parciales.
+          if grep -q '"ERROR ' "$RUNNER_TEMP/download_market_data.ipynb"; then
+            grep -o 'ERROR [^"]*' "$RUNNER_TEMP/download_market_data.ipynb"
+            exit 1
+          fi
+
+      - name: Get date
+        id: date
+        run: echo "today=$(date +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          add-paths: data/
+          branch: chore/update-data
+          delete-branch: true
+          commit-message: "Update data"
+          title: "Update data (${{ steps.date.outputs.today }})"
+          body: |
+            Actualización automática de `data/` mediante `experiments/download_market_data.ipynb`.
+
+            Lanzada por: `${{ github.event_name }}`.
