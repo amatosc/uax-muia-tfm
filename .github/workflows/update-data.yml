@@ -41,11 +41,32 @@ jobs:
           uv run jupyter nbconvert --to notebook --execute \
             --output-dir "$RUNNER_TEMP" download_market_data.ipynb
           # El notebook captura las excepciones por descarga y sigue; se comprueba
-          # el resultado ejecutado para no abrir una PR con datos parciales.
-          if grep -q '"ERROR ' "$RUNNER_TEMP/download_market_data.ipynb"; then
-            grep -o 'ERROR [^"]*' "$RUNNER_TEMP/download_market_data.ipynb"
-            exit 1
-          fi
+          # la salida ejecutada para no abrir una PR con datos parciales.
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          notebook = Path(os.environ["RUNNER_TEMP"]) / "download_market_data.ipynb"
+          cells = json.loads(notebook.read_text())["cells"]
+          errors = []
+
+          for cell in cells:
+              for output in cell.get("outputs", []):
+                  text = output.get("text")
+                  if text is None:
+                      continue
+                  if isinstance(text, str):
+                      lines = text.splitlines()
+                  else:
+                      lines = "".join(text).splitlines()
+                  errors.extend(line for line in lines if line.startswith("ERROR "))
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          PY
 
       - name: Get date
         id: date
