@@ -26,6 +26,14 @@ FREQUENCIES = {
 
 OHLCV_COLUMNS = ["timestamp", "open", "high", "low", "close", "volume"]
 
+
+class NoDataError(RuntimeError):
+    """El proveedor responde sin datos para el símbolo (p. ej., empresa deslistada).
+
+    Se distingue de los errores transitorios (límite de peticiones, red) para no
+    reintentar descargas que nunca van a devolver datos.
+    """
+
 # El free tier de Alpha Vantage rechaza ráfagas de más de ~1 petición/segundo; se
 # throttlea aquí de forma centralizada para que ninguna ruta (daily, retry, slices
 # intradía) pueda dispararla por accidente.
@@ -286,7 +294,7 @@ def download_history(
         raise ValueError(f"Proveedor no soportado: {provider!r}. Usa 'yfinance' o 'alpha_vantage'")
 
     if df.empty:
-        raise RuntimeError(f"No se han obtenido datos para {symbol}/{frequency} vía {provider}")
+        raise NoDataError(f"No se han obtenido datos para {symbol}/{frequency} vía {provider}")
 
     save_ohlcv_cache_csv(df, symbol, frequency, provider, cache_dir)
     merged = merge_cached_csvs(symbol, frequency, provider, cache_dir)

@@ -1,8 +1,8 @@
 # Seguimiento: capítulo «Marco metodológico»
 
 - **Última actualización:** 2026-10-04
-- **Fase actual:** Fase 0 (decisiones)
-- **Resumen:** Fase 1 completada (esqueleto, introducción y S2 en borrador, pendientes de revisión del autor). Para avanzar hacen falta las decisiones D1–D4, D6–D8 y D10–D12.
+- **Fase actual:** Fase 2 (datos)
+- **Resumen:** Fase 1 completada (S2 pendiente de revisión del autor). D1, D2 y D3 cerradas. D1 revisada para mitigar el sesgo de supervivencia: universo con todos los miembros del S&P 500 desde 1996, configurado a mano en `experiments/config.json` (1.205 tickers con sus ventanas de pertenencia); 765 (503 actuales + 262 antiguos) con datos en `data/raw/`. Siguiente: filtro por pertenencia en el procesado (T2.2 → `data/processed/`), adaptar el EDA y redactar S1 (T2.4). Siguen pendientes D4, D6–D8 y D10–D12.
 - **Fichero del capítulo:** [`content/_sections/methodology.qmd`](../content/_sections/methodology.qmd)
 
 **Leyenda:** ⬜ pendiente · 🔄 en curso · ✅ hecho · ⛔ bloqueado · ⏸️ aplazado
@@ -34,10 +34,10 @@
 | D0c | Alcance de OE4 | Condicional / excluir / obligatorio | Condicional | ✅ Se diseña y queda marcado como condicional | 2026-10-03 |
 | D0d | Orden de las secciones S1 y S2 | Mantener el de la plantilla / preguntas antes que datos | Preguntas antes que datos | ✅ S2 (preguntas) antes que S1 (datos); los IDs S1/S2 se conservan | 2026-10-04 |
 | D0e | Declaración del enfoque de la investigación | Párrafo en la introducción del capítulo / solo en el resumen | Una frase en la introducción del capítulo | ✅ Solo en el resumen (abstract); queda un comentario en `methodology.qmd` | 2026-10-04 |
-| D1 | Universo concreto | ~30 componentes del DJIA + índice / ETF sectoriales / mezcla | 30 componentes del DJIA + ^DJI; el sesgo de supervivencia se declara como limitación | ⬜ | |
-| D2 | Periodo de la muestra | Inicio en 2000 / máximo común / otro | 2000-01-01 → última sesión disponible (cubre 2000–02, 2008, 2020 y 2022) | ⬜ | |
-| D3 | Modelo conjunto o por activo | Conjunto / por activo | Conjunto, con *features* normalizadas por activo | ⬜ | |
-| D4 | *Features* y ventana | Solo OHLCV / OHLCV + indicadores técnicos | Retornos logarítmicos retardados, volatilidad realizada, volumen relativo; ventana a fijar | ⬜ | |
+| D1 | Universo concreto | ~30 componentes del DJIA + índice / ETF sectoriales / mezcla | 30 componentes del DJIA + ^DJI; el sesgo de supervivencia se declara como limitación | ✅ Revisada: todos los miembros del S&P 500 entre 1996-01-02 y la fecha de corte, configurados a mano en `experiments/config.json` con sus ventanas de pertenencia (generado una vez desde fja05680/sp500, *commit* a2430f2, más los cambios del 2026-09-21). Cada observación se usará solo si la empresa estaba en el índice ese día. Frecuencia diaria, sin el índice. Sustituye a la decisión inicial (503 componentes vigentes) | 2026-10-04 |
+| D2 | Periodo de la muestra | Inicio en 2000 / máximo común / otro | 2000-01-01 → última sesión disponible (cubre 2000–02, 2008, 2020 y 2022) | ✅ Del dato más antiguo disponible (histórico completo de cada empresa, no desde su entrada en el índice) a la fecha de corte 2026-09-30. Inicio efectivo: 1962-01-02 | 2026-10-04 |
+| D3 | Modelo conjunto o por activo | Conjunto / por activo | Conjunto, con *features* normalizadas por activo | ✅ Un único modelo entrenado con todos los valores, con ventanas de entrada de 240 sesiones, como en la implementación de @fischer2018deep | 2026-10-04 |
+| D4 | *Features* y normalización | Solo retornos (como @fischer2018deep) / OHLCV + indicadores técnicos · normalización global con media y desviación del entrenamiento (como @fischer2018deep) o por activo | Retornos logarítmicos retardados, volatilidad realizada, volumen relativo; ventana ya fijada en D3 (240 sesiones) | ⬜ | |
 | D5 | Parámetros de la triple barrera | h, k↑, k↓, estimador de σₜ | σₜ por EWMA; (h, k) fijados tras T3.2 | ⬜ | |
 | D6 | Regla de *trading* | Largo/corto/fuera · solo largo/fuera | +1 largo, −1 corto, 0 o abstención fuera del mercado | ⬜ | |
 | D7 | Modelo de costes | Comisión + *slippage* (pb por lado) | 5 pb + 5 pb por lado, con análisis de sensibilidad | ⬜ | |
@@ -69,9 +69,9 @@
 ### Fase 2: datos
 | ID | Tarea | Tipo | Sección | Depende de | Estado | Bloqueo / nota |
 |---|---|---|---|---|---|---|
-| T2.1 | Ampliar el universo en el downloader y el notebook; quitar DIA | C | S1 | D1, D2 | ⬜ | Verificar el workflow `update-data.yml` |
-| T2.2 | `experiments/lib/data.py`: carga, limpieza y alineación de calendario | C | S1 | T2.1 | ⬜ | |
-| T2.3 | `experiments/eda.ipynb`: tabla descriptiva y figura | C | S1 | T2.2 | ⬜ | |
+| T2.1 | Ampliar el universo en el downloader y el notebook; quitar DIA | C | S1 | D1, D2 | ✅ | 1.205 tickers configurados (503 actuales, 702 antiguos): 765 (503 actuales + 262 antiguos) descargados, 440 antiguos miembros sin datos en Yahoo, 0 errores en los actuales. Datos en `data/raw/` (758 MB); workflow solo manual |
+| T2.2 | Carga, limpieza, filtro por pertenencia y alineación de calendario | C | S1 | T2.1 | 🔄 | Carga y limpieza hechas dentro de `eda.ipynb` (pendiente de adaptar a `data/raw/` y al universo histórico: el autor lo pidió para más adelante). Falta filtrar cada observación por las ventanas de `config.json`, descartar tickers reutilizados y guardar el resultado en `data/processed/` |
+| T2.3 | `experiments/eda.ipynb`: análisis exploratorio con tablas y figuras | C | S1 | T2.2 | ✅ | 6 tablas y 6 figuras etiquetadas (`tbl-eda-*`, `fig-eda-*`), insertables con `{{< embed ../experiments/eda.ipynb#… >}}`; render de prueba correcto |
 | T2.4 | Redactar S1 | R | S1 | T2.3 | ⬜ | |
 
 ### Fase 3: etiquetado y variables
@@ -125,7 +125,7 @@ flowchart LR
     T11[T1.1 esqueleto] --> T12[T1.2 S2] --> T13[T1.3 estilo]
   end
   subgraph F2[Fase 2 · Datos]
-    T21[T2.1 universo] --> T22[T2.2 data.py] --> T23[T2.3 EDA] --> T24[T2.4 S1]
+    T21[T2.1 universo] --> T22[T2.2 carga/limpieza] --> T23[T2.3 EDA] --> T24[T2.4 S1]
   end
   subgraph F3[Fase 3 · Etiquetado]
     T30[T3.0 deps] 
@@ -167,9 +167,12 @@ flowchart LR
 | Abierto | Bloqueo / riesgo | Afecta a | Se desbloquea con | Estado |
 |---|---|---|---|---|
 | 2026-10-03 | Coste de cómputo desconocido (configuraciones × semillas × *folds*) | D9, D13, S4 | Piloto T5.2 | ⬜ |
-| 2026-10-03 | Sesgo de supervivencia si se usan los componentes actuales del DJIA | S1 | D1 + declararlo como limitación | ⬜ |
-| 2026-10-03 | El workflow semanal podría romperse al ampliar el universo | T2.1 | Ejecutar el workflow manualmente tras el cambio | ⬜ |
+| 2026-10-03 | Sesgo de supervivencia: elegir el universo con la composición actual deja fuera a las empresas que quebraron o salieron del índice | S1, conclusiones | Mitigado en parte (D1 revisada): se descargan los antiguos miembros y se filtrará por pertenencia. Sesgo residual: 440 antiguos miembros sin datos en Yahoo, y posibles tickers reutilizados por otra empresa; se medirá al adaptar el EDA y se declarará como limitación | ⬜ |
+| 2026-10-03 | El workflow semanal podría romperse al ampliar el universo | T2.1 | Se quita la ejecución semanal: la muestra tiene fecha de corte fija | ✅ |
 | 2026-10-03 | Definir los pesos para la inversa «−TB» (retorno a horizonte h en lugar del retorno hasta la primera barrera) | S3, S4 | Fijarlo al redactar S3 | ⬜ |
+| 2026-10-04 | Retornos nulos frecuentes antes de la decimalización de 2001 (14,5 % de las sesiones frente al 1,0 % después): empates en el etiquetado por signo y pocos valores en los periodos antiguos | D3, D5, D10, T3.1 | Decidir regla de empates e inicio efectivo del entrenamiento | ⬜ |
+| 2026-10-04 | `data/raw/` pasa a ocupar 758 MB: el primer *push* es grande | Repositorio | *Push* manual del usuario; comprobar límites de GitHub | ⬜ |
+| 2026-10-04 | Con el filtro por pertenencia la muestra útil empieza en 1996, porque las ventanas de `config.json` no cubren fechas anteriores | D2, D10 | Decisión del autor | ⬜ |
 
 ---
 
@@ -179,3 +182,6 @@ flowchart LR
 - **2026-10-03:** Seguimiento automatizado: `CLAUDE.md` con las reglas de actualización y *hook* `SessionStart` que resume el estado al abrir cada sesión.
 - **2026-10-03:** Fase 1 completada: esqueleto de `methodology.qmd` con todas las anclas, introducción del capítulo y S2 (seis preguntas, hipótesis H1–H6 y `@tbl-preguntas`). S2 evita términos aún no decididos (contrastes concretos, nombres de configuraciones) y remite a S4 y S5. Sin siglas nuevas.
 - **2026-10-04:** Decisiones D0d y D0e cerradas: S2 (preguntas) pasa delante de S1 (datos) en `methodology.qmd`, con la introducción del capítulo ajustada; el enfoque de la investigación se declarará en el resumen, y queda anotado con un comentario no renderizado en el capítulo.
+- **2026-10-04:** D1 y D2 cerradas por el autor: componentes vigentes del S&P 500 en diario, sin el índice, con el histórico completo de cada empresa hasta el corte del 2026-09-30. El notebook de descarga lleva la lista fija de 503 tickers; se han descargado todos (448 MB) y se han eliminado ^DJI, DIA y los datos intradía. El workflow de datos pasa a ser solo manual. Nuevo `experiments/eda.ipynb` (T2.3): universo, calidad, sesgo de supervivencia, índice equiponderado, estadística descriptiva y contrastes, colas, autocorrelación, volatilidad, señal frente a ruido por horizonte y correlaciones. Sus 12 salidas se insertan en el capítulo con `embed`, probado con un render. Hallazgo: los retornos nulos antes de 2001 (nuevo riesgo). Dependencias añadidas: matplotlib, scipy, statsmodels.
+- **2026-10-04:** D3 cerrada por el autor: un único modelo con todos los valores y ventanas de entrada de 240 sesiones, siguiendo la implementación de @fischer2018deep. D4 queda reducida a las variables de entrada y a la normalización (global, como Fischer y Krauss, o por activo).
+- **2026-10-04:** D1 revisada por el autor para mitigar el sesgo de supervivencia. El universo son todos los miembros del S&P 500 desde 1996, configurados a mano en `experiments/config.json`: cada ticker con sus ventanas de pertenencia, generadas una vez desde fja05680/sp500 (*commit* a2430f2) más los cambios del 2026-09-21. El código ya no descarga nada de GitHub: se elimina el `lib/universe.py` que había añadido otro agente y se conserva su `NoDataError` (no se reintentan los tickers sin datos; en los antiguos miembros se registran como `NO DISPONIBLE` y no hacen fallar el workflow). Los datos descargados pasan a `data/raw/` (lo procesado irá a `data/processed/`); workflow y README ajustados. Descarga: 765 (503 actuales + 262 antiguos) de 1.205 tickers con datos y 440 antiguos miembros no disponibles. El EDA queda sin adaptar por indicación del autor.

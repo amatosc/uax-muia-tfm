@@ -11,6 +11,8 @@ El repositorio se organiza de la siguiente forma:
 - `artefacts`: Contenedor de artefactos generados y listos para compartir.
 - `content`: Contiene toda la prosa del trabajo. Dentro hay un proyecto de `quarto` para gestionar y renderizar el contenido.
 - `data`: Se almacenan datos utilizados en los experimentos o contenido.
+  - `data/raw`: histórico descargado tal y como lo da el proveedor (`experiments/download_market_data.ipynb`).
+  - `data/processed`: datos procesados a partir de `data/raw` para los experimentos.
 - `research`: Artículos de investigación (carpeta local, excluida del control de versiones vía `.gitignore`).
 - `experiments`: Contiene todo el código, desde descarga de datos, entrenamiento de modelos, etc.
 

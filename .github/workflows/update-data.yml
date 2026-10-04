@@ -1,9 +1,10 @@
 name: Update data
 
+# Solo lanzamiento manual: la muestra del TFM tiene fecha de corte fija (2026-09-30)
+# y una actualización periódica reescribiría los ~500 CSV cada vez que Yahoo
+# reajusta el histórico por dividendos.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 6 * * 1" # lunes 06:00 UTC
 
 permissions:
   contents: write
@@ -21,12 +22,12 @@ jobs:
         run: uv sync --frozen
 
       # .cache/ no está versionada: sin esto, el merge solo vería la descarga de hoy
-      # y sobrescribiría el histórico acumulado en data/. El prefijo 00000000 ordena
+      # y sobrescribiría el histórico acumulado en data/raw/. El prefijo 00000000 ordena
       # la semilla primero, así que ante solapamiento gana la descarga nueva.
       - name: Seed cache from committed data
         run: |
-          find data -type f -name '*.csv' | while read -r f; do
-            rel="${f#data/}"
+          find data/raw -type f -name '*.csv' | while read -r f; do
+            rel="${f#data/raw/}"
             dir="$(dirname "$rel")"
             name="$(basename "$rel")"
             mkdir -p ".cache/data/$dir"
@@ -75,12 +76,12 @@ jobs:
       - name: Create pull request
         uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
         with:
-          add-paths: data/
+          add-paths: data/raw/
           branch: chore/update-data
           delete-branch: true
           commit-message: "Update data"
           title: "Update data (${{ steps.date.outputs.today }})"
           body: |
-            Actualización automática de `data/` mediante `experiments/download_market_data.ipynb`.
+            Actualización automática de `data/raw/` mediante `experiments/download_market_data.ipynb`.
 
             Lanzada por: `${{ github.event_name }}`.
