@@ -1,8 +1,8 @@
 # Seguimiento: capítulo «Marco metodológico»
 
-- **Última actualización:** 2026-10-03
+- **Última actualización:** 2026-10-04
 - **Fase actual:** Fase 0 (decisiones)
-- **Resumen:** índice revisado y dependencias identificadas; quedan por cerrar las decisiones D1–D12 antes de escribir código.
+- **Resumen:** Fase 1 completada (esqueleto, introducción y S2 en borrador, pendientes de revisión del autor). Para avanzar hacen falta las decisiones D1–D4, D6–D8 y D10–D12.
 - **Fichero del capítulo:** [`content/_sections/methodology.qmd`](../content/_sections/methodology.qmd)
 
 **Leyenda:** ⬜ pendiente · 🔄 en curso · ✅ hecho · ⛔ bloqueado · ⏸️ aplazado
@@ -14,9 +14,9 @@
 
 | Sección | Ancla | Contenido | Desbloqueada por | Redacción |
 |---|---|---|---|---|
-| Introducción del capítulo | `#sec-methodology` | Qué cubre el capítulo y cómo se conecta con `@tbl-sintesis` | — | ⬜ |
+| Introducción del capítulo | `#sec-methodology` | Qué cubre el capítulo y cómo se conecta con `@tbl-sintesis` | — | ✅ borrador |
+| S2. Preguntas de investigación e hipótesis | `#sec-met-preguntas` | Una pregunta o hipótesis por OE y la comparación que la responde | — | ✅ borrador, pendiente de revisión |
 | S1. Población y muestra: universo bursátil, periodo y fuentes de datos | `#sec-met-datos` | Universo, periodo, frecuencia diaria, fuentes, preprocesado, estadística descriptiva, sesgo de supervivencia | Fase 2 | ⬜ |
-| S2. Preguntas de investigación e hipótesis | `#sec-met-preguntas` | Una pregunta o hipótesis por OE y la comparación que la responde | — | ⬜ |
 | S3. Variables e instrumentos de evaluación | `#sec-met-variables` | *Features*, variable objetivo, componentes, variables de control, regla de *trading*, costes, métricas, software | Fase 3 | ⬜ |
 | S4. Diseño experimental | `#sec-met-diseno` | Línea base, escalera LSTM, ablaciones inversas, escalera GBM, lateral frente a abstención, OE4 condicional, hiperparámetros, semillas, tabla de configuraciones | Fase 5 | ⬜ |
 | S5. Modelo de análisis de datos | `#sec-met-analisis` | *Walk-forward* purgado, control de fugas, contrastes, DSR/PBO, regímenes, rankings (OE8), criterio de éxito | Fase 4 | ⬜ |
@@ -32,6 +32,8 @@
 | D0a | Sección 2 del índice | Mantener / preguntas e hipótesis / eliminar | Preguntas e hipótesis | ✅ «Preguntas de investigación e hipótesis» | 2026-10-03 |
 | D0b | Frecuencia y alcance del universo | Diario con el universo actual / diario con universo ampliado / diario + 1h | Diario, ampliado | ✅ Diario, universo ampliado | 2026-10-03 |
 | D0c | Alcance de OE4 | Condicional / excluir / obligatorio | Condicional | ✅ Se diseña y queda marcado como condicional | 2026-10-03 |
+| D0d | Orden de las secciones S1 y S2 | Mantener el de la plantilla / preguntas antes que datos | Preguntas antes que datos | ✅ S2 (preguntas) antes que S1 (datos); los IDs S1/S2 se conservan | 2026-10-04 |
+| D0e | Declaración del enfoque de la investigación | Párrafo en la introducción del capítulo / solo en el resumen | Una frase en la introducción del capítulo | ✅ Solo en el resumen (abstract); queda un comentario en `methodology.qmd` | 2026-10-04 |
 | D1 | Universo concreto | ~30 componentes del DJIA + índice / ETF sectoriales / mezcla | 30 componentes del DJIA + ^DJI; el sesgo de supervivencia se declara como limitación | ⬜ | |
 | D2 | Periodo de la muestra | Inicio en 2000 / máximo común / otro | 2000-01-01 → última sesión disponible (cubre 2000–02, 2008, 2020 y 2022) | ⬜ | |
 | D3 | Modelo conjunto o por activo | Conjunto / por activo | Conjunto, con *features* normalizadas por activo | ⬜ | |
@@ -60,9 +62,9 @@
 ### Fase 1: redacción inmediata (en paralelo a la Fase 2)
 | ID | Tarea | Tipo | Sección | Depende de | Estado | Bloqueo / nota |
 |---|---|---|---|---|---|---|
-| T1.1 | Esqueleto de `methodology.qmd`: encabezado, introducción y anclas | R | Todas | — | ⬜ | |
-| T1.2 | Redactar S2 (preguntas e hipótesis H1–H6) | R | S2 | T1.1 | ⬜ | |
-| T1.3 | Pasada de estilo (`tfm-language`) y siglas nuevas en el anexo | R | S2 | T1.2 | ⬜ | |
+| T1.1 | Esqueleto de `methodology.qmd`: encabezado, introducción y anclas | R | Todas | — | ✅ | Secciones S1 y S3–S5 con comentario de pendiente (no se renderiza) |
+| T1.2 | Redactar S2 (preguntas e hipótesis H1–H6) | R | S2 | T1.1 | ✅ | P1–P6, H1–H6 (H3a/H3b) y `@tbl-preguntas`; pendiente de revisión del autor |
+| T1.3 | Pasada de estilo (`tfm-language`) y siglas nuevas en el anexo | R | S2 | T1.2 | ✅ | `check_acronyms.py` sin errores; sin siglas nuevas; `quarto render` sin avisos |
 
 ### Fase 2: datos
 | ID | Tarea | Tipo | Sección | Depende de | Estado | Bloqueo / nota |
@@ -175,3 +177,5 @@ flowchart LR
 
 - **2026-10-03:** Revisado el índice tentativo frente a los capítulos 1–3. La sección 2 se convierte en «Preguntas de investigación e hipótesis»; a S3, S4 y S5 les faltaban *features*, regla de *trading*, costes, modelo de control GBM, lateral frente a abstención, regímenes y comparación de rankings. Decisiones D0a–D0c cerradas. Se crea este fichero de seguimiento.
 - **2026-10-03:** Seguimiento automatizado: `CLAUDE.md` con las reglas de actualización y *hook* `SessionStart` que resume el estado al abrir cada sesión.
+- **2026-10-03:** Fase 1 completada: esqueleto de `methodology.qmd` con todas las anclas, introducción del capítulo y S2 (seis preguntas, hipótesis H1–H6 y `@tbl-preguntas`). S2 evita términos aún no decididos (contrastes concretos, nombres de configuraciones) y remite a S4 y S5. Sin siglas nuevas.
+- **2026-10-04:** Decisiones D0d y D0e cerradas: S2 (preguntas) pasa delante de S1 (datos) en `methodology.qmd`, con la introducción del capítulo ajustada; el enfoque de la investigación se declarará en el resumen, y queda anotado con un comentario no renderizado en el capítulo.
