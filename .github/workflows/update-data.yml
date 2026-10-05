@@ -40,7 +40,7 @@ jobs:
           ALPHA_VANTAGE_KEY: ${{ secrets.ALPHA_VANTAGE_KEY }}
         run: |
           uv run jupyter nbconvert --to notebook --execute \
-            --output-dir "$RUNNER_TEMP" download_market_data.ipynb
+            --output-dir "$RUNNER_TEMP" 01_download_market_data.ipynb
           # El notebook captura las excepciones por descarga y sigue; se comprueba
           # la salida ejecutada para no abrir una PR con datos parciales.
           uv run python - <<'PY'
@@ -49,7 +49,7 @@ jobs:
           import sys
           from pathlib import Path
 
-          notebook = Path(os.environ["RUNNER_TEMP"]) / "download_market_data.ipynb"
+          notebook = Path(os.environ["RUNNER_TEMP"]) / "01_download_market_data.ipynb"
           cells = json.loads(notebook.read_text())["cells"]
           errors = []
 
@@ -82,6 +82,6 @@ jobs:
           commit-message: "Update data"
           title: "Update data (${{ steps.date.outputs.today }})"
           body: |
-            Actualización automática de `data/raw/` mediante `experiments/download_market_data.ipynb`.
+            Actualización automática de `data/raw/` mediante `experiments/01_download_market_data.ipynb`.
 
             Lanzada por: `${{ github.event_name }}`.

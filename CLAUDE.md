@@ -13,6 +13,7 @@ Repositorio del TFM: prosa en Quarto (`content/`), código de experimentos (`exp
   - una entrada nueva en la bitácora.
 - Las decisiones de diseño las toma el usuario: rellena «Decisión final» solo cuando el usuario la haya tomado de forma explícita.
 - Conserva los IDs; las tareas nuevas usan el siguiente número libre de su fase. Si cambian las dependencias, actualiza también el grafo Mermaid.
+- Cuando una decisión cerrada afecta al código, su valor se guarda en `experiments/config/settings.toml` (con un comentario que la explique) y los notebooks lo leen de ahí. Los notebooks no citan los identificadores del seguimiento (D1, T2.2…): escriben la decisión directamente.
 - Las tablas usan `|` como separador: no escribas `|` dentro de una celda, porque rompe el *hook*.
 
 ## Redacción

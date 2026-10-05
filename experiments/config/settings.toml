@@ -1,0 +1,81 @@
+# Decisiones de diseño cerradas, comunes a todos los notebooks de experiments/.
+
+[data]
+# Precios diarios OHLCV ajustados de Yahoo Finance.
+frequency = "day"
+provider = "yfinance"
+# Inicio: el dato más antiguo disponible de cada empresa (histórico completo, no desde su alta en el índice).
+# Fecha de corte de la muestra:
+cutoff = 2026-09-30
+
+# Validación de las series: la razona y aplica 02_data_validation.ipynb, que escribe la muestra en config/sample.json.
+# Se descartan las series con menos de un año bursátil de sesiones:
+min_sessions = 252
+# y las corruptas, con más de dos saltos diarios de precio superiores a ×3 (un valor real puede tener uno o dos,
+# como Fannie Mae y Freddie Mac en septiembre de 2008):
+max_jumps = 2
+# Comprobación de seguridad: una serie con volumen mediano negociado por debajo de este umbral (dólares por sesión,
+# dentro de sus ventanas de pertenencia) se señala por si fuera de otra entidad. Los miembros actuales nunca bajan de
+# unos 11,7 M$; el umbral queda muy por debajo porque los precios ajustados por dividendos rebajan el volumen antiguo.
+dollar_volume_threshold = 2_000_000
+
+[model]
+# Un único modelo entrenado con todos los valores (como Fischer y Krauss, 2018).
+# Longitud de la ventana de entrada, en sesiones:
+window = 240
+# Universo de cada periodo de entrenamiento y prueba (como Fischer y Krauss, 2018): los miembros del índice en la fecha
+# de corte del entrenamiento. Se entrena con su historia dentro de la ventana de entrenamiento (también la previa a su
+# alta; la longitud de la ventana la fija el esquema de validación) y se prueban en el periodo siguiente aunque salgan del
+# índice, hasta que dejan de cotizar.
+stock_selection = "constituents_at_training_end"
+
+[universe]
+# Universo: todas las empresas que han pertenecido al S&P 500 desde 1996 (composición histórica de fja05680/sp500),
+# generado por 00_universe.ipynb en config/universe.json.
+
+[universe.source]
+# Fuente fijada en un commit para que el universo sea reproducible. El fichero «(Updated)» da la composición hasta
+# 2026-08-18; el original (hasta 2019-01-11) marca con el mes de baja (AIT-199910) a las empresas deslistadas.
+repo = "fja05680/sp500"
+commit = "a2430f2af0c79ddf0748e91de11bdeb1616ab5a7"
+updated = "S&P 500 Historical Components & Changes (Updated).csv"
+original = "S&P 500 Historical Components & Changes.csv"
+
+# Cambios de composición posteriores a la última fecha de la fuente, añadidos a mano.
+[[universe.manual_changes]]
+date = 2026-09-21
+add = ["BE", "ILMN", "P"]
+remove = ["BLDR", "TAP", "TTD"]
+
+# Cambios de ticker de una misma empresa (antiguo = nuevo). Yahoo guarda todo el histórico con el ticker nuevo, así
+# que las ventanas del antiguo pasan al nuevo. La fuente no distingue un cambio de ticker de una sustitución en el
+# índice (sale una empresa y entra otra el mismo día): cada caso se ha confirmado con la historia de la empresa.
+[universe.renames]
+FB = "META"      # Facebook → Meta Platforms (2022)
+ANTM = "ELV"     # Anthem → Elevance Health (2022)
+ABC = "COR"      # AmerisourceBergen → Cencora (2023)
+PKI = "RVTY"     # PerkinElmer → Revvity (2023)
+RE = "EG"        # Everest Re → Everest Group (2023)
+FLT = "CPAY"     # FleetCor → Corpay (2024)
+BBT = "TFC"      # BB&T → Truist tras absorber a SunTrust (2019)
+FI = "FISV"      # Fiserv: FISV → FI (2023) → FISV (2025)
+BK = "BNY"       # Bank of New York Mellon → BNY (2026)
+MMC = "MRSH"     # Marsh & McLennan → Marsh (2026)
+BLL = "BALL"     # Ball Corporation (2022)
+UTX = "RTX"      # United Technologies → Raytheon Technologies tras la fusión con Raytheon (2020)
+BHGE = "BKR"     # Baker Hughes (2019)
+JEC = "J"        # Jacobs Engineering → Jacobs (2019)
+HRS = "LHX"      # Harris → L3Harris tras absorber a L3 (2019)
+TMK = "GL"       # Torchmark → Globe Life (2019)
+MYL = "VTRS"     # Mylan → Viatris tras la fusión con Upjohn (2020)
+WLTW = "WTW"     # Willis Towers Watson (2022)
+CTL = "LUMN"     # CenturyLink → Lumen Technologies (2020)
+DWDP = "DD"      # DowDuPont → DuPont de Nemours (2019)
+HCP = "DOC"      # HCP → Healthpeak (PEAK, 2019) → DOC (2024)
+PEAK = "DOC"     # Healthpeak (2024)
+SYMC = "GEN"     # Symantec → NortonLifeLock (NLOK, 2019) → Gen Digital (2022)
+NLOK = "GEN"     # NortonLifeLock → Gen Digital (2022)
+CBS = "PSKY"     # CBS → ViacomCBS (VIAC, 2019) → Paramount (PARA, 2022) → Paramount Skydance (2025)
+VIAC = "PSKY"    # ViacomCBS → Paramount (2022) → Paramount Skydance (2025)
+PARA = "PSKY"    # Paramount → Paramount Skydance (2025)
+DISCA = "WBD"    # Discovery (clase A) → Warner Bros. Discovery tras absorber a WarnerMedia (2022)
