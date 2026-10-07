@@ -1,0 +1,78 @@
+Esta sección describe los datos con que se responden las preguntas de la @sec-met-preguntas: qué acciones forman la población, de dónde salen sus precios, cómo se depuran, qué subconjunto usa cada periodo de entrenamiento y prueba, y qué propiedades estadísticas tiene la muestra. El proceso se reparte entre cuatro *notebooks* que se ejecutan en orden: el primero genera el universo, el segundo descarga los precios, el tercero valida las series y fija la muestra, y el cuarto la analiza. Todas las decisiones que afectan a los datos se guardan en un fichero de configuración común, de modo que el proceso completo es reproducible.
+
+### Población y universo
+
+La población son las acciones que han formado parte del índice S&P 500 en algún momento desde 1996. El índice reúne a unas 500 de las mayores empresas cotizadas en EE. UU., lo que garantiza que todas las series sean líquidas y que el estudio sea comparable con los trabajos de referencia que aplican redes LSTM a la predicción diaria de acciones [@krauss2017deep; @fischer2018deep].
+
+No basta con tomar la composición actual del índice. Esa lista solo contiene a las empresas que han sobrevivido y crecido hasta hoy; las que quebraron, cayeron o fueron absorbidas no aparecen, y un modelo entrenado solo con supervivientes aprendería un mercado más favorable que el real. Este sesgo de supervivencia se reduce partiendo de la composición histórica: las altas y bajas del índice desde 1996[^nota-composicion]. Cada empresa queda descrita por sus ventanas de pertenencia, los intervalos en que estuvo en el índice, y conserva todas ellas aunque haya cambiado de *ticker*.
+
+Del universo a la muestra hay dos filtros, que resume la @tbl-eda-universo como un *funnel*. El primero descarta las empresas cuyo histórico de precios no se puede obtener: las deslistadas cuyo *ticker* ya no conserva su historia, las que no tienen datos en la fuente de precios y aquellas cuyo *ticker* usa hoy otra empresa, de modo que los datos disponibles no son los suyos. Quedan 633 *tickers* válidos de las 1227 empresas del universo. El segundo filtro es la validación de las series, que se describe más adelante y descarta 7. La muestra final son 626 valores: 500 miembros actuales del índice y 126 antiguos.
+
+{{< embed ../experiments/03_eda.ipynb#tbl-eda-universo >}}
+
+### Periodo, frecuencia y fuente de precios
+
+Los precios son diarios: apertura, máximo, mínimo, cierre y volumen de cada sesión, ajustados por dividendos y desdoblamientos, tal como los publica Yahoo Finance[^nota-yahoo]. La frecuencia diaria es la de los trabajos de referencia y la que permite estudiar horizontes de varios días con un histórico largo.
+
+De cada empresa se toma su histórico completo, desde la primera cotización disponible hasta la fecha de corte del 30 de septiembre de 2026, haya estado o no en el índice en esos años. La muestra empieza así el 2 de enero de 1962, aunque cada valor solo aporta observaciones mientras cotiza: las series se alinean sobre un calendario común en el que un valor no tiene dato antes de su primera cotización ni después de la última. Con ello, la mediana es de 357 valores con cotización por sesión y de 34,8 años de historia por valor. Que un valor tenga historia anterior a su entrada en el índice no significa que se use sin más: cómo se usa en los experimentos lo fija el esquema de la sección siguiente.
+
+### Preprocesado y validación de las series
+
+El preprocesado es deliberadamente mínimo, para no alterar las propiedades del ruido que el trabajo estudia. Cada marca de tiempo se convierte a la fecha de sesión en la hora de Nueva York, donde cotizan todas las acciones del universo. Se eliminan las fechas duplicadas y, antes de calcular retornos, las filas con algún precio nulo o no positivo. Los retornos son logarítmicos, $r_t = \ln(p_t / p_{t-1})$, y solo existen si hay cierre en la sesión y en la anterior.
+
+La validación aplica tres reglas reproducibles a cada serie descargada:
+
+- sus datos deben coincidir en el tiempo con alguna de sus ventanas de pertenencia; si no, son de otra empresa;
+- debe tener al menos 252 sesiones, un año bursátil;
+- no puede tener más de dos saltos diarios de precio superiores a ×3, señal de una serie corrupta (un valor real puede tener uno o dos, como Fannie Mae y Freddie Mac en septiembre de 2008).
+
+Solo la segunda regla descarta series: 7, de antiguos miembros recién deslistados de los que la fuente conserva una o dos sesiones y de escisiones de 2025 y 2026 con menos de un año de cotización. Como comprobación adicional se revisa el volumen negociado en dólares dentro de las ventanas de pertenencia, porque una serie apenas negociada mientras su empresa estaba en el índice podría ser de otra entidad; los cuatro valores señalados resultan ser empresas reales poco negociadas en sus primeros años. Las incidencias que quedan en la muestra son escasas y no llevan a descartar ninguna serie: una fila con precios nulos, dos con precios de apertura, máximo, mínimo y cierre incoherentes, 123 sesiones ausentes en tres valores y un 0,03 % de retornos con valor absoluto mayor que diez desviaciones típicas del propio valor.
+
+### Universo de cada periodo de entrenamiento y prueba
+
+El histórico completo describe la muestra, pero los modelos no pueden usarlo tal cual. La lista de empresas del universo está hecha sabiendo cómo acabó cada una, y antes de entrar en el índice las empresas de la lista son, por construcción, futuras ganadoras: entraron porque subieron. La @tbl-eda-ventanas lo cuantifica. Desde 1996, los mismos valores rinden un 17,4 % anual en los días anteriores a su entrada en el índice, frente al 7,5 % mientras pertenecen a él y el 8,1 % después de salir. Un modelo que en un periodo usara valores que aún no estaban en el índice aprendería un mercado más alcista que el real, y parecería acertar más por la lista y no por el modelo. Entrenar y evaluar en orden temporal no lo evita: impide usar precios del futuro, pero no una selección de empresas hecha con información del futuro.
+
+{{< embed ../experiments/03_eda.ipynb#tbl-eda-ventanas >}}
+
+Para evitarlo se sigue el esquema de @fischer2018deep. El tiempo se divide en periodos de estudio, cada uno con 750 sesiones de entrenamiento seguidas de 250 de prueba, y cada periodo empieza 250 sesiones después que el anterior, de modo que las pruebas encadenan años sin solaparse. En cada periodo:
+
+- el universo son los valores que pertenecen al índice en la fecha de corte, el último día del entrenamiento, es decir, los que un inversor sabía ese día que estaban en el índice;
+- el modelo se entrena con las 750 sesiones de esos valores hasta la fecha de corte, también las anteriores a su alta, porque esos precios ya se conocían ese día; si un valor empezó a cotizar más tarde, solo con las sesiones desde su primera cotización;
+- se prueba en las 250 sesiones siguientes con esos mismos valores, aunque alguno salga del índice entretanto, hasta que deja de cotizar; los que entran en el índice durante la prueba no se usan hasta el periodo siguiente.
+
+La @fig-eda-periodos ilustra el esquema. Como las ventanas de pertenencia empiezan en 1996, la primera fecha de corte es el 2 de enero de 1996, y su entrenamiento usa las 750 sesiones anteriores, desde enero de 1993. Hasta la fecha de corte de la muestra caben 31 periodos de estudio, el último con una prueba algo más corta (236 sesiones).
+
+{{< embed ../experiments/03_eda.ipynb#fig-eda-periodos >}}
+
+La ventana de entrenamiento es fija, como en @fischer2018deep, y no crece con el tiempo por dos motivos. Primero, limita a unos tres años la historia anterior al alta que entra en cada entrenamiento, que es la que está inflada según la @tbl-eda-ventanas; con una ventana creciente, los últimos periodos se entrenarían con décadas de futuros ganadores. Segundo, saca pronto del entrenamiento los años anteriores a la decimalización de 2001, con muchos retornos nulos, como se ve en el apartado siguiente. El resto del esquema de validación, incluida la separación entre entrenamiento y prueba para evitar fugas de información, se define en la @sec-met-analisis.
+
+### Descripción estadística de la muestra
+
+La @tbl-eda-descriptiva resume los retornos diarios de cada valor y su distribución entre valores. Confirma sobre la muestra los hechos estilizados vistos en la @sec-mt-tarea [@cont2001empirical]. La volatilidad anualizada mediana (36,6 %) triplica la media anualizada (11,3 %), y esta última está sesgada al alza por la selección de empresas que llegaron al índice. Las colas son pesadas: la curtosis en exceso mediana es 13,4, y la normalidad se rechaza en todos los valores. La autocorrelación del retorno es casi nula (−0,011 de mediana a un día), mientras que la de su valor absoluto es clara (0,231), señal de que la volatilidad se agrupa en el tiempo. Los demás análisis del *notebook* apuntan en la misma dirección: las colas siguen siendo pesadas tras estandarizar por la volatilidad condicional, el cociente entre la media y la desviación típica crece con el horizonte (de 0,021 a un día a 0,102 a veinte) y la correlación entre valores sube en las crisis, con una media trimestral que va de 0,03 a 0,69.
+
+{{< embed ../experiments/03_eda.ipynb#tbl-eda-descriptiva >}}
+
+Una propiedad de los precios afecta directamente al etiquetado: los retornos nulos, sesiones en que el cierre no cambia. Hasta la decimalización de las cotizaciones en EE. UU., completada en abril de 2001, los precios variaban en fracciones de dólar (1/8, 1/16) y los cierres repetidos eran frecuentes. La @tbl-eda-retornos-nulos los separa en tres periodos: son el 17,7 % de las observaciones antes de 1996, el 6,8 % entre 1996 y la decimalización, el único tramo anterior a ella con periodos de prueba, y el 1,05 % después. Parte de los primeros se deben a *stale prices*: cotizaciones que no se actualizan por falta de negociación, en empresas pequeñas que aún no estaban en el índice. Un retorno nulo no tiene una clase natural en el etiquetado por el signo, de modo que la definición de la variable objetivo necesita una regla explícita para los empates (@sec-met-variables).
+
+{{< embed ../experiments/03_eda.ipynb#tbl-eda-retornos-nulos >}}
+
+### Sesgo de supervivencia residual y limitaciones
+
+El universo histórico reduce el sesgo de supervivencia, pero no lo elimina, porque no todos los antiguos miembros del índice tienen un histórico obtenible. La @fig-eda-supervivencia muestra cuántos valores de la muestra cotizan en cada fecha y, desde 1996, cuántos de los miembros del índice de cada día tienen datos en la muestra. La @tbl-eda-cobertura resume esa cobertura por periodos: el 41,7 % de los miembros en 1996–2000 y el 95,8 % en 2021–2026.
+
+{{< embed ../experiments/03_eda.ipynb#fig-eda-supervivencia >}}
+
+{{< embed ../experiments/03_eda.ipynb#tbl-eda-cobertura >}}
+
+Quedan cuatro limitaciones, que se declaran también en las conclusiones:
+
+- **Antiguos miembros sin datos.** Faltan sobre todo las empresas deslistadas por quiebra o absorción, precisamente las que más pesan en el sesgo. Por eso la cobertura de los primeros periodos es baja.
+- **Compradores que se quedaron con el *ticker* del absorbido.** En fusiones como las que dieron lugar a J.P. Morgan, Bank of America o AT&T, la fuente de la composición marca a la empresa absorbida como deslistada y no recoge al comprador antes de la fusión, así que esas empresas faltan en sus primeros años aunque su histórico exista.
+- **Periodo anterior a 1996.** No hay ventanas de pertenencia anteriores, de modo que los años de 1962 a 1995 solo incluyen empresas que seguían vivas en 1996. Afecta a la descripción de la muestra y al entrenamiento del primer periodo, no a los periodos de prueba, que empiezan en 1996.
+- **Selección con información del futuro en la descripción.** Los estadísticos de esta sección usan el histórico completo, incluida la historia anterior al alta, y por eso la media de los retornos está sesgada al alza. Las propiedades del ruido, que son el objeto del trabajo (colas, autocorrelación, volatilidad y correlación), dependen mucho menos de esa selección.
+
+El sesgo residual afecta por igual a todas las configuraciones del estudio de ablación, porque todas usan los mismos datos y el mismo esquema de periodos. Infla los niveles absolutos, como el retorno o el ratio de Sharpe de las estrategias, más que las diferencias entre configuraciones, que son las que responden a las preguntas de investigación.
+
+[^nota-composicion]: Composición histórica del S&P 500 recopilada en el repositorio público fja05680/sp500 (<https://github.com/fja05680/sp500>), fijada en el *commit* a2430f2 para que el universo sea reproducible. Cubre las altas y bajas desde el 2 de enero de 1996 hasta el 18 de agosto de 2026; los cambios posteriores, hasta la fecha de corte, se añaden a mano.
+
+[^nota-yahoo]: Yahoo Finance (<https://finance.yahoo.com>), consultado mediante la biblioteca de Python `yfinance`. Los datos se descargaron con fecha de corte del 30 de septiembre de 2026.

@@ -24,10 +24,18 @@ dollar_volume_threshold = 2_000_000
 # Longitud de la ventana de entrada, en sesiones:
 window = 240
 # Universo de cada periodo de entrenamiento y prueba (como Fischer y Krauss, 2018): los miembros del índice en la fecha
-# de corte del entrenamiento. Se entrena con su historia dentro de la ventana de entrenamiento (también la previa a su
-# alta; la longitud de la ventana la fija el esquema de validación) y se prueban en el periodo siguiente aunque salgan del
-# índice, hasta que dejan de cotizar.
+# de corte del entrenamiento. Se entrena con sus últimas `train_sessions` sesiones hasta esa fecha (también las previas a
+# su alta) y se prueban en las `test_sessions` siguientes aunque salgan del índice, hasta que dejan de cotizar.
 stock_selection = "constituents_at_training_end"
+
+[validation]
+# Periodos de estudio como Fischer y Krauss (2018): ventana de entrenamiento fija de 750 sesiones (unos tres años) seguida
+# de 250 de prueba (un año); cada periodo avanza 250 sesiones, así que las pruebas encadenan años sin solaparse. Fija y no
+# expansiva: limita la historia anterior al alta de los miembros en el corte (que rinde más que la de dentro del índice) y
+# deja fuera pronto los retornos nulos de antes de la decimalización de 2001.
+train_sessions = 750
+test_sessions = 250
+step_sessions = 250
 
 [universe]
 # Universo: todas las empresas que han pertenecido al S&P 500 desde 1996 (composición histórica de fja05680/sp500),
