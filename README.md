@@ -12,13 +12,15 @@ El repositorio se organiza de la siguiente forma:
 - `content`: Contiene toda la prosa del trabajo. Dentro hay un proyecto de `quarto` para gestionar y renderizar el contenido.
 - `data`: Se almacenan datos utilizados en los experimentos o contenido.
   - `data/raw`: histórico descargado tal y como lo da el proveedor (`experiments/01_download_market_data.ipynb`).
-  - `data/processed`: datos procesados a partir de `data/raw` para los experimentos.
+  - `data/processed`: *features* y etiquetas calculadas para los experimentos (aún vacía).
 - `research`: Artículos de investigación (carpeta local, excluida del control de versiones vía `.gitignore`).
 - `experiments`: Contiene todo el código, desde descarga de datos, entrenamiento de modelos, etc.
   - `experiments/config/settings.toml`: decisiones de diseño cerradas y comunes a todos los notebooks (frecuencia, proveedor, fecha de corte, reglas de validación, ventana de entrada y fuente del universo con los cambios de ticker).
   - `experiments/config/universe.json`: universo del S&P 500 (generado, no se edita a mano): los tickers válidos con sus ventanas de pertenencia al índice y, aparte, las empresas descartadas con el motivo.
   - `experiments/config/sample.json`: muestra validada (generada, no se edita a mano): los valores que pasan las reglas de calidad y, aparte, las series descartadas con el motivo.
-  - Notebooks, numerados por orden de ejecución: `00_universe.ipynb` (genera el universo desde la composición histórica del índice), `01_download_market_data.ipynb` (descarga a `data/raw`), `02_data_validation.ipynb` (calidad de las series; escribe la muestra en `config/sample.json`) y `03_eda.ipynb` (análisis exploratorio de esa muestra).
+  - `experiments/lib/`: código común a varios notebooks: carga del histórico (`market_data.py`), descarga (`data_downloader.py`), formato de figuras, números y tablas (`report.py`), periodos de estudio, universo de cada uno, división para el ajuste y purga (`periods.py`), variables objetivo por signo y por triple barrera (`labels.py`) y variables de entrada (`features.py`).
+  - `experiments/tests/`: pruebas de `lib/` con series sintéticas (`uv run pytest`).
+  - Notebooks, numerados por orden de ejecución: `00_universe.ipynb` (genera el universo desde la composición histórica del índice), `01_download_market_data.ipynb` (descarga a `data/raw`), `02_data_validation.ipynb` (calidad de las series; escribe la muestra en `config/sample.json`) `03_eda.ipynb` (análisis exploratorio de esa muestra), `04_data_split.ipynb` (periodos de entrenamiento y prueba, división para el ajuste y purga) y `05_labels.ipynb` (sensibilidad de las etiquetas de triple barrera a sus parámetros, elegidos con los datos de ajuste).
 
 ## Reproducción
 

@@ -28,6 +28,22 @@ window = 240
 # su alta) y se prueban en las `test_sessions` siguientes aunque salgan del índice, hasta que dejan de cotizar.
 stock_selection = "constituents_at_training_end"
 
+[volatility]
+# Parámetro λ de la volatilidad con ponderación exponencial, σ²ₜ = λ·σ²ₜ₋₁ + (1 − λ)·r²ₜ. Lo usan el análisis exploratorio
+# (volatilidad condicional) y el etiquetado (anchura de las barreras). 0,94 es el valor de RiskMetrics (J.P. Morgan, 1996)
+# para datos diarios; se confirma al fijar los parámetros de la triple barrera.
+ewma_lambda = 0.94
+
+[features]
+# Entradas como Fischer y Krauss (2018): solo retornos. La LSTM recibe la secuencia de las últimas `model.window`
+# rentabilidades diarias simples de cada valor (las del artículo; el EDA y el etiquetado usan retornos logarítmicos,
+# que a escala diaria apenas difieren). El modelo de control (XGBoost) recibe las rentabilidades acumuladas a estos
+# horizontes, en sesiones, como Krauss et al. (2017): 31 variables.
+lags = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240]
+# Normalización global, como Fischer y Krauss: media y desviación típica de todas las entradas del entrenamiento de cada
+# periodo, aplicadas al entrenamiento y a la prueba de ese periodo (sin información de la prueba).
+normalization = "global"
+
 [validation]
 # Periodos de estudio como Fischer y Krauss (2018): ventana de entrenamiento fija de 750 sesiones (unos tres años) seguida
 # de 250 de prueba (un año); cada periodo avanza 250 sesiones, así que las pruebas encadenan años sin solaparse. Fija y no
@@ -36,6 +52,33 @@ stock_selection = "constituents_at_training_end"
 train_sessions = 750
 test_sessions = 250
 step_sessions = 250
+# Esquema: walk-forward purgado. Cada periodo entrena antes de su corte y se prueba después, así que no hace falta
+# embargo (solo protege cuando hay entrenamiento posterior a la prueba, como en la validación cruzada combinatoria). Se
+# purgan del entrenamiento las observaciones cuya etiqueta se resuelve (t1, hasta h sesiones después) más allá del corte.
+scheme = "purged_walk_forward"
+embargo_sessions = 0
+
+[tuning]
+# Hiperparámetros de la línea base: se ajustan una vez y se fijan para toda la escalera de configuraciones, con datos
+# anteriores a la primera prueba. Se usa el entrenamiento del primer periodo: las primeras `train_sessions` sesiones para
+# entrenar y las `validation_sessions` siguientes para validar. El umbral de abstención se elige también en validación.
+period = 1
+train_sessions = 500
+validation_sessions = 250
+
+[trading]
+# Regla de decisión: etiqueta o señal +1 compra (largo), −1 vende en corto y 0 (o abstención) deja la posición fuera del mercado.
+rule = "long_short_flat"
+# Costes de transacción por lado (compra o venta), en puntos básicos: comisión y deslizamiento (slippage). El análisis de
+# sensibilidad con otros niveles se fija al redactar el diseño experimental.
+commission_bp = 5
+slippage_bp = 5
+
+[regime]
+# Régimen de mercado: alcista o bajista según el índice frente a su media móvil de `sma_sessions` sesiones, cruzado con
+# terciles de volatilidad. Reglas simples, sin estimar parámetros ni mirar al futuro.
+sma_sessions = 200
+volatility_buckets = 3
 
 [universe]
 # Universo: todas las empresas que han pertenecido al S&P 500 desde 1996 (composición histórica de fja05680/sp500),

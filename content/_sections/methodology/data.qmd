@@ -40,9 +40,9 @@ Para evitarlo se sigue el esquema de @fischer2018deep. El tiempo se divide en pe
 - el modelo se entrena con las 750 sesiones de esos valores hasta la fecha de corte, también las anteriores a su alta, porque esos precios ya se conocían ese día; si un valor empezó a cotizar más tarde, solo con las sesiones desde su primera cotización;
 - se prueba en las 250 sesiones siguientes con esos mismos valores, aunque alguno salga del índice entretanto, hasta que deja de cotizar; los que entran en el índice durante la prueba no se usan hasta el periodo siguiente.
 
-La @fig-eda-periodos ilustra el esquema. Como las ventanas de pertenencia empiezan en 1996, la primera fecha de corte es el 2 de enero de 1996, y su entrenamiento usa las 750 sesiones anteriores, desde enero de 1993. Hasta la fecha de corte de la muestra caben 31 periodos de estudio, el último con una prueba algo más corta (236 sesiones).
+La @fig-split-periodos ilustra el esquema. Como las ventanas de pertenencia empiezan en 1996, la primera fecha de corte es el 2 de enero de 1996, y su entrenamiento usa las 750 sesiones anteriores, desde enero de 1993. Hasta la fecha de corte de la muestra caben 31 periodos de estudio, el último con una prueba algo más corta (236 sesiones).
 
-{{< embed ../experiments/03_eda.ipynb#fig-eda-periodos >}}
+{{< embed ../experiments/04_data_split.ipynb#fig-split-periodos >}}
 
 La ventana de entrenamiento es fija, como en @fischer2018deep, y no crece con el tiempo por dos motivos. Primero, limita a unos tres años la historia anterior al alta que entra en cada entrenamiento, que es la que está inflada según la @tbl-eda-ventanas; con una ventana creciente, los últimos periodos se entrenarían con décadas de futuros ganadores. Segundo, saca pronto del entrenamiento los años anteriores a la decimalización de 2001, con muchos retornos nulos, como se ve en el apartado siguiente. El resto del esquema de validación, incluida la separación entre entrenamiento y prueba para evitar fugas de información, se define en la @sec-met-analisis.
 
