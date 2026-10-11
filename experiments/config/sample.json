@@ -1,5 +1,5 @@
 {
-  "_description": "Muestra validada del TFM: los tickers válidos de config/universe.json con datos en data/raw/ que pasan las reglas de calidad de config/settings.toml ([data]). `tickers`: valores de la muestra. `excluded`: series descartadas, con la regla y el motivo. Generado por experiments/02_data_validation.ipynb; no se edita a mano.",
+  "_description": "Muestra validada del TFM: los tickers válidos de config/universe.json con datos en data/raw/ que pasan las reglas de calidad de config/settings.toml ([data]). `tickers`: valores de la muestra. `excluded`: series descartadas, con la regla y el motivo. Generado por experiments/01_data_validation.ipynb; no se edita a mano.",
   "_rules": {
     "cutoff": "2026-09-30",
     "min_sessions": 252,

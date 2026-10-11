@@ -5,10 +5,12 @@
 frequency = "day"
 provider = "yfinance"
 # Inicio: el dato más antiguo disponible de cada empresa (histórico completo, no desde su alta en el índice).
-# Fecha de corte de la muestra:
-cutoff = 2026-09-30
+# Fecha de corte de la muestra: la última fecha de composición de la fuente del universo ([universe.source]), para que
+# el universo y los precios cubran el mismo periodo sin añadir cambios a mano. data/raw/ guarda todo lo
+# descargado (00_universe.ipynb lo actualiza a diario) y los notebooks ignoran las sesiones posteriores a esta fecha al cargar.
+cutoff = 2026-08-18
 
-# Validación de las series: la razona y aplica 02_data_validation.ipynb, que escribe la muestra en config/sample.json.
+# Validación de las series: la razona y aplica 01_data_validation.ipynb, que escribe la muestra en config/sample.json.
 # Se descartan las series con menos de un año bursátil de sesiones:
 min_sessions = 252
 # y las corruptas, con más de dos saltos diarios de precio superiores a ×3 (un valor real puede tener uno o dos,
@@ -92,12 +94,6 @@ commit = "a2430f2af0c79ddf0748e91de11bdeb1616ab5a7"
 updated = "S&P 500 Historical Components & Changes (Updated).csv"
 original = "S&P 500 Historical Components & Changes.csv"
 
-# Cambios de composición posteriores a la última fecha de la fuente, añadidos a mano.
-[[universe.manual_changes]]
-date = 2026-09-21
-add = ["BE", "ILMN", "P"]
-remove = ["BLDR", "TAP", "TTD"]
-
 # Cambios de ticker de una misma empresa (antiguo = nuevo). Yahoo guarda todo el histórico con el ticker nuevo, así
 # que las ventanas del antiguo pasan al nuevo. La fuente no distingue un cambio de ticker de una sustitución en el
 # índice (sale una empresa y entra otra el mismo día): cada caso se ha confirmado con la historia de la empresa.
@@ -126,7 +122,3 @@ HCP = "DOC"      # HCP → Healthpeak (PEAK, 2019) → DOC (2024)
 PEAK = "DOC"     # Healthpeak (2024)
 SYMC = "GEN"     # Symantec → NortonLifeLock (NLOK, 2019) → Gen Digital (2022)
 NLOK = "GEN"     # NortonLifeLock → Gen Digital (2022)
-CBS = "PSKY"     # CBS → ViacomCBS (VIAC, 2019) → Paramount (PARA, 2022) → Paramount Skydance (2025)
-VIAC = "PSKY"    # ViacomCBS → Paramount (2022) → Paramount Skydance (2025)
-PARA = "PSKY"    # Paramount → Paramount Skydance (2025)
-DISCA = "WBD"    # Discovery (clase A) → Warner Bros. Discovery tras absorber a WarnerMedia (2022)

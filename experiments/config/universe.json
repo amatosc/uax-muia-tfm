@@ -437,12 +437,6 @@
         "end": null
       }
     ],
-    "BE": [
-      {
-        "start": "2026-09-21",
-        "end": null
-      }
-    ],
     "BEN": [
       {
         "start": "1998-04-29",
@@ -500,7 +494,7 @@
     "BLDR": [
       {
         "start": "2023-12-18",
-        "end": "2026-09-21"
+        "end": null
       }
     ],
     "BLK": [
@@ -1910,10 +1904,6 @@
       {
         "start": "2015-11-19",
         "end": "2024-06-24"
-      },
-      {
-        "start": "2026-09-21",
-        "end": null
       }
     ],
     "INCY": [
@@ -2816,16 +2806,16 @@
         "end": null
       }
     ],
-    "P": [
-      {
-        "start": "2026-09-21",
-        "end": null
-      }
-    ],
     "PANW": [
       {
         "start": "2023-06-20",
         "end": null
+      }
+    ],
+    "PARA": [
+      {
+        "start": "2022-02-17",
+        "end": "2025-08-08"
       }
     ],
     "PAYC": [
@@ -3002,21 +2992,6 @@
     ],
     "PSKY": [
       {
-        "start": "2000-05-04",
-        "end": "2019-12-05",
-        "source_ticker": "CBS"
-      },
-      {
-        "start": "2019-12-05",
-        "end": "2022-02-17",
-        "source_ticker": "VIAC"
-      },
-      {
-        "start": "2022-02-17",
-        "end": "2025-08-08",
-        "source_ticker": "PARA"
-      },
-      {
         "start": "2025-08-08",
         "end": null
       }
@@ -3065,12 +3040,6 @@
       {
         "start": "1999-07-22",
         "end": null
-      }
-    ],
-    "QRVO": [
-      {
-        "start": "2015-06-12",
-        "end": "2024-12-23"
       }
     ],
     "R": [
@@ -3414,7 +3383,7 @@
     "TAP": [
       {
         "start": "1996-01-02",
-        "end": "2026-09-21"
+        "end": null
       }
     ],
     "TDC": [
@@ -3599,7 +3568,7 @@
     "TTD": [
       {
         "start": "2025-07-18",
-        "end": "2026-09-21"
+        "end": null
       }
     ],
     "TTWO": [
@@ -3844,17 +3813,6 @@
     "WAT": [
       {
         "start": "2002-01-02",
-        "end": null
-      }
-    ],
-    "WBD": [
-      {
-        "start": "2010-03-01",
-        "end": "2022-04-11",
-        "source_ticker": "DISCA"
-      },
-      {
-        "start": "2022-04-11",
         "end": null
       }
     ],
@@ -5037,6 +4995,16 @@
         }
       ]
     },
+    "CBS": {
+      "ticker": "CBS",
+      "reason": "Sin datos en Yahoo",
+      "windows": [
+        {
+          "start": "2000-05-04",
+          "end": "2019-12-05"
+        }
+      ]
+    },
     "CBS-200005": {
       "ticker": "CBS",
       "reason": "Deslistada en 2000-05: el ticker no conserva su histórico",
@@ -5788,6 +5756,16 @@
         {
           "start": "1996-01-02",
           "end": "1998-08-28"
+        }
+      ]
+    },
+    "DISCA": {
+      "ticker": "DISCA",
+      "reason": "Sin datos en Yahoo",
+      "windows": [
+        {
+          "start": "2010-03-01",
+          "end": "2022-04-11"
         }
       ]
     },
@@ -7259,7 +7237,7 @@
     },
     "LEG": {
       "ticker": "LEG",
-      "reason": "Ticker reutilizado: los datos no coinciden con ninguna ventana",
+      "reason": "Sin datos en Yahoo",
       "windows": [
         {
           "start": "1999-10-18",
@@ -8479,6 +8457,16 @@
         }
       ]
     },
+    "QRVO": {
+      "ticker": "QRVO",
+      "reason": "Ticker reutilizado: los datos no coinciden con ninguna ventana",
+      "windows": [
+        {
+          "start": "2015-06-12",
+          "end": "2024-12-23"
+        }
+      ]
+    },
     "QTRN-200309": {
       "ticker": "QTRN",
       "reason": "Deslistada en 2003-09: el ticker no conserva su histórico",
@@ -9687,6 +9675,16 @@
         }
       ]
     },
+    "VIAC": {
+      "ticker": "VIAC",
+      "reason": "Sin datos en Yahoo",
+      "windows": [
+        {
+          "start": "2019-12-05",
+          "end": "2022-02-17"
+        }
+      ]
+    },
     "VO-200012": {
       "ticker": "VO",
       "reason": "Deslistada en 2000-12: el ticker no conserva su histórico",
@@ -9778,6 +9776,16 @@
         {
           "start": "1996-01-02",
           "end": "2025-08-28"
+        }
+      ]
+    },
+    "WBD": {
+      "ticker": "WBD",
+      "reason": "Sin datos en Yahoo",
+      "windows": [
+        {
+          "start": "2022-04-11",
+          "end": null
         }
       ]
     },
