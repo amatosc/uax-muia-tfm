@@ -41,6 +41,14 @@ stock_selection = "constituents_at_training_end"
 # para datos diarios; se confirma al fijar los parámetros de la triple barrera.
 ewma_lambda = 0.94
 
+[labels]
+# Etiqueta por triple barrera con barreras simétricas: barrera vertical a `horizon` sesiones y barreras horizontales a
+# ±`multiplier`·σₜ, con σₜ de [volatility]. Valores provisionales: se fijan con el análisis de 04_labels.ipynb sobre los
+# datos de ajuste. Los lee 03_data_split.ipynb (purga con el horizonte configurado); 04_labels.ipynb no, porque compara
+# toda la malla para elegirlos.
+horizon = 5
+multiplier = 1.0
+
 [features]
 # Entradas como Fischer y Krauss (2018): solo retornos. La LSTM recibe la secuencia de las últimas `model.window`
 # rentabilidades diarias simples de cada valor (las del artículo; el EDA y el etiquetado usan retornos logarítmicos,
