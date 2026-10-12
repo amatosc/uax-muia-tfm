@@ -18,10 +18,11 @@ def find_files(data_dir, frequency, provider, symbols=None):
     return files
 
 
-def load_ohlcv(path, frequency):
+def load_ohlcv(path, frequency, end=None):
     """Carga un CSV OHLCV. En diario, la marca de tiempo pasa a la fecha de sesión de Nueva York.
 
-    Devuelve el DataFrame y el número de filas duplicadas eliminadas.
+    Con `end`, se descartan las sesiones posteriores antes de quitar duplicados. Devuelve el DataFrame y el número de
+    filas duplicadas eliminadas.
     """
     df = pd.read_csv(path)
     # Los CSV guardan la marca en UTC. Todo el universo cotiza en bolsas de EE. UU. (NYSE y NASDAQ), así que
@@ -30,6 +31,8 @@ def load_ohlcv(path, frequency):
     ts = pd.to_datetime(df["timestamp"], utc=True).dt.tz_convert("America/New_York")
     df["timestamp"] = ts.dt.normalize().dt.tz_localize(None) if frequency == "day" else ts
     df = df.set_index("timestamp").sort_index()
+    if end is not None:
+        df = df.loc[:end]
     duplicated = int(df.index.duplicated(keep="last").sum())
     return df[~df.index.duplicated(keep="last")], duplicated
 

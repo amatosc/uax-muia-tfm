@@ -1,9 +1,10 @@
 {
   "_description": "Muestra validada del TFM: los tickers válidos de config/universe.json con datos en data/raw/ que pasan las reglas de calidad de config/settings.toml ([data]). `tickers`: valores de la muestra. `excluded`: series descartadas, con la regla y el motivo. Generado por experiments/01_data_validation.ipynb; no se edita a mano.",
   "_rules": {
-    "cutoff": "2026-09-30",
+    "cutoff": "2026-08-18",
     "min_sessions": 252,
-    "max_jumps": 2
+    "max_jumps": 2,
+    "max_zero_volume_share": 0.05
   },
   "tickers": [
     "A",
@@ -76,7 +77,6 @@
     "BC",
     "BCO",
     "BDX",
-    "BE",
     "BEN",
     "BF-B",
     "BG",
@@ -443,7 +443,6 @@
     "ORLY",
     "OTIS",
     "OXY",
-    "P",
     "PANW",
     "PAYC",
     "PAYX",
@@ -473,14 +472,12 @@
     "PRGO",
     "PRU",
     "PSA",
-    "PSKY",
     "PSX",
     "PTC",
     "PVH",
     "PWR",
     "PYPL",
     "QCOM",
-    "QRVO",
     "R",
     "RCL",
     "RDDT",
@@ -603,7 +600,6 @@
     "VZ",
     "WAB",
     "WAT",
-    "WBD",
     "WDAY",
     "WDC",
     "WEC",
@@ -636,7 +632,7 @@
   "excluded": {
     "AVB": {
       "rule": "short",
-      "reason": "Serie corta: 2 sesiones (mínimo 252)"
+      "reason": "Serie corta: 1 sesión (mínimo 252)"
     },
     "EA": {
       "rule": "short",
@@ -648,19 +644,27 @@
     },
     "FDXF": {
       "rule": "short",
-      "reason": "Serie corta: 88 sesiones (mínimo 252)"
+      "reason": "Serie corta: 58 sesiones (mínimo 252)"
     },
     "HONA": {
       "rule": "short",
-      "reason": "Serie corta: 75 sesiones (mínimo 252)"
+      "reason": "Serie corta: 45 sesiones (mínimo 252)"
+    },
+    "PARA": {
+      "rule": "untraded",
+      "reason": "Otra entidad: 33 % de sesiones sin negociación en sus ventanas (máximo 5 %)"
+    },
+    "PSKY": {
+      "rule": "short",
+      "reason": "Serie corta: 4 sesiones (mínimo 252)"
     },
     "Q": {
       "rule": "short",
-      "reason": "Serie corta: 233 sesiones (mínimo 252)"
+      "reason": "Serie corta: 203 sesiones (mínimo 252)"
     },
     "SOLS": {
       "rule": "short",
-      "reason": "Serie corta: 238 sesiones (mínimo 252)"
+      "reason": "Serie corta: 208 sesiones (mínimo 252)"
     }
   }
 }

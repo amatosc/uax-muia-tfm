@@ -16,6 +16,11 @@ min_sessions = 252
 # y las corruptas, con más de dos saltos diarios de precio superiores a ×3 (un valor real puede tener uno o dos,
 # como Fannie Mae y Freddie Mac en septiembre de 2008):
 max_jumps = 2
+# y las de otra entidad: un miembro del índice se negocia todos los días, así que una serie con más de esta fracción de
+# sesiones sin negociación (volumen cero) dentro de sus ventanas de pertenencia es de otro valor que usa hoy el ticker.
+# La fuente solo marca las bajas hasta 2019, así que 00_universe.ipynb no detecta los tickers reutilizados después (PARA,
+# con un 33 % de sesiones sin negociación; ningún otro ticker del universo pasa del 0,2 %):
+max_zero_volume_share = 0.05
 # Comprobación de seguridad: una serie con volumen mediano negociado por debajo de este umbral (dólares por sesión,
 # dentro de sus ventanas de pertenencia) se señala por si fuera de otra entidad. Los miembros actuales nunca bajan de
 # unos 11,7 M$; el umbral queda muy por debajo porque los precios ajustados por dividendos rebajan el volumen antiguo.
