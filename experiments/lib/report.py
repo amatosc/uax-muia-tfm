@@ -37,10 +37,10 @@ def setup_plots():
 
 
 def num(x, decimals=2):
-    """Número con coma decimal y signo menos tipográfico."""
+    """Número con punto de miles, coma decimal y signo menos tipográfico."""
     if pd.isna(x):
         return "—"
-    return f"{x:.{decimals}f}".replace(".", ",").replace("-", "−")
+    return f"{x:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".").replace("-", "−")
 
 
 def pct(x, decimals=1):
