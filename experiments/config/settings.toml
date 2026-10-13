@@ -38,16 +38,27 @@ stock_selection = "constituents_at_training_end"
 [volatility]
 # Parámetro λ de la volatilidad con ponderación exponencial, σ²ₜ = λ·σ²ₜ₋₁ + (1 − λ)·r²ₜ. Lo usan el análisis exploratorio
 # (volatilidad condicional) y el etiquetado (anchura de las barreras). 0,94 es el valor de RiskMetrics (J.P. Morgan, 1996)
-# para datos diarios; se confirma al fijar los parámetros de la triple barrera.
+# para datos diarios. Se eligió junto con [labels] en 04_labels.ipynb, que no lo lee (calcula la malla con 0,94 como
+# referencia y la repite con otros valores): con λ entre 0,90 y 0,98 las combinaciones candidatas son las mismas. Lo lee
+# 02_eda.ipynb.
 ewma_lambda = 0.94
 
 [labels]
 # Etiqueta por triple barrera con barreras simétricas: barrera vertical a `horizon` sesiones y barreras horizontales a
-# ±`multiplier`·σₜ, con σₜ de [volatility]. Valores provisionales: se fijan con el análisis de 04_labels.ipynb sobre los
-# datos de ajuste. Los lee 03_data_split.ipynb (purga con el horizonte configurado); 04_labels.ipynb no, porque compara
-# toda la malla para elegirlos.
+# ±`multiplier`·σₜ, con σₜ la volatilidad diaria de [volatility] (como López de Prado, 2018). Elegidos entre las
+# combinaciones candidatas de 04_labels.ipynb, sobre los datos de ajuste: la de etiqueta más corta, con las tres clases
+# casi equilibradas (29,7 %, 34,8 % y 35,5 % de −1, 0 y +1) y una barrera mediana de 2,1 veces el coste, que se mantienen
+# en las pruebas. Los lee 03_data_split.ipynb (purga con el horizonte configurado). 04_labels.ipynb compara toda la malla
+# para elegirlos y solo los usa en la figura con un ejemplo de cada clase.
 horizon = 5
-multiplier = 1.0
+multiplier = 1.5
+# Criterios con los que 04_labels.ipynb señala las combinaciones (h, k) candidatas en los datos de ajuste: la barrera
+# mediana (k·σₜ) cubre al menos `min_cost_ratio` veces el coste de abrir y cerrar una posición de [trading], para que
+# una etiqueta +1 o −1 represente una operación con margen tras el coste, y cada clase (−1, 0 y +1) tiene al menos
+# `min_class_share` de las etiquetas, para que ninguna quede casi vacía. La duración media de la etiqueta no tiene
+# umbral: entre las candidatas, cuanto más corta, menos se purga.
+min_cost_ratio = 2.0
+min_class_share = 0.20
 
 [features]
 # Entradas como Fischer y Krauss (2018): solo retornos. La LSTM recibe la secuencia de las últimas `model.window`
@@ -84,10 +95,12 @@ validation_sessions = 250
 [trading]
 # Regla de decisión: etiqueta o señal +1 compra (largo), −1 vende en corto y 0 (o abstención) deja la posición fuera del mercado.
 rule = "long_short_flat"
-# Costes de transacción por lado (compra o venta), en puntos básicos: comisión y deslizamiento (slippage). El análisis de
-# sensibilidad con otros niveles se fija al redactar el diseño experimental.
-commission_bp = 5
-slippage_bp = 5
+# Costes de transacción por lado (compra o venta), en puntos básicos: comisión y deslizamiento (slippage). Se toma un
+# 0,5 % por transacción, todo como comisión, en la parte alta de la horquilla habitual (del 0,02 % al 0,60 % según el
+# canal): abrir y cerrar una posición cuesta un 1 %. El análisis de sensibilidad con otros niveles se fija al redactar el
+# diseño experimental.
+commission_bp = 50
+slippage_bp = 0
 
 [regime]
 # Régimen de mercado: alcista o bajista según el índice frente a su media móvil de `sma_sessions` sesiones, cruzado con
