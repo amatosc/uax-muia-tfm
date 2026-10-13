@@ -59,6 +59,10 @@ multiplier = 1.5
 # umbral: entre las candidatas, cuanto más corta, menos se purga.
 min_cost_ratio = 2.0
 min_class_share = 0.20
+# Etiqueta de la línea base: el signo del retorno a este horizonte, en sesiones (empates en la clase 0). Es el mismo que
+# la barrera vertical, para que pasar de la línea base a la triple barrera cambie solo la etiqueta (Fischer y Krauss
+# predicen la sesión siguiente).
+sign_horizon = 5
 
 [features]
 # Entradas como Fischer y Krauss (2018): solo retornos. La LSTM recibe la secuencia de las últimas `model.window`
@@ -101,6 +105,44 @@ rule = "long_short_flat"
 # diseño experimental.
 commission_bp = 50
 slippage_bp = 0
+# Cartera, como Fischer y Krauss (2018): reequilibrio diario, posiciones de una sesión e igual peso. A diferencia de
+# ellos, se opera según la clase predicha y no en los k valores más extremos de cada lado: con estos siempre habría
+# posiciones abiertas, y la clase lateral y la abstención no tendrían efecto económico. Cada valor del universo del
+# periodo recibe 1/Nₜ del capital; el de los valores fuera del mercado no rinde nada (`cash_return`), así que el ratio
+# de Sharpe se calcula sin tipo sin riesgo. El coste se cobra en cada cambio de posición.
+holding_sessions = 1
+weighting = "equal_universe"
+cash_return = 0.0
+
+[loss]
+# Pérdida ponderada: entropía cruzada con pesos wₜ iguales al valor absoluto del retorno de la etiqueta, hasta la primera
+# barrera con la triple barrera y a `labels.sign_horizon` sesiones con el signo (ablación inversa sin triple barrera).
+# Se normalizan a media 1 en el entrenamiento de cada periodo: la escala de la pérdida es la de la entropía cruzada sin
+# pesos, con la que se ajustan los hiperparámetros ([tuning]). El modelo de control (XGBoost) usa los mismos pesos.
+weight = "abs_return"
+normalization = "mean_one"
+
+[abstention]
+# Abstención posterior (Geifman y El-Yaniv, 2017): la confianza es la máxima probabilidad softmax, sin calibrar, y el
+# umbral es su cuantil 1 − c en la validación, igual para las tres clases. Al fijarse por cobertura, la calibración no
+# cambia qué observaciones se aceptan. La cobertura c se elige una sola vez, en la validación del ajuste ([tuning]), por
+# la mayor utilidad neta; en las pruebas se da además la curva riesgo-cobertura completa.
+confidence = "max_softmax"
+# Abstención integrada (SelectiveNet, Geifman y El-Yaniv, 2019): la misma c como cobertura objetivo, para comparar las
+# dos vías a igual cobertura, con los valores del artículo: penalización λ de la restricción de cobertura y peso α de la
+# cabeza auxiliar. El umbral de la cabeza de selección se recalibra en validación para alcanzar c.
+selectivenet_lambda = 32
+selectivenet_alpha = 0.5
+
+[metrics]
+# Clasificación: MCC (principal), tasa de acierto y F1 macro; selectivas: curva riesgo-cobertura y su área. Económicas,
+# sobre la serie diaria de rentabilidad neta: rentabilidad anualizada, ratio de Sharpe (principal), máxima caída y
+# rotación. La comparación de órdenes entre clasificación y utilidad usa las dos principales.
+classification = ["mcc", "accuracy", "f1_macro"]
+selective = ["risk_coverage", "aurc"]
+economic = ["annual_return", "sharpe", "max_drawdown", "turnover"]
+primary_classification = "mcc"
+primary_economic = "sharpe"
 
 [regime]
 # Régimen de mercado: alcista o bajista según el índice frente a su media móvil de `sma_sessions` sesiones, cruzado con

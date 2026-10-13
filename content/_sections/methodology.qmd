@@ -14,7 +14,7 @@ Este capítulo traslada los principios de la @sec-mt-sintesis a un diseño exper
 
 ## Variables e instrumentos de evaluación {#sec-met-variables}
 
-<!-- Pendiente: T3.4 (depende de D4–D7 y de la Fase 3). -->
+{{< include "_sections/methodology/variables.qmd" >}}
 
 ## Diseño experimental {#sec-met-diseno}
 

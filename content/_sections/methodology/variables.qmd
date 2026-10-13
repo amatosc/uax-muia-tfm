@@ -1,0 +1,105 @@
+Esta sección define las variables del estudio y los instrumentos con que se miden. Las variables son de tres tipos. Las independientes son los componentes que el estudio de ablación añade o retira: la etiqueta de triple barrera, la pérdida ponderada, la abstención y, si se aborda OE4, la adaptación a los cambios de régimen. Las dependientes son las métricas de clasificación y de utilidad económica con que se evalúa cada configuración. Las de control son las que se mantienen fijas en todas las configuraciones para que las diferencias solo puedan atribuirse a los componentes: los datos y sus periodos (@sec-met-datos), las variables de entrada, la arquitectura y sus hiperparámetros (@sec-met-diseno), la regla de *trading* y los costes. Los valores de todas ellas se guardan en el fichero de configuración común descrito en la @sec-met-datos.
+
+### Variables de entrada
+
+Las variables de entrada son las de @fischer2018deep: solo retornos pasados, sin volumen ni indicadores técnicos. Así, la línea base reproduce el enfoque de referencia y las hipótesis de la @sec-met-preguntas miden el efecto del etiquetado, la pérdida y la abstención, no el de una información distinta. La LSTM recibe, para cada valor y sesión $t$, la secuencia de sus últimas 240 rentabilidades diarias simples, $R_{t-239}, \dots, R_t$, con $R_t = p_t/p_{t-1} - 1$. El modelo de control de *gradient boosting* [@chen2016xgboost], que no procesa secuencias, recibe en su lugar 31 rentabilidades acumuladas, $p_t/p_{t-m} - 1$, con $m$ de 1 a 20 sesiones y de 40 a 240 en pasos de 20, como @krauss2017deep. Solo se usan las observaciones con toda la ventana de entrada disponible.
+
+Las entradas se normalizan de forma global, también como @fischer2018deep: se resta una única media y se divide por una única desviación típica, calculadas con todas las entradas del entrenamiento de cada periodo, y se aplican después a su prueba. Ningún estadístico usa información de la prueba.
+
+### Variable objetivo
+
+La variable objetivo es lo que distingue la línea base del primer componente de la escalera. Las dos etiquetas se calculan sobre el retorno logarítmico de la @eq-retorno y con un mismo horizonte, $h = 5$ sesiones, de modo que pasar de una a otra cambia solo la forma de etiquetar.
+
+**Línea base: signo del retorno.** La línea base usa la etiqueta binaria de la @eq-signo, $y_t = \mathbf{1}[r_{t,5} > 0]$. Se separa de @fischer2018deep en dos puntos, que se declaran como diferencias de diseño. Primero, compara con el cero y no con la mediana transversal de los retornos: el signo es la definición dominante en la literatura (@sec-mt-etiquetado), la que OE1 toma como referencia. Segundo, el horizonte es de cinco sesiones y no de una, el mismo de la triple barrera; con un horizonte distinto, la comparación de H1 mezclaría dos cambios. Los retornos nulos que se describieron en la @sec-met-datos necesitan una regla: un empate, $r_{t,5} = 0$, va a la clase 0, como indica la @eq-signo. Con $h = 5$, los empates son el 4,4 % de las etiquetas de los datos de ajuste, anteriores a 1996, y el 0,4 % de las de las pruebas. La clase positiva es el 51,6 % y el 53,7 %, respectivamente.
+
+**Primer componente: triple barrera.** El primer componente sustituye esa etiqueta por la triple barrera de tres clases de la @eq-triple-barrera, con barreras simétricas, $k_{\uparrow} = k_{\downarrow} = k$. La volatilidad $\sigma_t$ es la desviación típica de los retornos logarítmicos diarios con ponderación exponencial:
+
+$$
+\sigma_t^2 = \lambda\,\sigma_{t-1}^2 + (1-\lambda)\,r_{t,1}^2 , \qquad \lambda = 0{,}94 ,
+$$ {#eq-volatilidad}
+
+el valor de RiskMetrics para datos diarios [@jpmorgan1996riskmetrics]. Se conoce al cierre de $t$, de modo que las barreras de cada observación no usan información posterior, y solo se calcula con al menos 60 sesiones de historia. La @fig-lab-ejemplo muestra cómo se etiqueta una observación de cada clase.
+
+{{< embed ../experiments/04_labels.ipynb#fig-lab-ejemplo >}}
+
+El horizonte $h$ y el multiplicador $k$ se eligieron solo con los datos de ajuste: el entrenamiento y la validación del primer periodo, de 1993 a 1995, los mismos con que se fijan los hiperparámetros (@sec-met-diseno). Se calcularon las etiquetas de una malla de $h \in \{1, 5, 10, 20\}$ sesiones y $k$ de 0,25 a 3, y se tomaron como candidatas las combinaciones que cumplen dos criterios:
+
+- la anchura mediana de la barrera, $k\,\sigma_t$, cubre al menos dos veces el coste de abrir y cerrar una posición, de modo que una etiqueta +1 o −1 represente una operación con margen tras pagar costes; con la volatilidad diaria mediana del ajuste (1,41 %) y el coste de este trabajo, exige $k \geq 1{,}42$;
+- cada clase tiene al menos un 20 % de las etiquetas, para que ninguna quede casi vacía.
+
+La @fig-lab-malla muestra la malla. La clase lateral crece con $k$ y desaparece al alargar el horizonte, porque las barreras son múltiplos de la volatilidad diaria y no crecen con $h$. Seis combinaciones cumplen los dos criterios. Entre ellas se eligió la de etiqueta más corta, $h = 5$ y $k = 1{,}5$, que es también la de clases más equilibradas: el 29,7 %, el 34,8 % y el 35,5 % de etiquetas −1, 0 y +1, con una barrera mediana de 2,1 veces el coste y una duración media de 3,5 sesiones. Una etiqueta más corta tiene otra ventaja: obliga a purgar menos observaciones del entrenamiento (@sec-met-analisis).
+
+{{< embed ../experiments/04_labels.ipynb#fig-lab-malla >}}
+
+Las pruebas no intervinieron en la elección, pero sirven para comprobar que lo visto en el ajuste se mantiene después. La @tbl-lab-tramos da las clases y la anchura de la barrera de las candidatas en cuatro tramos de las pruebas. Con $h = 5$ y $k = 1{,}5$, la clase lateral se mueve entre el 33,6 % y el 36,9 %, la minoritaria no baja del 28,6 % y la barrera no baja de 2,1 veces el coste: el escalado por la volatilidad compensa los cambios de nivel entre periodos de calma y de crisis. Las candidatas tampoco cambian con $\lambda$ entre 0,90 y 0,98.
+
+{{< embed ../experiments/04_labels.ipynb#tbl-lab-tramos >}}
+
+Dos casos particulares completan la definición de ambas etiquetas. Si un valor deja de cotizar antes de $t + h$, su último cierre hace de barrera vertical: la triple barrera asigna la clase lateral si antes no se ha tocado una barrera horizontal, y el signo usa el retorno hasta ese cierre. En las últimas $h$ sesiones de la muestra, cuyo horizonte pasa de la fecha de corte, solo hay etiqueta si se toca una barrera horizontal antes del final. Cada etiqueta lleva asociada la sesión $\tau_t$ en que se resuelve, que el esquema de validación usa para evitar fugas (@sec-met-analisis).
+
+### Pérdida ponderada
+
+El segundo componente sustituye la entropía cruzada estándar por la entropía cruzada ponderada de la @eq-ce-ponderada. El peso de cada observación es la magnitud del retorno que define su etiqueta, normalizada para que su media sea 1 en el entrenamiento de cada periodo:
+
+$$
+w_t = \frac{\lvert r_{t,\tau_t} \rvert}{\frac{1}{N}\sum_{s} \lvert r_{s,\tau_s} \rvert} ,
+$$ {#eq-pesos}
+
+donde la suma recorre las $N$ observaciones del entrenamiento. Con la triple barrera, $r_{t,\tau_t}$ es el retorno hasta la primera barrera que se toca. La normalización mantiene la escala de la pérdida igual a la de la entropía cruzada sin pesos, con la que se ajustan los hiperparámetros, de modo que estos siguen siendo válidos al añadir el componente. En la ablación inversa que retira la triple barrera y conserva la pérdida ponderada, la etiqueta es el signo y el peso usa el retorno a horizonte fijo, $r_{t,5}$, el que define esa etiqueta. El modelo de control recibe los mismos pesos por observación.
+
+La ponderación tiene un efecto que forma parte de lo que se quiere medir. Las observaciones de la clase lateral tienen retornos pequeños y pesan menos que las direccionales, así que la pérdida ponderada desplaza el entrenamiento hacia los movimientos amplios, igual que la triple barrera. Es el solapamiento que contrasta H2, y por eso no se corrige.
+
+### Abstención
+
+El tercer componente da al modelo la opción de no pronunciarse, por las dos vías de la @sec-mt-abstencion, que se comparan a igualdad de cobertura (H3a).
+
+**Abstención posterior.** Sigue a @geifman2017selective. La confianza del modelo en una observación es la máxima probabilidad *softmax*, $\kappa(x) = \max_j \hat{p}_j(x)$, y el modelo se abstiene cuando no supera un umbral:
+
+$$
+g(x) = \mathbf{1}\big[\kappa(x) \geq \theta_c\big] ,
+$$ {#eq-umbral}
+
+donde $\theta_c$ es el cuantil $1 - c$ de la confianza en el conjunto de validación, de modo que el modelo se pronuncia en una fracción $c$ de las observaciones, la cobertura objetivo. El umbral es el mismo para las tres clases. La confianza no se calibra: como el umbral se fija por cobertura y no por un nivel de probabilidad, la falta de calibración que señala @guo2017calibration no cambia qué observaciones se aceptan.
+
+**Abstención integrada.** Usa *SelectiveNet* [@geifman2019selectivenet], que añade a la LSTM una cabeza de selección entrenada con la pérdida de la @eq-selectivenet y una cabeza auxiliar de clasificación sobre todas las observaciones. Su cobertura objetivo es la misma $c$ de la vía posterior, y sus otros dos parámetros toman los valores del artículo original: la penalización de la restricción de cobertura, $\lambda = 32$, y el peso de la pérdida selectiva frente a la auxiliar, $\alpha = 0{,}5$. Como en el artículo, el umbral de la cabeza de selección se recalibra en validación para alcanzar la cobertura $c$.
+
+La cobertura $c$ se elige una sola vez, con la vía posterior y en la validación de los datos de ajuste, como el valor con mayor ratio de Sharpe neto de costes, y se mantiene en todos los periodos. Además, en las pruebas se calcula la curva riesgo-cobertura completa de la @eq-riesgo-cobertura, que describe el comportamiento del modelo para cualquier cobertura y no solo para la elegida.
+
+La abstención y la clase lateral producen el mismo comportamiento observable, no operar, pero se distinguen en el modelo: la clase lateral es una predicción y la abstención es la falta de ella. Por eso la abstención se aplica sobre las tres clases y no sustituye a la lateral, que es lo que contrasta H3b.
+
+### Adaptación a los cambios de régimen
+
+El cuarto componente depende de OE4, cuyo carácter es opcional. Su alcance se decide tras el experimento piloto, en función del coste de cómputo (@sec-met-diseno). Si se aborda, la variable independiente es la estrategia de actualización del modelo: la adaptación de @zhao2023doubleadapt frente al reentrenamiento a intervalos fijos, que en el esquema de periodos de la @sec-met-datos es un reentrenamiento anual.
+
+### Regla de *trading* y costes
+
+La utilidad económica se mide con una misma regla de *trading* para todas las configuraciones, de modo que solo cambian las señales que la alimentan. La regla sigue el esquema de @fischer2018deep: al cierre de cada sesión se reequilibra la cartera, cada posición dura una sesión y todos los valores pesan lo mismo. Se aparta de él en un punto. @fischer2018deep compran cada día los diez valores con mayor probabilidad de superar la mediana y venden en corto los diez con menor probabilidad, así que siempre mantienen posiciones abiertas. Con esa regla, la clase lateral y la abstención solo cambiarían qué valores se operan, no cuántos, y su efecto económico sería nulo por construcción. Aquí, en cambio, se opera según la clase predicha:
+
+- la predicción +1 abre una posición larga y la −1, una posición corta;
+- la predicción 0 y la abstención dejan el valor fuera del mercado.
+
+En la línea base, que solo tiene dos clases, la clase positiva abre una posición larga y la otra, una corta, de modo que la línea base está siempre en el mercado, como en el enfoque dominante.
+
+Cada valor del universo del periodo que cotiza en la sesión $t$ recibe una fracción $1/N_t$ del capital, siendo $N_t$ el número de esos valores. El capital de los valores fuera del mercado no se invierte y no rinde nada. Con la señal $s_{i,t} \in \{-1, 0, +1\}$ de cada valor $i$, la rentabilidad neta de la estrategia entre $t$ y $t+1$ es
+
+$$
+R^{\text{neta}}_{t+1} = \frac{1}{N_t} \sum_{i} s_{i,t}\, R_{i,t+1} \;-\; \frac{c_{\text{tr}}}{N_t} \sum_{i} \lvert s_{i,t} - s_{i,t-1} \rvert ,
+$$ {#eq-cartera}
+
+donde $R_{i,t+1}$ es la rentabilidad simple del valor $i$ y $c_{\text{tr}}$ el coste por transacción. El segundo término cobra el coste en cada cambio de posición: abrir o cerrar una posición es una transacción y pasar de largo a corto, dos. Si un valor deja de cotizar, su posición se cierra en su último precio, con el mismo criterio que la etiqueta.
+
+El coste por transacción es del 0,5 %, de modo que abrir y cerrar una posición cuesta un 1 %. Es un supuesto conservador, que recoge la comisión y el deslizamiento (*slippage*) sin separarlos. Es el coste con que se fijó la anchura mínima de las barreras. Como el resultado económico depende mucho de este supuesto [@novymarx2016taxonomy], los resultados se acompañan de un análisis de sensibilidad con otros niveles de coste, que se definen en la @sec-met-diseno.
+
+### Métricas
+
+Las variables dependientes se miden con tres grupos de métricas, calculadas en cada periodo de prueba y sobre el conjunto de las pruebas.
+
+- **Clasificación.** El MCC es la métrica principal, porque resume toda la matriz de confusión y no se deja engañar por el desequilibrio de clases [@chicco2020advantages]. Se acompaña de la tasa de acierto, por ser la más extendida en la literatura, y del valor F1 promediado entre clases.
+- **Clasificación selectiva.** Para las configuraciones con abstención, la cobertura alcanzada, el riesgo selectivo (la tasa de error en las observaciones en que el modelo se pronuncia) y la curva riesgo-cobertura de la @eq-riesgo-cobertura, resumida en el área bajo ella.
+- **Utilidad económica.** Se calcula sobre la serie diaria de la @eq-cartera. La métrica principal es el ratio de Sharpe anualizado de la rentabilidad neta, $\sqrt{252}\,\bar{R}^{\text{neta}} / \hat{s}(R^{\text{neta}})$ [@sharpe1994sharpe], sin restar un tipo sin riesgo porque el capital no invertido no rinde nada. Se acompaña de la rentabilidad neta anualizada compuesta, de la máxima caída del capital desde un máximo anterior (*maximum drawdown*) y de la rotación media diaria, la fracción del capital que se opera cada día.
+
+Las dos métricas principales, el MCC y el ratio de Sharpe neto, son las que se usan para ordenar las configuraciones en H6. Los contrastes de significación sobre estas métricas, y la corrección del ratio de Sharpe por el número de configuraciones probadas, se describen en la @sec-met-analisis.
+
+### Software
+
+Todo el proceso está implementado en Python 3.13. Los datos se tratan con pandas; la LSTM y *SelectiveNet*, con PyTorch 2.14; el modelo de control, con XGBoost 3.4 [@chen2016xgboost]; las métricas de clasificación, con scikit-learn 1.9; y los contrastes estadísticos, con statsmodels y arch. El código se organiza en *notebooks* que se ejecutan en orden, uno por etapa, y en un módulo común con las funciones que comparten (carga de datos, periodos, etiquetas, variables de entrada y *backtest*), cubiertas por pruebas automáticas sobre series sintéticas. Las decisiones de diseño se leen del fichero de configuración común, de modo que cada resultado se puede reproducir a partir del código y de ese fichero.
