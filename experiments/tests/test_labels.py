@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lib.labels import ewma_volatility, sign_labels, triple_barrier
+from lib.labels import ewma_volatility, horizon_t1, sign_labels, triple_barrier
 
 H = 5
 SIGMA = 0.01  # σ constante: las barreras quedan en ±k·1 %
@@ -98,6 +98,14 @@ def test_signo_no_mira_mas_alla_del_horizonte():
     b = a.copy()
     b.iloc[4:] = 1.0  # cambia el precio después de t+h para t = 0
     assert sign_labels(a, 3)["A"].iloc[0] == sign_labels(b, 3)["A"].iloc[0]
+
+
+def test_fin_de_la_etiqueta_del_signo():
+    close = panel(A=[100.0] * 8, B=[100.0] * 8)
+    t1 = horizon_t1(close, 3)
+    assert t1.shape == close.shape
+    assert (t1.iloc[0] == close.index[3]).all()
+    assert t1.iloc[5:].isna().all().all()  # t + h pasa del final del calendario
 
 
 def test_ewma_con_retorno_absoluto_constante():

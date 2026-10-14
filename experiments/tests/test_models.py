@@ -1,9 +1,5 @@
 """Pruebas de lib/models.py con datos sintéticos pequeños."""
 
-import os
-
-os.environ.setdefault("KERAS_TORCH_DEVICE", "cpu")  # en CPU, el entrenamiento con semilla es reproducible
-
 import numpy as np
 import pytest
 
@@ -13,6 +9,7 @@ from lib.models import (
     SelectiveLSTM,
     confidence,
     coverage_threshold,
+    fit_many,
     loss_weights,
     to_signals,
 )
@@ -109,6 +106,7 @@ def test_umbral_por_cobertura():
     score = np.random.default_rng(0).permutation(np.linspace(0, 1, 1001))
     assert (score >= coverage_threshold(score, 0.3)).mean() == pytest.approx(0.3, abs=0.002)
     assert (score >= coverage_threshold(score, 1.0)).all()
+    assert coverage_threshold(score, 1.0) == -np.inf  # sin abstención, también fuera de la validación
     assert confidence([[0.2, 0.8], [0.6, 0.4]]) == pytest.approx([0.8, 0.6])
 
 
@@ -118,3 +116,19 @@ def test_senales():
     ternary = [[0.6, 0.3, 0.1], [0.1, 0.8, 0.1], [0.1, 0.2, 0.7]]
     assert list(to_signals(ternary, [-1, 0, 1])) == [-1, 0, 1]
     assert list(to_signals(ternary, [-1, 0, 1], accept=[False, True, True])) == [0, 0, 1]
+
+
+def test_entrenamiento_en_paralelo():
+    x, x_val = sequences(300, 0), sequences(100, 1)
+    y, y_val = sign_of_last(x), sign_of_last(x_val)
+    lags, lags_val = x[:, :, 0], x_val[:, :, 0]  # XGBoost con la ventana como entradas
+    jobs = [
+        (LSTMClassifier(**FAST), (x, y, None), (x_val, y_val, None), {"val": x_val}),
+        (SelectiveLSTM(coverage=0.5, **FAST), (x, y, None), (x_val, y_val, None), {"val": x_val}),
+        (GBMClassifier(n_jobs=1), (lags, y, None), None, {"val": lags_val, "train": lags}),
+    ]
+    lstm, selective, gbm = fit_many(jobs, n_jobs=2)  # en el orden de los trabajos
+    assert lstm["proba"]["val"].shape == (100, 2) and lstm["history"]["val_loss"]
+    assert selective["selection"]["val"].shape == (100,)
+    assert set(gbm["proba"]) == {"val", "train"} and gbm["history"] is None and not gbm["selection"]
+    assert list(gbm["classes"]) == [0, 1] and gbm["seconds"] > 0

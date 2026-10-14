@@ -57,6 +57,16 @@ def sign_labels(close, h):
     return pd.DataFrame(labels, index=close.index, columns=close.columns)
 
 
+def horizon_t1(close, h):
+    """Sesión t + h de cada observación, con la forma de `close` (NaT si pasa del final del calendario).
+
+    Es la sesión en que se resuelve la etiqueta del signo (antes, si el valor deja de cotizar): con ella se purga, como
+    con el `t1` de `triple_barrier`.
+    """
+    end = pd.Series(close.index, index=close.index).shift(-h).to_numpy()
+    return pd.DataFrame(np.repeat(end[:, None], close.shape[1], axis=1), index=close.index, columns=close.columns)
+
+
 def triple_barrier(close, sigma, h, k_up, k_down):
     """Etiquetado por triple barrera (López de Prado, 2018) con tres clases.
 

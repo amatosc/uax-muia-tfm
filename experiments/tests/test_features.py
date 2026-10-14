@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lib.features import fit_scaler, lag_features, lstm_inputs, scale, simple_returns
+from lib.features import at, fit_scaler, lag_features, lstm_inputs, scale, simple_returns, to_panel
 
 WINDOW = 4
 
@@ -59,3 +59,14 @@ def test_escalado_con_el_entrenamiento():
     mean, std = fit_scaler(train)
     assert (mean, std) == pytest.approx((2.0, np.std([1, 2, 3])))
     assert scale(test, mean, std)[0] == pytest.approx((5 - 2) / std)
+
+
+def test_valores_de_un_panel_y_vuelta(close):
+    keys = pd.MultiIndex.from_tuples([(close.index[3], "B"), (close.index[0], "A")])
+    np.testing.assert_allclose(at(close, keys), [51, 100])
+    back = to_panel([1.0, -1.0], keys, close)
+    assert back.shape == close.shape
+    assert back.loc[close.index[3], "B"] == 1 and back.loc[close.index[0], "A"] == -1
+    assert back.notna().to_numpy().sum() == 2
+    with pytest.raises(KeyError):
+        at(close, pd.MultiIndex.from_tuples([(close.index[0], "Z")]))

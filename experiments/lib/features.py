@@ -36,6 +36,25 @@ def lstm_inputs(returns, dates, window):
     return x, pd.MultiIndex.from_tuples(keys, names=["fecha", "ticker"])
 
 
+def at(panel, keys):
+    """Valores de un panel ancho en los pares (fecha, ticker) de `keys`, como array (para etiquetas, pesos o máscaras)."""
+    rows = panel.index.get_indexer(keys.get_level_values(0))
+    cols = panel.columns.get_indexer(keys.get_level_values(1))
+    if (rows < 0).any() or (cols < 0).any():
+        raise KeyError("Pares (fecha, ticker) fuera del panel")
+    return panel.to_numpy()[rows, cols]
+
+
+def to_panel(values, keys, like):
+    """Panel ancho con la forma de `like`, con `values` en los pares de `keys` y NaN en el resto (lo contrario de `at`).
+
+    Sirve para pasar las señales de cada observación al backtest.
+    """
+    panel = np.full(like.shape, np.nan)
+    panel[like.index.get_indexer(keys.get_level_values(0)), like.columns.get_indexer(keys.get_level_values(1))] = values
+    return pd.DataFrame(panel, index=like.index, columns=like.columns)
+
+
 def lag_features(close, lags):
     """Rentabilidades acumuladas p_t/p_{t−m} − 1 para cada m de `lags` (Krauss et al., 2017), en formato largo.
 

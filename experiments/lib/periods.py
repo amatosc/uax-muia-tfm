@@ -71,6 +71,18 @@ def tuning_windows(sessions, periods, period, train_sessions, validation_session
     return (p["corte"], sessions[start], sessions[split - 1]), (p["corte"], sessions[split], sessions[cut])
 
 
+def validation_split(sessions, window, share):
+    """Divide una ventana de entrenamiento en dos, en orden cronológico: la última fracción `share` de sus sesiones es la
+    validación interna (parada temprana y umbral de abstención) y el resto, el entrenamiento del modelo.
+
+    Devuelve las dos ventanas, con el mismo corte (el mismo universo).
+    """
+    cut, start, end = window
+    first, last = sessions.get_loc(start), sessions.get_loc(end)
+    split = last + 1 - round(share * (last - first + 1))
+    return (cut, sessions[first], sessions[split - 1]), (cut, sessions[split], sessions[last])
+
+
 def observation_mask(close, tickers, windows):
     """Panel booleano con la forma de `close`: True en las observaciones (sesión, valor) de alguna de las ventanas."""
     mask = pd.DataFrame(False, index=close.index, columns=close.columns)

@@ -18,9 +18,10 @@ El repositorio se organiza de la siguiente forma:
   - `experiments/config/settings.toml`: decisiones de diseño cerradas y comunes a todos los notebooks (frecuencia, proveedor, fecha de corte, reglas de validación, ventana de entrada y fuente del universo con los cambios de ticker).
   - `experiments/config/universe.json`: universo del S&P 500 (generado, no se edita a mano): los tickers válidos con sus ventanas de pertenencia al índice y, aparte, las empresas descartadas con el motivo.
   - `experiments/config/sample.json`: muestra validada (generada, no se edita a mano): los valores que pasan las reglas de calidad y, aparte, las series descartadas con el motivo.
-  - `experiments/lib/`: código común a varios notebooks: carga del histórico (`market_data.py`), formato de figuras, números y tablas (`report.py`), periodos de estudio, universo de cada uno, división para el ajuste y purga (`periods.py`), variables objetivo por signo y por triple barrera (`labels.py`), variables de entrada (`features.py`), *backtest* de la regla de *trading* y métricas económicas (`backtest.py`) y modelos: LSTM, *SelectiveNet*, XGBoost y abstención (`models.py`).
+  - `experiments/config/tuning.json`: resultado del ajuste (generado, no se edita a mano): hiperparámetros de la LSTM y de XGBoost y cobertura de la abstención, con las secciones de la configuración con que se obtuvieron.
+  - `experiments/lib/`: código común a varios notebooks: carga del histórico (`market_data.py`), formato de figuras, números y tablas (`report.py`), periodos de estudio, universo de cada uno, división para el ajuste y purga (`periods.py`), variables objetivo por signo y por triple barrera (`labels.py`), variables de entrada (`features.py`), *backtest* de la regla de *trading* y métricas económicas (`backtest.py`) y modelos: LSTM, *SelectiveNet*, XGBoost, abstención y entrenamiento en paralelo (`models.py`).
   - `experiments/tests/`: pruebas de `lib/` con series sintéticas (`uv run --env-file .env python -m pytest`; ver más abajo).
-  - Notebooks, numerados por orden de ejecución: `00_universe.ipynb` (genera el universo desde la composición histórica del índice, descarga de Yahoo Finance una vez al día y actualiza `data/raw`), `01_data_validation.ipynb` (calidad de las series; escribe la muestra en `config/sample.json`), `02_eda.ipynb` (análisis exploratorio de esa muestra), `03_data_split.ipynb` (periodos de entrenamiento y prueba, división para el ajuste y purga) y `04_labels.ipynb` (sensibilidad de las etiquetas de triple barrera a sus parámetros, elegidos con los datos de ajuste).
+  - Notebooks, numerados por orden de ejecución: `00_universe.ipynb` (genera el universo desde la composición histórica del índice, descarga de Yahoo Finance una vez al día y actualiza `data/raw`), `01_data_validation.ipynb` (calidad de las series; escribe la muestra en `config/sample.json`), `02_eda.ipynb` (análisis exploratorio de esa muestra), `03_data_split.ipynb` (periodos de entrenamiento y prueba, división para el ajuste y purga) `04_labels.ipynb` (sensibilidad de las etiquetas de triple barrera a sus parámetros, elegidos con los datos de ajuste) y `05_tuning.ipynb` (hiperparámetros de la LSTM y de XGBoost y cobertura de la abstención; escribe `config/tuning.json`. Tarda horas: con `TRIAL = True` hace una prueba rápida sin escribir nada).
 
 ## Reproducción
 
@@ -51,7 +52,7 @@ La variable debe estar fijada al arrancar Python; cambiarla después no tiene ef
 - Notebooks en VS Code: la extensión de Python carga el `.env` de la raíz al arrancar el *kernel* (ajuste `python.envFile`). Tras crear o cambiar el `.env`, hay que reiniciar el *kernel*.
 - Otros lanzadores: `uv run --env-file .env python -m <módulo>` (por ejemplo, `python -m jupyter lab`).
 
-Si la variable no está fijada, `models.py` no falla: limita OpenMP a un hilo, con el que las dos copias conviven, y avisa con un `UserWarning`. XGBoost tarda entonces unas cuatro veces más; la LSTM entrena igual en la GPU (MPS).
+Si la variable no está fijada, `models.py` no falla: limita OpenMP a un hilo, con el que las dos copias conviven, y avisa con un `UserWarning`. XGBoost tarda entonces unas cuatro veces más fuera de los entrenamientos en paralelo; la LSTM no lo nota, porque rinde más con un hilo.
 
 ## Licencia
 

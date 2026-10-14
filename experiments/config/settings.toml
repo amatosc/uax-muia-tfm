@@ -37,7 +37,7 @@ stock_selection = "constituents_at_training_end"
 # Entrenamiento de la LSTM, como Fischer y Krauss (2018) (la arquitectura, en `lib/models.py`): dropout variacional en la
 # entrada y en las conexiones recurrentes, RMSprop y parada temprana: hasta `max_epochs` épocas, se para tras `patience`
 # sin mejorar la pérdida de validación y se restauran los pesos de la mejor. El dropout es el de partida: el final, como
-# las unidades y la tasa de aprendizaje, sale del ajuste ([tuning.lstm]).
+# las unidades y la tasa de aprendizaje, sale del ajuste ([tuning.lstm]) y está en config/tuning.json.
 dropout = 0.1
 optimizer = "rmsprop"
 max_epochs = 1000
@@ -116,11 +116,18 @@ validation_sessions = 250
 # La parada temprana usa la última fracción `validation.validation_share` de las `train_sessions`, purgada, como en cada
 # periodo, y las `validation_sessions` quedan solo para elegir los hiperparámetros y la cobertura de la abstención.
 criterion = "validation_loss"
+# Cada combinación se entrena con `seeds` semillas (0, 1, …) y se elige por la pérdida media: la de validación estará
+# cerca de la de un modelo sin información en todas, así que con una sola semilla la elección podría ser ruido.
+seeds = 3
+# 05_tuning.ipynb hace el ajuste y escribe los hiperparámetros elegidos y la cobertura c en config/tuning.json, que leen
+# los notebooks siguientes.
 
 [control]
 # Modelo de control: gradient boosting (XGBoost) sobre las 31 entradas de [features], con los valores de partida del GBT
 # de Krauss et al. (2017): 100 árboles de profundidad 3, tasa de aprendizaje 0,1 y la mitad de las entradas candidatas en
-# cada división (15 de 31). Se ajusta con una malla pequeña en el mismo ajuste que la LSTM ([tuning]).
+# cada división (15 de 31). Se ajusta con una malla pequeña en el mismo ajuste que la LSTM ([tuning]). No usa parada
+# temprana, pero se entrena con los mismos datos que la LSTM, sin la validación interna (`validation.validation_share`):
+# así los dos modelos ven las mismas observaciones y el umbral de abstención se calcula con observaciones no vistas.
 n_estimators = 100
 max_depth = 3
 learning_rate = 0.1
@@ -171,10 +178,15 @@ normalization = "mean_one"
 
 [abstention]
 # Abstención posterior (Geifman y El-Yaniv, 2017): la confianza es la máxima probabilidad softmax, sin calibrar, y el
-# umbral es su cuantil 1 − c en la validación, igual para las tres clases. Al fijarse por cobertura, la calibración no
-# cambia qué observaciones se aceptan. La cobertura c se elige una sola vez, en la validación del ajuste ([tuning]), por
-# la mayor utilidad neta; en las pruebas se da además la curva riesgo-cobertura completa.
+# umbral es su cuantil 1 − c en la validación interna (`validation.validation_share`), igual para las tres clases. Al
+# fijarse por cobertura, la calibración no cambia qué observaciones se aceptan. En las pruebas se da además la curva
+# riesgo-cobertura completa.
 confidence = "max_softmax"
+# La cobertura c se elige una sola vez, en el ajuste ([tuning]), y vale para todas las configuraciones (también XGBoost):
+# la de `coverage_grid` con mayor ratio de Sharpe neto medio entre semillas en la validación del ajuste, con la LSTM
+# completa (triple barrera, pérdida ponderada y abstención posterior) y los hiperparámetros elegidos. El umbral sale de
+# la validación interna, como en cada periodo.
+coverage_criterion = "sharpe"
 # Abstención integrada (SelectiveNet, Geifman y El-Yaniv, 2019): la misma c como cobertura objetivo, para comparar las
 # dos vías a igual cobertura, con los valores del artículo: penalización λ de la restricción de cobertura y peso α de la
 # cabeza auxiliar. El umbral de la cabeza de selección se recalibra en validación para alcanzar c.

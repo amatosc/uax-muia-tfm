@@ -5,7 +5,15 @@ import pytest
 
 # test_windows se usa como lp.test_windows: con su nombre, pytest lo recogería como una prueba.
 from lib import periods as lp
-from lib.periods import members_at, observation_mask, purge, study_periods, train_windows, tuning_windows
+from lib.periods import (
+    members_at,
+    observation_mask,
+    purge,
+    study_periods,
+    train_windows,
+    tuning_windows,
+    validation_split,
+)
 
 SESSIONS = pd.bdate_range("2020-01-01", periods=40)
 TICKERS = {
@@ -52,6 +60,12 @@ def test_division_de_ajuste_cubre_el_entrenamiento():
 def test_division_de_ajuste_incompleta_falla():
     with pytest.raises(ValueError):
         tuning_windows(SESSIONS, periods(), 1, 4, 1)
+
+
+def test_validacion_interna_es_la_ultima_fraccion():
+    fit, validation = validation_split(SESSIONS, (SESSIONS[19], SESSIONS[10], SESSIONS[19]), 0.2)
+    assert fit == (SESSIONS[19], SESSIONS[10], SESSIONS[17])
+    assert validation == (SESSIONS[19], SESSIONS[18], SESSIONS[19])  # mismo corte: mismo universo
 
 
 def test_mascara_usa_los_miembros_en_el_corte():

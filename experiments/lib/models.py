@@ -12,6 +12,7 @@ from __future__ import annotations
 import importlib.util
 import os
 import sys
+import time
 import warnings
 
 
@@ -28,19 +29,24 @@ def _shared_openmp():
 
 
 if sys.platform == "darwin" and not _shared_openmp():
-    # Sin la variable, las dos copias conviven con un solo hilo de OpenMP: la LSTM entrena igual en la GPU (MPS) y
-    # XGBoost tarda unas cuatro veces más. Se fija antes de cargar cualquiera de las dos.
+    # Sin la variable, las dos copias conviven con un solo hilo de OpenMP: la LSTM no lo nota (rinde más con un hilo) y
+    # XGBoost tarda unas cuatro veces más fuera de `fit_many`. Se fija antes de cargar cualquiera de las dos.
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     warnings.warn(
         "DYLD_LIBRARY_PATH no apunta a torch/lib: OpenMP con un solo hilo (XGBoost más lento). Ver el README.",
         stacklevel=2,
     )
 
-# Keras sobre PyTorch, que usa la GPU del Mac (MPS): el motor se fija antes de importar keras.
+# Keras sobre PyTorch, en CPU: el motor y el dispositivo se fijan antes de importar keras. Con dropout recurrente, la LSTM
+# recorre la ventana paso a paso y el coste es sobre todo el de lanzar operaciones pequeñas: un lote de 256 tarda unos
+# 400 ms en la GPU del Mac (MPS), 185 ms en CPU con ocho hilos y 155 ms con uno. Por eso se entrenan varios modelos a la
+# vez, en procesos de un hilo (`fit_many`). En CPU, además, el entrenamiento con semilla es reproducible.
 os.environ.setdefault("KERAS_BACKEND", "torch")
+os.environ.setdefault("KERAS_TORCH_DEVICE", "cpu")
 
 import keras
 import numpy as np
+from joblib import Parallel, delayed, parallel_config
 from keras import layers, ops
 from xgboost import XGBClassifier
 
@@ -192,6 +198,38 @@ class GBMClassifier:
         return self.model_.predict_proba(x)
 
 
+def fit_predict(model, train, validation=None, predict=None):
+    """Entrena `model` y devuelve sus predicciones sobre cada conjunto de `predict` ({nombre: x}).
+
+    `train` y `validation` son ternas (x, y, w), con w None sin pesos; la validación es la de la parada temprana (XGBoost
+    no la usa). Devuelve un diccionario con `classes`, `proba` ({nombre: probabilidades}), `selection` (la puntuación g
+    de SelectiveNet, si el modelo la tiene), `history` (la de Keras, si la hay) y `seconds`. No devuelve el modelo, para
+    poder ejecutarse en otro proceso (`fit_many`).
+    """
+    start = time.perf_counter()
+    x_val, y_val, w_val = validation if validation is not None else (None, None, None)
+    model.fit(train[0], train[1], x_val, y_val, w=train[2], w_val=w_val)
+    out = {"classes": model.classes_, "proba": {}, "selection": {}, "history": getattr(model, "history_", None)}
+    for name, x in (predict or {}).items():
+        if hasattr(model, "predict_selective"):
+            out["proba"][name], out["selection"][name] = model.predict_selective(x)
+        else:
+            out["proba"][name] = model.predict_proba(x)
+    out["seconds"] = time.perf_counter() - start
+    return out
+
+
+def fit_many(jobs, n_jobs, verbose=0):
+    """`fit_predict` de cada trabajo (model, train, validation, predict), en `n_jobs` procesos de un hilo cada uno.
+
+    Devuelve los resultados en el orden de `jobs`. Varios modelos a la vez, con un hilo cada uno, rinden más que uno solo
+    con varios hilos (ver el dispositivo al principio del módulo); también con XGBoost, cuyos modelos son pequeños.
+    `verbose` es el de `joblib.Parallel` (10: una línea por trabajo terminado).
+    """
+    with parallel_config(backend="loky", inner_max_num_threads=1):
+        return Parallel(n_jobs=n_jobs, verbose=verbose)(delayed(fit_predict)(*job) for job in jobs)
+
+
 def confidence(proba):
     """Confianza de la abstención posterior: la máxima probabilidad softmax, sin calibrar."""
     return np.asarray(proba).max(axis=1)
@@ -200,9 +238,10 @@ def confidence(proba):
 def coverage_threshold(score, coverage):
     """Umbral θ_c: el cuantil 1 − c de la puntuación en validación (confianza o g de SelectiveNet).
 
-    Con `score >= θ_c`, el modelo se pronuncia en una fracción c de la validación.
+    Con `score >= θ_c`, el modelo se pronuncia en una fracción c de la validación. Con c = 1 no hay abstención: el umbral
+    es −∞, para aceptar también las observaciones nuevas con menos confianza que todas las de validación.
     """
-    return float(np.quantile(score, 1 - coverage))
+    return -np.inf if coverage >= 1 else float(np.quantile(score, 1 - coverage))
 
 
 def to_signals(proba, classes, accept=None):
