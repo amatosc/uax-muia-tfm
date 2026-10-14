@@ -34,6 +34,17 @@ window = 240
 # de corte del entrenamiento. Se entrena con sus últimas `train_sessions` sesiones hasta esa fecha (también las previas a
 # su alta) y se prueban en las `test_sessions` siguientes aunque salgan del índice, hasta que dejan de cotizar.
 stock_selection = "constituents_at_training_end"
+# Entrenamiento de la LSTM, como Fischer y Krauss (2018) (la arquitectura, en `lib/models.py`): dropout variacional en la
+# entrada y en las conexiones recurrentes, RMSprop y parada temprana: hasta `max_epochs` épocas, se para tras `patience`
+# sin mejorar la pérdida de validación y se restauran los pesos de la mejor. El dropout es el de partida: el final, como
+# las unidades y la tasa de aprendizaje, sale del ajuste ([tuning.lstm]).
+dropout = 0.1
+optimizer = "rmsprop"
+max_epochs = 1000
+patience = 10
+# Tamaño del lote: Fischer y Krauss (2018) no lo dan (el de keras por defecto era 32). Con unas 300.000 ventanas por
+# periodo, 256 mantiene asumible el cómputo; la malla de la tasa de aprendizaje ([tuning.lstm]) compensa en parte.
+batch_size = 256
 
 [volatility]
 # Parámetro λ de la volatilidad con ponderación exponencial, σ²ₜ = λ·σ²ₜ₋₁ + (1 − λ)·r²ₜ. Lo usan el análisis exploratorio
@@ -87,6 +98,11 @@ step_sessions = 250
 # purgan del entrenamiento las observaciones cuya etiqueta se resuelve (t1, hasta h sesiones después) más allá del corte.
 scheme = "purged_walk_forward"
 embargo_sessions = 0
+# Validación dentro de cada periodo, para la parada temprana y el umbral de abstención: la última fracción de las sesiones
+# de entrenamiento (150 de 750). La proporción es la de Fischer y Krauss (2018), pero ellos reparten las muestras al azar:
+# aquí se toman en orden cronológico y se purgan del resto del entrenamiento las observaciones cuya etiqueta llega a la
+# validación, igual que con la prueba, para que la validación no vea el futuro del entrenamiento.
+validation_share = 0.2
 
 [tuning]
 # Hiperparámetros de la línea base: se ajustan una vez y se fijan para toda la escalera de configuraciones, con datos
@@ -95,16 +111,44 @@ embargo_sessions = 0
 period = 1
 train_sessions = 500
 validation_sessions = 250
+# Mallas pequeñas centradas en los valores de partida ([model] y [control]), elegidas por la pérdida (entropía cruzada)
+# de validación: es la misma señal que la parada temprana y no optimiza la utilidad económica que se contrasta después.
+# La parada temprana usa la última fracción `validation.validation_share` de las `train_sessions`, purgada, como en cada
+# periodo, y las `validation_sessions` quedan solo para elegir los hiperparámetros y la cobertura de la abstención.
+criterion = "validation_loss"
+
+[control]
+# Modelo de control: gradient boosting (XGBoost) sobre las 31 entradas de [features], con los valores de partida del GBT
+# de Krauss et al. (2017): 100 árboles de profundidad 3, tasa de aprendizaje 0,1 y la mitad de las entradas candidatas en
+# cada división (15 de 31). Se ajusta con una malla pequeña en el mismo ajuste que la LSTM ([tuning]).
+n_estimators = 100
+max_depth = 3
+learning_rate = 0.1
+colsample_bynode = 0.5
+
+[tuning.lstm]
+units = [25, 50]
+dropout = [0.1, 0.3]
+learning_rate = [1e-3, 1e-4]
+
+[tuning.control]
+max_depth = [3, 5]
+n_estimators = [100, 300]
+learning_rate = [0.1, 0.05]
 
 [trading]
 # Regla de decisión: etiqueta o señal +1 compra (largo), −1 vende en corto y 0 (o abstención) deja la posición fuera del mercado.
 rule = "long_short_flat"
 # Costes de transacción por lado (compra o venta), en puntos básicos: comisión y deslizamiento (slippage). Se toma un
 # 0,5 % por transacción, todo como comisión, en la parte alta de la horquilla habitual (del 0,02 % al 0,60 % según el
-# canal): abrir y cerrar una posición cuesta un 1 %. El análisis de sensibilidad con otros niveles se fija al redactar el
-# diseño experimental.
+# canal): abrir y cerrar una posición cuesta un 1 %.
 commission_bp = 50
 slippage_bp = 0
+# Análisis de sensibilidad: las mismas señales con otros costes por lado (0 = rentabilidad bruta), sin reentrenar y con
+# la cobertura c elegida al coste principal. Además, el coste de equilibrio de cada configuración, el que deja su Sharpe
+# neto en 0: rentabilidad bruta media entre rotación media.
+sensitivity_bp = [0, 10, 25, 100]
+break_even = true
 # Cartera, como Fischer y Krauss (2018): reequilibrio diario, posiciones de una sesión e igual peso. A diferencia de
 # ellos, se opera según la clase predicha y no en los k valores más extremos de cada lado: con estos siempre habría
 # posiciones abiertas, y la clase lateral y la abstención no tendrían efecto económico. Cada valor del universo del
@@ -113,6 +157,9 @@ slippage_bp = 0
 holding_sessions = 1
 weighting = "equal_universe"
 cash_return = 0.0
+# Línea base binaria (signo): la clase 1 («sube») abre un largo y la clase 0 («no sube»), un corto. Así la línea base
+# está siempre en el mercado, como el enfoque dominante, y no operar solo es posible con la clase lateral o la abstención.
+binary_zero = "short"
 
 [loss]
 # Pérdida ponderada: entropía cruzada con pesos wₜ iguales al valor absoluto del retorno de la etiqueta, hasta la primera
@@ -133,6 +180,10 @@ confidence = "max_softmax"
 # cabeza auxiliar. El umbral de la cabeza de selección se recalibra en validación para alcanzar c.
 selectivenet_lambda = 32
 selectivenet_alpha = 0.5
+# Coberturas candidatas, para elegir c y para la curva riesgo-cobertura de las pruebas: de 0,1 a 1 en pasos de 0,1.
+coverage_grid = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+# Las ablaciones inversas del modelo completo (sin triple barrera y sin pérdida ponderada) se hacen con las dos vías.
+inverse_variants = ["posterior", "selectivenet"]
 
 [metrics]
 # Clasificación: MCC (principal), tasa de acierto y F1 macro; selectivas: curva riesgo-cobertura y su área. Económicas,
