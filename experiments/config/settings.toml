@@ -133,6 +133,17 @@ max_depth = 3
 learning_rate = 0.1
 colsample_bynode = 0.5
 
+[pilot]
+# Piloto (06_pilot.ipynb): entrena todas las configuraciones de la LSTM en un periodo, antes del experimento, para medir
+# su coste y la variación de los resultados entre semillas; con ellos se decide el número de semillas y si se aborda la
+# adaptación (OE4). Se usa el primer periodo, el mismo año que el ajuste, y se evalúa solo en su validación interna
+# (`validation.validation_share`), así que no se mira ningún dato de prueba. El coste de los demás periodos se extrapola
+# con su número de observaciones de entrenamiento, que se cuenta sin entrenar.
+period = 1
+seeds = 5
+# Números de semillas candidatos para el experimento: el piloto da el coste total y el error típico de la media de cada uno.
+seed_options = [3, 5, 10]
+
 [tuning.lstm]
 units = [25, 50]
 dropout = [0.1, 0.3]
@@ -152,16 +163,21 @@ rule = "long_short_flat"
 commission_bp = 50
 slippage_bp = 0
 # Análisis de sensibilidad: las mismas señales con otros costes por lado (0 = rentabilidad bruta), sin reentrenar y con
-# la cobertura c elegida al coste principal. Además, el coste de equilibrio de cada configuración, el que deja su Sharpe
+# la misma cobertura c. Además, el coste de equilibrio de cada configuración, el que deja su Sharpe
 # neto en 0: rentabilidad bruta media entre rotación media.
 sensitivity_bp = [0, 10, 25, 100]
 break_even = true
-# Cartera, como Fischer y Krauss (2018): reequilibrio diario, posiciones de una sesión e igual peso. A diferencia de
-# ellos, se opera según la clase predicha y no en los k valores más extremos de cada lado: con estos siempre habría
-# posiciones abiertas, y la clase lateral y la abstención no tendrían efecto económico. Cada valor del universo del
-# periodo recibe 1/Nₜ del capital; el de los valores fuera del mercado no rinde nada (`cash_return`), así que el ratio
-# de Sharpe se calcula sin tipo sin riesgo. El coste se cobra en cada cambio de posición.
-holding_sessions = 1
+# Cartera de igual peso, como Fischer y Krauss (2018), pero con dos diferencias. Se opera según la clase predicha y no en
+# los k valores más extremos de cada lado: con estos siempre habría posiciones abiertas, y la clase lateral y la
+# abstención no tendrían efecto económico. Y cada posición dura las sesiones del horizonte de las etiquetas
+# (`labels.horizon` y `labels.sign_horizon`), no una: con posiciones de una sesión, cada cambio de la predicción de un día
+# al siguiente paga costes aunque la predicción mire a 5 sesiones (en el ajuste, el 32,5 % del capital operado cada día).
+# Cada sesión abre una cartera con 1/h del capital, 1/(h·Nₜ) por valor del universo del periodo, que se cierra h sesiones
+# después, sin cerrarla antes al tocar una barrera, para que la regla sea la misma en todas las configuraciones. Las
+# posiciones de las h carteras solapadas en un mismo valor se compensan, y el coste se cobra por el cambio neto de la
+# posición total. El capital fuera del mercado no rinde nada (`cash_return`), así que el ratio de Sharpe se calcula sin
+# tipo sin riesgo.
+holding_sessions = 5
 weighting = "equal_universe"
 cash_return = 0.0
 # Línea base binaria (signo): la clase 1 («sube») abre un largo y la clase 0 («no sube»), un corto. Así la línea base
@@ -183,10 +199,12 @@ normalization = "mean_one"
 # riesgo-cobertura completa.
 confidence = "max_softmax"
 # La cobertura c se elige una sola vez, en el ajuste ([tuning]), y vale para todas las configuraciones (también XGBoost):
-# la de `coverage_grid` con mayor ratio de Sharpe neto medio entre semillas en la validación del ajuste, con la LSTM
-# completa (triple barrera, pérdida ponderada y abstención posterior) y los hiperparámetros elegidos. El umbral sale de
-# la validación interna, como en cada periodo.
-coverage_criterion = "sharpe"
+# la de `coverage_grid` con mayor ratio de Sharpe bruto (sin costes) medio entre semillas en la validación del ajuste,
+# con la LSTM completa (triple barrera, pérdida ponderada y abstención posterior) y los hiperparámetros elegidos. El
+# umbral sale de la validación interna, como en cada periodo. Bruto y no neto: en el ajuste, con el coste principal
+# todas las coberturas perdían, y el Sharpe neto elegía la que menos opera, no la que mejor predice. Los costes siguen en
+# el resultado principal de las pruebas (Sharpe neto), en la sensibilidad y en el coste de equilibrio.
+coverage_criterion = "gross_sharpe"
 # Abstención integrada (SelectiveNet, Geifman y El-Yaniv, 2019): la misma c como cobertura objetivo, para comparar las
 # dos vías a igual cobertura, con los valores del artículo: penalización λ de la restricción de cobertura y peso α de la
 # cabeza auxiliar. El umbral de la cabeza de selección se recalibra en validación para alcanzar c.

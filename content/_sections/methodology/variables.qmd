@@ -63,7 +63,7 @@ donde $\theta_c$ es el cuantil $1 - c$ de la confianza en el conjunto de validac
 
 **Abstención integrada.** Usa *SelectiveNet* [@geifman2019selectivenet], que añade a la LSTM una cabeza de selección entrenada con la pérdida de la @eq-selectivenet y una cabeza auxiliar de clasificación sobre todas las observaciones. Su cobertura objetivo es la misma $c$ de la vía posterior, y sus otros dos parámetros toman los valores del artículo original: la penalización de la restricción de cobertura, $\lambda = 32$, y el peso de la pérdida selectiva frente a la auxiliar, $\alpha = 0{,}5$. Como en el artículo, el umbral de la cabeza de selección se recalibra en validación para alcanzar la cobertura $c$.
 
-La cobertura $c$ se elige una sola vez, con la vía posterior y en la validación de los datos de ajuste, como el valor con mayor ratio de Sharpe neto de costes, y se mantiene en todos los periodos. Además, en las pruebas se calcula la curva riesgo-cobertura completa de la @eq-riesgo-cobertura, que describe el comportamiento del modelo para cualquier cobertura y no solo para la elegida.
+La cobertura $c$ se elige una sola vez, con la vía posterior y en la validación de los datos de ajuste, como el valor con mayor ratio de Sharpe bruto, antes de costes, y se mantiene en todos los periodos. Se usa el bruto porque, con un coste alto, el Sharpe neto mejora siempre al operar menos y llevaría a elegir la cobertura más baja de la malla por ahorrar costes y no por predecir mejor. Los costes entran después, en la evaluación de las pruebas. Además, en las pruebas se calcula la curva riesgo-cobertura completa de la @eq-riesgo-cobertura, que describe el comportamiento del modelo para cualquier cobertura y no solo para la elegida.
 
 La abstención y la clase lateral producen el mismo comportamiento observable, no operar, pero se distinguen en el modelo: la clase lateral es una predicción y la abstención es la falta de ella. Por eso la abstención se aplica sobre las tres clases y no sustituye a la lateral, que es lo que contrasta H3b.
 
@@ -73,20 +73,30 @@ El cuarto componente depende de OE4, cuyo carácter es opcional. Su alcance se d
 
 ### Regla de *trading* y costes
 
-La utilidad económica se mide con una misma regla de *trading* para todas las configuraciones, de modo que solo cambian las señales que la alimentan. La regla sigue el esquema de @fischer2018deep: al cierre de cada sesión se reequilibra la cartera, cada posición dura una sesión y todos los valores pesan lo mismo. Se aparta de él en un punto. @fischer2018deep compran cada día los diez valores con mayor probabilidad de superar la mediana y venden en corto los diez con menor probabilidad, así que siempre mantienen posiciones abiertas. Con esa regla, la clase lateral y la abstención solo cambiarían qué valores se operan, no cuántos, y su efecto económico sería nulo por construcción. Aquí, en cambio, se opera según la clase predicha:
+La utilidad económica se mide con una misma regla de *trading* para todas las configuraciones, de modo que solo cambian las señales que la alimentan. La regla parte del esquema de @fischer2018deep, una cartera de igual peso que se forma al cierre de cada sesión, y se aparta de él en dos puntos.
+
+El primero es qué se opera. @fischer2018deep compran cada día los diez valores con mayor probabilidad de superar la mediana y venden en corto los diez con menor probabilidad, así que siempre mantienen posiciones abiertas. Con esa regla, la clase lateral y la abstención solo cambiarían qué valores se operan, no cuántos, y su efecto económico sería nulo por construcción. Aquí, en cambio, se opera según la clase predicha:
 
 - la predicción +1 abre una posición larga y la −1, una posición corta;
 - la predicción 0 y la abstención dejan el valor fuera del mercado.
 
 En la línea base, que solo tiene dos clases, la clase positiva abre una posición larga y la otra, una corta, de modo que la línea base está siempre en el mercado, como en el enfoque dominante.
 
-Cada valor del universo del periodo que cotiza en la sesión $t$ recibe una fracción $1/N_t$ del capital, siendo $N_t$ el número de esos valores. El capital de los valores fuera del mercado no se invierte y no rinde nada. Con la señal $s_{i,t} \in \{-1, 0, +1\}$ de cada valor $i$, la rentabilidad neta de la estrategia entre $t$ y $t+1$ es
+El segundo es cuánto dura cada posición. En @fischer2018deep, la predicción y la posición miran a la sesión siguiente. Aquí las dos etiquetas miran a $h = 5$ sesiones, así que cada posición dura también $h$ sesiones. Si durase una, cada cambio de la predicción de un día al siguiente obligaría a operar y a pagar costes, aunque lo que se predice sea el movimiento de toda la semana. La posición se cierra al cabo de las $h$ sesiones aunque el precio toque antes una barrera, para que la regla sea la misma en todas las configuraciones, también en las que se etiquetan por el signo.
+
+Cada sesión $t$ abre una cartera con una fracción $1/h$ del capital, en la que cada valor del universo del periodo que cotiza en $t$ recibe $1/(h N_t)$, siendo $N_t$ el número de esos valores. Cada cartera se cierra $h$ sesiones después, así que conviven $h$ carteras solapadas. El capital de los valores fuera del mercado no se invierte y no rinde nada. Con la señal $s_{i,t} \in \{-1, 0, +1\}$ de cada valor $i$, su posición total en $t$ es la suma de las de las carteras abiertas,
 
 $$
-R^{\text{neta}}_{t+1} = \frac{1}{N_t} \sum_{i} s_{i,t}\, R_{i,t+1} \;-\; \frac{c_{\text{tr}}}{N_t} \sum_{i} \lvert s_{i,t} - s_{i,t-1} \rvert ,
+w_{i,t} = \frac{1}{h} \sum_{k=0}^{h-1} \frac{s_{i,t-k}}{N_{t-k}} ,
+$$
+
+y la rentabilidad neta de la estrategia entre $t$ y $t+1$ es
+
+$$
+R^{\text{neta}}_{t+1} = \sum_{i} w_{i,t}\, R_{i,t+1} \;-\; c_{\text{tr}} \sum_{i} \lvert w_{i,t} - w_{i,t-1} \rvert ,
 $$ {#eq-cartera}
 
-donde $R_{i,t+1}$ es la rentabilidad simple del valor $i$ y $c_{\text{tr}}$ el coste por transacción. El segundo término cobra el coste en cada cambio de posición: abrir o cerrar una posición es una transacción y pasar de largo a corto, dos. Si un valor deja de cotizar, su posición se cierra en su último precio, con el mismo criterio que la etiqueta.
+donde $R_{i,t+1}$ es la rentabilidad simple del valor $i$ y $c_{\text{tr}}$ el coste por transacción. El segundo término cobra el coste por cada cambio de la posición total: abrir o cerrar un importe es una transacción y pasar de largo a corto, dos. Así, si una cartera cierra una posición larga en un valor la misma sesión en que otra la abre, las dos se compensan y no se opera. Si un valor deja de cotizar, sus posiciones se cierran en su último precio, con el mismo criterio que la etiqueta.
 
 El coste por transacción es del 0,5 %, de modo que abrir y cerrar una posición cuesta un 1 %. Es un supuesto conservador, que recoge la comisión y el deslizamiento (*slippage*) sin separarlos. Es el coste con que se fijó la anchura mínima de las barreras. Como el resultado económico depende mucho de este supuesto [@novymarx2016taxonomy], los resultados se acompañan de un análisis de sensibilidad con otros niveles de coste, que se definen en la @sec-met-diseno.
 

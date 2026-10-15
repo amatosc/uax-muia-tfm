@@ -9,6 +9,7 @@ from lib.models import (
     SelectiveLSTM,
     confidence,
     coverage_threshold,
+    fit_cached,
     fit_many,
     loss_weights,
     to_signals,
@@ -132,3 +133,21 @@ def test_entrenamiento_en_paralelo():
     assert selective["selection"]["val"].shape == (100,)
     assert set(gbm["proba"]) == {"val", "train"} and gbm["history"] is None and not gbm["selection"]
     assert list(gbm["classes"]) == [0, 1] and gbm["seconds"] > 0
+
+
+class NoFit(GBMClassifier):
+    """Modelo que falla si se entrena: comprueba que un resultado guardado no se vuelve a entrenar."""
+
+    def fit(self, *args, **kwargs):
+        raise AssertionError("no debería entrenarse")
+
+
+def test_entrenamiento_guardado_se_reanuda(tmp_path):
+    x = sequences(200, 0)[:, :, 0]
+    y = sign_of_last(x[:, :, None])
+    first = fit_cached({"gbm 0": (GBMClassifier(n_jobs=1, seed=0), (x, y, None), None, {"x": x})}, 1, tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == ["gbm_0.joblib"]
+    jobs = {"gbm 0": (NoFit(n_jobs=1), (x, y, None), None, {"x": x}), "gbm 1": (GBMClassifier(n_jobs=1, seed=1), (x, y, None), None, {"x": x})}
+    again = fit_cached(jobs, 1, tmp_path)
+    assert list(again) == ["gbm 0", "gbm 1"]
+    assert again["gbm 0"]["proba"]["x"] == pytest.approx(first["gbm 0"]["proba"]["x"])  # cargado, no entrenado

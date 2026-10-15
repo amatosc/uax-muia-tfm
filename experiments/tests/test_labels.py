@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lib.labels import ewma_volatility, horizon_t1, sign_labels, triple_barrier
+from lib.labels import ewma_volatility, horizon_returns, horizon_t1, sign_labels, triple_barrier
 
 H = 5
 SIGMA = 0.01  # σ constante: las barreras quedan en ±k·1 %
@@ -98,6 +98,15 @@ def test_signo_no_mira_mas_alla_del_horizonte():
     b = a.copy()
     b.iloc[4:] = 1.0  # cambia el precio después de t+h para t = 0
     assert sign_labels(a, 3)["A"].iloc[0] == sign_labels(b, 3)["A"].iloc[0]
+
+
+def test_retorno_de_la_etiqueta_del_signo():
+    close = panel(A=[100.0, 101.0, 99.0, 102.0, 98.0], B=[100.0, 103.0])  # B deja de cotizar en la sesión 2
+    ret = horizon_returns(close, 2)
+    assert ret["A"].iloc[:3].to_numpy() == pytest.approx(np.log([99 / 100, 102 / 101, 98 / 99]))
+    assert ret["A"].iloc[3:].isna().all()  # el horizonte pasa del final de la muestra
+    assert ret["B"].iloc[0] == pytest.approx(np.log(103 / 100))  # último cierre
+    assert (sign_labels(close, 2).dropna() == (ret > 0).astype(float).where(ret.notna()).dropna()).all().all()
 
 
 def test_fin_de_la_etiqueta_del_signo():

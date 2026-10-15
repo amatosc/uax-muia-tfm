@@ -88,7 +88,28 @@ def test_deslistado_cierra_la_posicion_tras_el_ultimo_cierre():
     out = backtest(signals, close, everywhere(close), C)
     assert out["bruta"].iloc[0] == pytest.approx(0.01 / 2)
     assert out["bruta"].iloc[2] == 0  # tras el último cierre de A no hay retorno
-    assert out["rotación"].to_numpy() == pytest.approx([0.5, 0, 0, 1, 0])  # cierre en la sesión 3, con B solo
+    assert out["rotación"].to_numpy() == pytest.approx([0.5, 0, 0, 0.5, 0])  # cierre de la mitad del capital en la sesión 3
+
+
+def test_posicion_de_varias_sesiones():
+    # Una señal +1 en la sesión 0 con posiciones de 3 sesiones: 1/3 del capital hasta la sesión 3, en que se cierra.
+    close = panel(A=geometric(100, 0.01, 6))
+    signals = constant(close, 0)
+    signals.iloc[0] = 1
+    out = backtest(signals, close, everywhere(close), C, holding=3)
+    assert out["exposición"].to_numpy() == pytest.approx([1 / 3, 1 / 3, 1 / 3, 0, 0])
+    assert out["bruta"].to_numpy() == pytest.approx([0.01 / 3, 0.01 / 3, 0.01 / 3, 0, 0])
+    assert out["rotación"].to_numpy() == pytest.approx([1 / 3, 0, 0, 1 / 3, 0])
+
+
+def test_carteras_solapadas_se_compensan():
+    # +1 en la sesión 0 y −1 en la 1, con posiciones de 2 sesiones: en la 1, la cartera nueva compensa a la anterior.
+    close = panel(A=[100.0] * 6)
+    signals = constant(close, 0)
+    signals.iloc[0], signals.iloc[1] = 1, -1
+    out = backtest(signals, close, everywhere(close), C, holding=2)
+    assert out["exposición"].to_numpy() == pytest.approx([0.5, 0, 0.5, 0, 0])
+    assert out["rotación"].to_numpy() == pytest.approx([0.5, 0.5, 0.5, 0.5, 0])
 
 
 def test_senal_no_valida():

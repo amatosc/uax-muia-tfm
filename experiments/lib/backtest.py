@@ -1,9 +1,12 @@
 """Backtest de la regla de trading y métricas económicas.
 
-Cartera como Fischer y Krauss (2018), operando según la clase predicha: al cierre de cada sesión t, cada valor del
-universo del periodo con cotización recibe 1/Nₜ del capital, largo con +1, corto con −1 y fuera del mercado con 0 o
-abstención. La posición dura una sesión (de t a t+1) y se reequilibra a diario; el capital fuera del mercado no rinde
-nada. Cada cambio de posición paga el coste por lado: abrir o cerrar, un lado; pasar de largo a corto, dos.
+Cartera de igual peso como Fischer y Krauss (2018), operando según la clase predicha y con posiciones de h sesiones, el
+horizonte de la etiqueta: al cierre de cada sesión t se abre una cartera con 1/h del capital, en la que cada valor del
+universo del periodo con cotización recibe 1/(h·Nₜ), largo con +1, corto con −1 y fuera del mercado con 0 o
+abstención. Cada cartera se cierra h sesiones después, así que conviven h carteras solapadas; sus posiciones en un
+mismo valor se compensan, y solo el cambio neto de la posición total paga el coste por lado (abrir o cerrar un importe,
+un lado; pasar de largo a corto, dos). El importe de cada posición se mantiene constante y el capital fuera del mercado
+no rinde nada.
 
 Las funciones reciben paneles anchos (sesiones × valores), como `lib/labels.py`.
 """
@@ -14,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 
-def backtest(signals, close, universe, cost_per_side):
+def backtest(signals, close, universe, cost_per_side, holding=1):
     """Serie diaria de la estrategia.
 
     - `signals`: señal de cada valor al cierre de t (−1, 0 o +1; NaN cuenta como 0).
@@ -22,9 +25,10 @@ def backtest(signals, close, universe, cost_per_side):
     - `universe`: panel booleano con las observaciones que se pueden operar (como `periods.observation_mask`). Una señal
       fuera de él, o en una sesión sin cotización, cuenta como 0.
     - `cost_per_side`: coste de cada transacción, en fracción (0,005 = 50 pb).
+    - `holding`: sesiones que dura cada posición (1: de t a t+1, reequilibrio diario).
 
-    Si un valor deja de cotizar, su retorno tras el último cierre es 0 y la posición se cierra (con su coste) en la sesión
-    siguiente. Las posiciones abiertas en la última sesión no pagan el cierre.
+    Si un valor deja de cotizar, su retorno tras el último cierre es 0 y las posiciones se cierran (con su coste) en la
+    sesión siguiente. Las posiciones abiertas al final de la muestra no pagan el cierre.
 
     Devuelve un DataFrame indexado por la sesión en que se obtiene el retorno (t+1), con la rentabilidad `bruta`, el
     `coste` y la `neta` (fracciones del capital), la `rotación` (lados operados en t, en fracción del capital) y la
@@ -36,9 +40,11 @@ def backtest(signals, close, universe, cost_per_side):
         raise ValueError("las señales deben ser −1, 0 o +1")
 
     n = tradable.sum(axis=1).replace(0, np.nan)
-    weights = s.div(n, axis=0).fillna(0.0)
+    # Posición total: suma de las carteras abiertas en las últimas `holding` sesiones, mientras el valor cotiza.
+    opened = s.div(n * holding, axis=0).fillna(0.0)
+    weights = opened.rolling(holding, min_periods=1).sum().where(close.notna(), 0.0)
     next_return = (close.shift(-1) / close - 1).fillna(0.0)
-    sides = (s - s.shift(fill_value=0.0)).abs().div(n, axis=0).fillna(0.0)
+    sides = (weights - weights.shift(fill_value=0.0)).abs()
 
     daily = pd.DataFrame(
         {

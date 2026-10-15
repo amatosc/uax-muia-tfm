@@ -9,11 +9,15 @@ de la pérdida ponderada (`loss_weights`); sin pesos, la entropía cruzada es la
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import json
 import os
+import re
 import sys
 import time
 import warnings
+from pathlib import Path
 
 
 def _shared_openmp():
@@ -37,13 +41,23 @@ if sys.platform == "darwin" and not _shared_openmp():
         stacklevel=2,
     )
 
-# Keras sobre PyTorch, en CPU: el motor y el dispositivo se fijan antes de importar keras. Con dropout recurrente, la LSTM
-# recorre la ventana paso a paso y el coste es sobre todo el de lanzar operaciones pequeñas: un lote de 256 tarda unos
-# 400 ms en la GPU del Mac (MPS), 185 ms en CPU con ocho hilos y 155 ms con uno. Por eso se entrenan varios modelos a la
-# vez, en procesos de un hilo (`fit_many`). En CPU, además, el entrenamiento con semilla es reproducible.
+# Keras sobre PyTorch: el motor y el dispositivo se fijan antes de importar keras. El dispositivo es, por decisión del
+# autor, el primero disponible de: GPU NVIDIA (CUDA), GPU de Apple (MPS) y CPU. En GPU, el resultado de una semilla puede
+# variar ligeramente entre ejecuciones. Con dropout recurrente, la LSTM recorre la ventana paso a paso y el coste es sobre
+# todo el de lanzar operaciones pequeñas: en el Mac (M1), un lote de 256 tardaba unos 400 ms en MPS y 155 ms en CPU con un
+# hilo. `KERAS_TORCH_DEVICE` permite fijar otro dispositivo (p. ej., `cpu`).
 os.environ.setdefault("KERAS_BACKEND", "torch")
-os.environ.setdefault("KERAS_TORCH_DEVICE", "cpu")
+if "KERAS_TORCH_DEVICE" not in os.environ:
+    import torch
 
+    if torch.cuda.is_available():
+        os.environ["KERAS_TORCH_DEVICE"] = "cuda"
+    elif torch.backends.mps.is_available():
+        os.environ["KERAS_TORCH_DEVICE"] = "mps"
+    else:
+        os.environ["KERAS_TORCH_DEVICE"] = "cpu"
+
+import joblib
 import keras
 import numpy as np
 from joblib import Parallel, delayed, parallel_config
@@ -228,6 +242,38 @@ def fit_many(jobs, n_jobs, verbose=0):
     """
     with parallel_config(backend="loky", inner_max_num_threads=1):
         return Parallel(n_jobs=n_jobs, verbose=verbose)(delayed(fit_predict)(*job) for job in jobs)
+
+
+def run_id(config):
+    """Identificador corto de una configuración (cualquier objeto JSON): nombra la carpeta de resultados de una ejecución,
+    para que un cambio de configuración no reutilice resultados anteriores."""
+    return hashlib.sha1(json.dumps(config, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
+def _fit_and_save(job, path):
+    """`fit_predict` de un trabajo, guardado en `path` al terminar (primero en un temporal, para no dejarlo a medias)."""
+    tmp = path.with_suffix(".tmp")
+    joblib.dump(fit_predict(*job), tmp)
+    os.replace(tmp, path)
+
+
+def fit_cached(jobs, n_jobs, directory, verbose=0):
+    """Como `fit_many`, con `jobs` como diccionario {nombre: trabajo} y cada resultado guardado en `directory` en cuanto
+    termina. Los que ya están guardados se cargan sin entrenar: al relanzar una ejecución cortada (en Colab, las sesiones
+    tienen un límite), solo se entrena lo que falta.
+
+    Devuelve un diccionario {nombre: resultado} en el orden de `jobs`. La carpeta debe cambiar con la configuración (ver
+    `run_id`); si cambia el código de los modelos, hay que borrarla.
+    """
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    paths = {name: directory / f"{re.sub(r'[^\w.-]+', '_', name)}.joblib" for name in jobs}
+    if len(set(paths.values())) < len(paths):
+        raise ValueError("dos trabajos con el mismo nombre de fichero")
+    pending = [name for name in jobs if not paths[name].exists()]
+    with parallel_config(backend="loky", inner_max_num_threads=1):
+        Parallel(n_jobs=n_jobs, verbose=verbose)(delayed(_fit_and_save)(jobs[name], paths[name]) for name in pending)
+    return {name: joblib.load(paths[name]) for name in jobs}
 
 
 def confidence(proba):

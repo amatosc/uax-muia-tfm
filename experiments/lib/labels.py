@@ -46,15 +46,23 @@ def _last_valid(paths):
     return last, np.where(last >= 0, ret, np.nan)
 
 
-def sign_labels(close, h):
-    """Etiqueta por el signo del retorno a horizonte h: y = 1[r_{t,h} > 0]; un retorno nulo (empate) es la clase 0.
+def horizon_returns(close, h):
+    """r_{t,h}: retorno logarítmico de t a t+h, el de la etiqueta del signo (y el de sus pesos en la pérdida ponderada).
 
     Si el valor deja de cotizar antes de t+h se usa su último cierre. NaN si no hay p_t o ningún cierre posterior, y en
     las últimas h sesiones del calendario, cuyo horizonte pasa del final de la muestra.
     """
     _, ret = _last_valid(_forward_log_returns(close, h))
-    labels = np.where(np.isnan(ret) | _beyond_sample(close, h), np.nan, (ret > 0).astype(float))
-    return pd.DataFrame(labels, index=close.index, columns=close.columns)
+    return pd.DataFrame(np.where(_beyond_sample(close, h), np.nan, ret), index=close.index, columns=close.columns)
+
+
+def sign_labels(close, h):
+    """Etiqueta por el signo del retorno a horizonte h: y = 1[r_{t,h} > 0]; un retorno nulo (empate) es la clase 0.
+
+    NaN donde no hay retorno (`horizon_returns`).
+    """
+    ret = horizon_returns(close, h)
+    return (ret > 0).astype(float).where(ret.notna())
 
 
 def horizon_t1(close, h):
