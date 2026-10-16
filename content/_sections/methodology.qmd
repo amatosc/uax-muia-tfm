@@ -18,7 +18,7 @@ Este capítulo traslada los principios de la @sec-mt-sintesis a un diseño exper
 
 ## Diseño experimental {#sec-met-diseno}
 
-<!-- Pendiente: T5.4 (depende de D8, D9, D13 y del piloto T5.2). -->
+{{< include "_sections/methodology/design.qmd" >}}
 
 ## Modelo de análisis de datos {#sec-met-analisis}
 

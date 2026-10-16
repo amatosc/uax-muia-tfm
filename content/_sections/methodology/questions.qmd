@@ -16,10 +16,10 @@ Los objetivos específicos de la @sec-objetivos-especificos son de dos tipos. Un
 - *H3b*: con etiquetas de triple barrera, la abstención no hace redundante la clase lateral. El modelo completo supera a la variante que sustituye la triple barrera por el signo del retorno y conserva la abstención.
 - *Comparación*: para H3a, las dos variantes de abstención sobre el mismo modelo, a lo largo de la curva riesgo-cobertura. Para H3b, el modelo completo frente a su ablación inversa sin triple barrera, que reproduce el planteamiento de @chalkidis2021trading.
 
-**P4. ¿Compensa adaptar el modelo a los cambios de régimen frente a reentrenarlo a intervalos fijos?** (OE4, condicional). Las propuestas de adaptación revisadas en la @sec-mt-drift se comparan con poca frecuencia con la alternativa sencilla que adoptaría un profesional por defecto.
+**P4. ¿Compensa adaptar el modelo a los cambios de régimen frente a reentrenarlo a intervalos fijos?** (OE4, no abordado). Las propuestas de adaptación revisadas en la @sec-mt-drift se comparan con poca frecuencia con la alternativa sencilla que adoptaría un profesional por defecto.
 
 - *H4*: el mecanismo de adaptación supera al reentrenamiento periódico, sobre todo en los periodos posteriores a un cambio de régimen.
-- *Comparación*: el modelo completo con adaptación frente al mismo modelo con reentrenamiento a intervalos fijos. Esta pregunta solo se aborda si se ejecuta OE4.
+- *Comparación*: el modelo completo con adaptación frente al mismo modelo con reentrenamiento a intervalos fijos. Esta pregunta no se contrasta en este trabajo: OE4 queda como línea de investigación futura (@sec-met-diseno).
 
 **P5. ¿Se reproducen las mejoras en una familia de modelos distinta?** (OE6). Si las ganancias se deben a una tarea mejor planteada y no a la arquitectura, deberían aparecer también en un modelo de *gradient boosting* entrenado con los componentes que admite.
 
@@ -38,7 +38,7 @@ Los objetivos de procedimiento enmarcan estas hipótesis. OE1 proporciona la ref
 | P1 | OE2 | H1: la triple barrera mejora al signo del retorno | Línea base frente a línea base con triple barrera |
 | P2 | OE2, OE5 | H2: la pérdida ponderada y la triple barrera se solapan | Contribución en la escalera frente a contribución en las ablaciones inversas |
 | P3 | OE3 | H3a: diferencia entre abstención posterior e integrada; H3b: la abstención no sustituye a la clase lateral | Variantes de abstención; modelo completo frente a su variante sin triple barrera |
-| P4 | OE4 (condicional) | H4: la adaptación mejora al reentrenamiento fijo | Adaptación frente a reentrenamiento periódico |
+| P4 | OE4 (no abordado) | H4: la adaptación mejora al reentrenamiento fijo | Adaptación frente a reentrenamiento periódico |
 | P5 | OE6 | H5: las mejoras se reproducen en el modelo de control | Signo de las contribuciones en ambas escaleras |
 | P6 | OE8 | H6: los órdenes por clasificación y por utilidad divergen | Correlación de rangos entre ambos órdenes |
 

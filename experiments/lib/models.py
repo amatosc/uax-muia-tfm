@@ -259,8 +259,8 @@ def _fit_and_save(job, path):
 
 def fit_cached(jobs, n_jobs, directory, verbose=0):
     """Como `fit_many`, con `jobs` como diccionario {nombre: trabajo} y cada resultado guardado en `directory` en cuanto
-    termina. Los que ya están guardados se cargan sin entrenar: al relanzar una ejecución cortada (en Colab, las sesiones
-    tienen un límite), solo se entrena lo que falta.
+    termina. Los que ya están guardados se cargan sin entrenar: al relanzar una ejecución cortada (por ejemplo, en un
+    servidor remoto), solo se entrena lo que falta.
 
     Devuelve un diccionario {nombre: resultado} en el orden de `jobs`. La carpeta debe cambiar con la configuración (ver
     `run_id`); si cambia el código de los modelos, hay que borrarla.

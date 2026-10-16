@@ -1,0 +1,86 @@
+Esta sección presenta el diseño experimental: los modelos, cómo se fijan sus hiperparámetros, las configuraciones que se comparan y el experimento piloto con que se dimensiona el cálculo. El diseño es un estudio de ablación. Los componentes de la @sec-met-variables se añaden de uno en uno a una misma LSTM, que se mantiene fija (OE6), y se retiran de uno en uno del modelo completo. La misma escalera se repite con un modelo de control de otra familia. Todas las configuraciones comparten los datos, los periodos, las variables de entrada, la regla de *trading* y las métricas, y se diferencian solo en los componentes que llevan.
+
+### Modelos
+
+**LSTM.** La arquitectura es la de @fischer2018deep: una capa LSTM [@hochreiter1997long] que recibe la secuencia de 240 rentabilidades y una capa densa de salida con activación *softmax*, de dos neuronas con la etiqueta del signo y de tres con la triple barrera. Se aplica *dropout* a la entrada y a las conexiones recurrentes de la capa LSTM. La red se entrena con el optimizador RMSprop sobre la entropía cruzada, ponderada o no según la configuración, en lotes de 256 observaciones, y con parada temprana: el entrenamiento se detiene cuando la pérdida de validación no mejora en 10 épocas, con un máximo de 1.000, y se restauran los pesos de la mejor época. La validación de la parada temprana son las últimas 150 de las 750 sesiones de entrenamiento de cada periodo, la proporción 80/20 de @fischer2018deep, pero en orden cronológico y no al azar, para que no haya fugas entre entrenamiento y validación (@sec-met-analisis). La misma validación fija el umbral de la abstención posterior. El número de unidades, el *dropout* y la tasa de aprendizaje se fijan en el ajuste que se describe más abajo.
+
+**SelectiveNet.** La abstención integrada usa el mismo cuerpo, la misma capa LSTM, con las tres cabezas de @geifman2019selectivenet sobre su salida: la de predicción, la de selección y la auxiliar de clasificación, entrenadas con la pérdida de la @eq-selectivenet. Usa los mismos hiperparámetros y el mismo procedimiento de entrenamiento que la LSTM, de modo que la comparación entre las dos vías de abstención no depende de la arquitectura.
+
+**Modelo de control.** Es un modelo de *gradient boosting* implementado con XGBoost [@chen2016xgboost], que parte del de @krauss2017deep, el modelo de árboles que la LSTM de @fischer2018deep tomaba como referencia: 100 árboles de profundidad 3, una tasa de aprendizaje de 0,1 y 15 de las 31 entradas, elegidas al azar, como candidatas en cada división. Recibe las rentabilidades acumuladas de la @sec-met-variables, la misma etiqueta y los mismos pesos por observación que la LSTM de la configuración correspondiente. Entrena con las mismas observaciones que la LSTM, sin la validación de la parada temprana, que en este modelo solo sirve para fijar el umbral de la abstención. El número de árboles, la profundidad y la tasa de aprendizaje se fijan también en el ajuste.
+
+### Ajuste de hiperparámetros
+
+Los hiperparámetros se ajustan una sola vez, sobre la línea base, y se mantienen en todas las configuraciones y en todos los periodos. Ajustarlos por separado en cada configuración mezclaría el efecto de cada componente con el del ajuste, y multiplicaría las pruebas que hay que tener en cuenta al corregir por selección (@sec-met-analisis). Para que el ajuste no vea ningún dato de prueba, se hace con el entrenamiento del primer periodo, anterior a la primera fecha de corte. Sus primeras 500 sesiones, de enero de 1993 a enero de 1995, sirven para entrenar, y las 250 siguientes, el año 1995, para validar. Como en cada periodo, las últimas sesiones del entrenamiento son la validación de la parada temprana, y la validación del ajuste se reserva para elegir. El universo son los miembros del índice en el corte, unos 170 valores con datos.
+
+Cada modelo tiene una malla pequeña alrededor de sus valores de partida, con ocho combinaciones. La de la LSTM combina 25 o 50 unidades, un *dropout* de 0,1 o de 0,3 y una tasa de aprendizaje de 10⁻³ o de 10⁻⁴. La del modelo de control combina una profundidad de 3 o de 5, 100 o 300 árboles y una tasa de aprendizaje de 0,1 o de 0,05. Cada combinación se entrena con tres semillas, y se elige la de menor pérdida de validación (la entropía cruzada) en media. Es la misma señal que guía la parada temprana. No se elige por una métrica económica para no optimizar en el ajuste lo mismo que después se contrasta.
+
+{{< embed ../experiments/05_tuning.ipynb#tbl-tun-lstm >}}
+
+La @tbl-tun-lstm muestra el resultado de la LSTM. La combinación elegida tiene 25 unidades, un *dropout* de 0,3 y una tasa de aprendizaje de 10⁻⁴, con una pérdida de validación de 0,6933. Ninguna combinación mejora la de un modelo sin información, que predice siempre la proporción de clases del entrenamiento (0,6930). Las cuatro mejores difieren en 0,0011 como mucho, del orden de la desviación entre semillas, y la elegida está en el borde de la malla en *dropout* y en tasa de aprendizaje. El MCC es positivo en todas, pero pequeño: de 0,022 a 0,026. Es lo que cabe esperar con la baja relación señal-ruido de la @sec-mt-tarea. La elección de los hiperparámetros queda poco determinada por los datos, y así se declara.
+
+{{< embed ../experiments/05_tuning.ipynb#tbl-tun-control >}}
+
+En el modelo de control (@tbl-tun-control) se elige la profundidad 3, 100 árboles y una tasa de aprendizaje de 0,05, también con una pérdida de 0,6933 y con un MCC de 0,046. Solo cambia la tasa respecto a @krauss2017deep.
+
+La cobertura $c$ de la abstención se elige después, con los hiperparámetros ya fijados y con el criterio de la @sec-met-variables. Se entrena la LSTM completa, con triple barrera y pérdida ponderada, con tres semillas, y se aplica la abstención posterior con cada cobertura de 0,1 a 1, en pasos de 0,1. Se elige la de mayor ratio de Sharpe bruto medio en la validación del ajuste.
+
+{{< embed ../experiments/05_tuning.ipynb#tbl-tun-cobertura >}}
+
+La @tbl-tun-cobertura da el resultado: $c = 0{,}8$, con un Sharpe bruto de 5,00 frente a 4,81 sin abstención. El Sharpe bruto varía poco entre $c = 0{,}6$ y $c = 1$ (de 4,88 a 5,00), así que la elección dentro de ese tramo depende poco del criterio. Con los costes del 0,5 % por transacción, el Sharpe neto es positivo hasta $c = 0{,}8$ (0,15) y negativo sin abstención (−0,68). Estas cifras son las de la validación con que se elige, en un año alcista (en 1995, el 55,6 % de las etiquetas del signo son positivas), y no anticipan los resultados de las pruebas. La misma $c$ se usa en todas las configuraciones con abstención, de la LSTM y del modelo de control.
+
+### Configuraciones
+
+La @tbl-configuraciones resume las configuraciones. Se organizan en tres grupos.
+
+**Escalera de la LSTM.** Parte de la línea base, L0, que reproduce el enfoque dominante de OE1: la etiqueta del signo, la entropía cruzada estándar y ninguna abstención. Cada peldaño añade un componente al anterior: la triple barrera (L1), la pérdida ponderada (L2) y la abstención, por la vía posterior (L3a) o por *SelectiveNet* (L3b). L3a y L3b son las dos versiones del modelo completo. L3a no necesita un entrenamiento propio, porque aplica el umbral de confianza a las predicciones de L2. La escalera se cierra en la abstención, porque la adaptación a los cambios de régimen no se aborda (véase más abajo).
+
+**Ablaciones inversas de la LSTM.** Retiran un único componente del modelo completo, con cada vía de abstención. Sin la triple barrera, el modelo conserva la pérdida ponderada y la abstención con la etiqueta del signo, y su peso es el retorno a cinco sesiones (@eq-pesos). Es el planteamiento de @chalkidis2021trading: un clasificador binario con abstención y sin clase lateral. Sin la pérdida ponderada, el modelo conserva la triple barrera y la abstención; por la vía posterior, es L1 con el umbral de confianza. Sin la abstención, el modelo completo es L2, que ya está en la escalera.
+
+**Escalera del modelo de control.** Repite la escalera con XGBoost y los componentes que admite (OE6): G0 es su línea base, G1 añade la triple barrera, G2 los pesos por observación y G3 la abstención posterior, que es el modelo completo. *SelectiveNet* y la adaptación son propias de una red y no tienen equivalente en este modelo. Las dos ablaciones inversas retiran de G3 la triple barrera o los pesos.
+
+| Configuración | Modelo | Etiqueta | Pérdida | Abstención | Entrenamiento |
+|:---|:---|:---|:---|:---|:---|
+| L0 Línea base | LSTM | Signo | Estándar | — | Propio |
+| L1 + triple barrera | LSTM | Triple barrera | Estándar | — | Propio |
+| L2 + pérdida ponderada | LSTM | Triple barrera | Ponderada | — | Propio |
+| L3a + abstención posterior | LSTM | Triple barrera | Ponderada | Posterior | El de L2 |
+| L3b + *SelectiveNet* | *SelectiveNet* | Triple barrera | Ponderada | Integrada | Propio |
+| L3a − triple barrera | LSTM | Signo | Ponderada | Posterior | Propio |
+| L3b − triple barrera | *SelectiveNet* | Signo | Ponderada | Integrada | Propio |
+| L3a − pérdida ponderada | LSTM | Triple barrera | Estándar | Posterior | El de L1 |
+| L3b − pérdida ponderada | *SelectiveNet* | Triple barrera | Estándar | Integrada | Propio |
+| G0 Línea base | XGBoost | Signo | Estándar | — | Propio |
+| G1 + triple barrera | XGBoost | Triple barrera | Estándar | — | Propio |
+| G2 + pesos | XGBoost | Triple barrera | Ponderada | — | Propio |
+| G3 + abstención posterior | XGBoost | Triple barrera | Ponderada | Posterior | El de G2 |
+| G3 − triple barrera | XGBoost | Signo | Ponderada | Posterior | Propio |
+| G3 − pesos | XGBoost | Triple barrera | Estándar | Posterior | El de G1 |
+
+: Configuraciones del estudio de ablación: modelo, etiqueta, pérdida (estándar o ponderada), abstención y entrenamiento del que salen sus predicciones. {#tbl-configuraciones}
+
+Son 15 configuraciones. Las nueve de la LSTM salen de siete entrenamientos distintos, y las seis del modelo de control, de cuatro. Cada entrenamiento se repite en los 31 periodos y con varias semillas. Las 15 configuraciones son todas las que se prueban, así que su número es el que entra en la corrección del ratio de Sharpe por selección (@sec-met-analisis). El ajuste no se cuenta, porque se hace con datos anteriores a todas las pruebas.
+
+Las preguntas de la @sec-met-preguntas se responden con estas comparaciones:
+
+- **H1:** L1 frente a L0.
+- **H2:** la contribución de cada componente al añadirlo en la escalera frente a la que tiene al retirarlo del modelo completo. Para la triple barrera, L1 frente a L0 y el modelo completo frente a su versión sin triple barrera. Para la pérdida ponderada, L2 frente a L1 y el modelo completo frente a su versión sin la pérdida.
+- **H3a:** L3a frente a L3b, a la misma cobertura $c$ y a lo largo de la curva riesgo-cobertura.
+- **H3b:** cada versión del modelo completo frente a su ablación sin triple barrera, con la misma vía de abstención.
+- **H5:** el signo de las contribuciones de la escalera del modelo de control (G1 frente a G0, G2 frente a G1 y G3 frente a G2, y sus inversas) frente al de las contribuciones equivalentes de la LSTM.
+- **H6:** el orden de todas las configuraciones según el MCC frente a su orden según el ratio de Sharpe neto.
+
+### Adaptación a los cambios de régimen
+
+OE4 tenía carácter opcional y su alcance dependía del tiempo disponible (@sec-objetivos-especificos). No se aborda en este trabajo y queda como línea de investigación futura, así que la pregunta P4 no se contrasta. Desarrollar la adaptación de @zhao2023doubleadapt y evaluarla con las mismas garantías que el resto (varias semillas, 31 periodos y los contrastes de la @sec-met-analisis) no cabe en el tiempo del trabajo. Todas las configuraciones se reentrenan a intervalos fijos: en cada periodo, el modelo se entrena de nuevo con sus últimas 750 sesiones y se usa durante el año siguiente. Es la alternativa sencilla con que habría que comparar un mecanismo de adaptación.
+
+### Semillas y experimento piloto
+
+El resultado de una red neuronal depende de la semilla con que se inicializan sus pesos y se ordena su entrenamiento, y esta variación puede ser del orden de las diferencias entre métodos que se quieren medir [@bouthillier2021accounting]. Por eso cada entrenamiento se repite con varias semillas, también los del modelo de control, en el que la semilla cambia las entradas candidatas de cada división. El número de semillas es un compromiso entre la precisión y el coste de cálculo, y se fija con un experimento piloto.
+
+El piloto entrena las nueve configuraciones de la LSTM en el primer periodo con cinco semillas, con los hiperparámetros y la cobertura del ajuste. Se evalúa solo en la validación de la parada temprana, de modo que tampoco mira ningún dato de prueba. Da dos resultados. El primero es la desviación típica de las métricas principales entre semillas y, con ella, el error típico de la media con 3, 5 y 10 semillas, que se compara con las diferencias entre configuraciones. El segundo es el coste: el tiempo por época y por observación de cada entrenamiento, que se extrapola a los 31 periodos con su número de observaciones. Con los dos se elige el número de semillas.
+
+<!-- Pendiente del piloto (T5.2): resultados (tbl-pil-error y tbl-pil-coste de 06_pilot.ipynb), número de semillas (D9) y coste total del experimento. -->
+
+### Análisis de sensibilidad a los costes
+
+El coste por transacción del 0,5 % es un supuesto (@sec-met-variables), y la utilidad económica depende mucho de él. Por eso cada configuración se evalúa también con un coste del 0 %, que da la rentabilidad bruta, del 0,1 %, del 0,25 % y del 1 % por transacción. Además, se calcula el coste de equilibrio de cada configuración, el que deja su ratio de Sharpe neto en cero: la rentabilidad bruta media dividida por la rotación media. Las señales son las mismas en todos los niveles: no se reentrena y se mantiene la cobertura $c$ elegida en el ajuste. Así, el análisis mide cuánto coste admite cada configuración tal como se ha entrenado.

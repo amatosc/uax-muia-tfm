@@ -1,4 +1,4 @@
-Esta sección define las variables del estudio y los instrumentos con que se miden. Las variables son de tres tipos. Las independientes son los componentes que el estudio de ablación añade o retira: la etiqueta de triple barrera, la pérdida ponderada, la abstención y, si se aborda OE4, la adaptación a los cambios de régimen. Las dependientes son las métricas de clasificación y de utilidad económica con que se evalúa cada configuración. Las de control son las que se mantienen fijas en todas las configuraciones para que las diferencias solo puedan atribuirse a los componentes: los datos y sus periodos (@sec-met-datos), las variables de entrada, la arquitectura y sus hiperparámetros (@sec-met-diseno), la regla de *trading* y los costes. Los valores de todas ellas se guardan en el fichero de configuración común descrito en la @sec-met-datos.
+Esta sección define las variables del estudio y los instrumentos con que se miden. Las variables son de tres tipos. Las independientes son los componentes que el estudio de ablación añade o retira: la etiqueta de triple barrera, la pérdida ponderada y la abstención. La adaptación a los cambios de régimen (OE4) no se aborda y queda como línea futura (@sec-met-diseno). Las dependientes son las métricas de clasificación y de utilidad económica con que se evalúa cada configuración. Las de control son las que se mantienen fijas en todas las configuraciones para que las diferencias solo puedan atribuirse a los componentes: los datos y sus periodos (@sec-met-datos), las variables de entrada, la arquitectura y sus hiperparámetros (@sec-met-diseno), la regla de *trading* y los costes. Los valores de todas ellas se guardan en el fichero de configuración común descrito en la @sec-met-datos.
 
 ### Variables de entrada
 
@@ -66,10 +66,6 @@ donde $\theta_c$ es el cuantil $1 - c$ de la confianza en el conjunto de validac
 La cobertura $c$ se elige una sola vez, con la vía posterior y en la validación de los datos de ajuste, como el valor con mayor ratio de Sharpe bruto, antes de costes, y se mantiene en todos los periodos. Se usa el bruto porque, con un coste alto, el Sharpe neto mejora siempre al operar menos y llevaría a elegir la cobertura más baja de la malla por ahorrar costes y no por predecir mejor. Los costes entran después, en la evaluación de las pruebas. Además, en las pruebas se calcula la curva riesgo-cobertura completa de la @eq-riesgo-cobertura, que describe el comportamiento del modelo para cualquier cobertura y no solo para la elegida.
 
 La abstención y la clase lateral producen el mismo comportamiento observable, no operar, pero se distinguen en el modelo: la clase lateral es una predicción y la abstención es la falta de ella. Por eso la abstención se aplica sobre las tres clases y no sustituye a la lateral, que es lo que contrasta H3b.
-
-### Adaptación a los cambios de régimen
-
-El cuarto componente depende de OE4, cuyo carácter es opcional. Su alcance se decide tras el experimento piloto, en función del coste de cómputo (@sec-met-diseno). Si se aborda, la variable independiente es la estrategia de actualización del modelo: la adaptación de @zhao2023doubleadapt frente al reentrenamiento a intervalos fijos, que en el esquema de periodos de la @sec-met-datos es un reentrenamiento anual.
 
 ### Regla de *trading* y costes
 

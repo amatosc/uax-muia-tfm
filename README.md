@@ -22,7 +22,7 @@ El repositorio se organiza de la siguiente forma:
   - `experiments/lib/`: código común a varios notebooks: carga del histórico (`market_data.py`), formato de figuras, números y tablas (`report.py`), periodos de estudio, universo de cada uno, división para el ajuste y purga (`periods.py`), variables objetivo por signo y por triple barrera (`labels.py`), variables de entrada (`features.py`), *backtest* de la regla de *trading* y métricas económicas (`backtest.py`) y modelos: LSTM, *SelectiveNet*, XGBoost, abstención y entrenamiento en paralelo, con cada resultado guardado para poder reanudar (`models.py`).
   - `experiments/results/`: entrenamientos guardados por los notebooks de modelos, una carpeta por notebook y configuración (generado, ignorado por git).
   - `experiments/tests/`: pruebas de `lib/` con series sintéticas (`uv run --env-file .env python -m pytest`; ver más abajo).
-  - Notebooks, numerados por orden de ejecución: `00_universe.ipynb` (genera el universo desde la composición histórica del índice, descarga de Yahoo Finance una vez al día y actualiza `data/raw`), `01_data_validation.ipynb` (calidad de las series; escribe la muestra en `config/sample.json`), `02_eda.ipynb` (análisis exploratorio de esa muestra), `03_data_split.ipynb` (periodos de entrenamiento y prueba, división para el ajuste y purga) `04_labels.ipynb` (sensibilidad de las etiquetas de triple barrera a sus parámetros, elegidos con los datos de ajuste) y `05_tuning.ipynb` (hiperparámetros de la LSTM y de XGBoost y cobertura de la abstención; escribe `config/tuning.json`) y `06_pilot.ipynb` (todas las configuraciones de la LSTM en un periodo: coste del experimento y variación entre semillas; no escribe nada). Los dos tardan horas y se ejecutan en Google Colab (ver abajo); con `TRIAL = True` hacen una prueba rápida.
+  - Notebooks, numerados por orden de ejecución: `00_universe.ipynb` (genera el universo desde la composición histórica del índice, descarga de Yahoo Finance una vez al día y actualiza `data/raw`), `01_data_validation.ipynb` (calidad de las series; escribe la muestra en `config/sample.json`), `02_eda.ipynb` (análisis exploratorio de esa muestra), `03_data_split.ipynb` (periodos de entrenamiento y prueba, división para el ajuste y purga) `04_labels.ipynb` (sensibilidad de las etiquetas de triple barrera a sus parámetros, elegidos con los datos de ajuste) y `05_tuning.ipynb` (hiperparámetros de la LSTM y de XGBoost y cobertura de la abstención; escribe `config/tuning.json`) y `06_pilot.ipynb` (todas las configuraciones de la LSTM en un periodo: coste del experimento y variación entre semillas; no escribe nada). Los dos tardan horas y pueden ejecutarse en local o en un servidor remoto con GPU (ver abajo); con `TRIAL = True` hacen una prueba rápida.
 
 ## Reproducción
 
@@ -55,13 +55,50 @@ La variable debe estar fijada al arrancar Python; cambiarla después no tiene ef
 
 Si la variable no está fijada, `models.py` no falla: limita OpenMP a un hilo, con el que las dos copias conviven, y avisa con un `UserWarning`. XGBoost tarda entonces unas cuatro veces más fuera de los entrenamientos en paralelo; la LSTM no lo nota, porque rinde más con un hilo.
 
-### Google Colab: notebooks de modelos
+### Notebooks de modelos
 
-Los notebooks que entrenan modelos (`05_tuning.ipynb` en adelante) se ejecutan en Google Colab, con GPU: se clona el repositorio, se instalan las dependencias y se lanzan desde `experiments/`. `models.py` usa el primer dispositivo disponible: GPU NVIDIA (CUDA), GPU de Apple (MPS) o CPU; `KERAS_TORCH_DEVICE` fija otro.
+Los notebooks que entrenan modelos (`05_tuning.ipynb` en adelante) se ejecutan igual en cualquier máquina, desde `experiments/`:
 
-Cada entrenamiento se guarda en `experiments/results/` en cuanto termina, y al relanzar el notebook solo se entrena lo que falta. La carpeta cambia con la configuración; si cambias el código de los modelos, bórrala. Para reanudar tras un corte de sesión, `experiments/results/` tiene que estar en un disco que sobreviva a la sesión (por ejemplo, Google Drive).
+- **Dispositivo:** `models.py` usa el primero disponible de GPU NVIDIA (CUDA), GPU de Apple (MPS) y CPU. La variable de entorno `KERAS_TORCH_DEVICE` fija otro. En el Mac conviene `KERAS_TORCH_DEVICE=cpu` en el `.env`: con el *dropout* recurrente, la LSTM recorre la ventana paso a paso y MPS es más lento que la CPU.
+- **Paralelismo:** se entrenan varios modelos a la vez, uno por proceso. Por defecto se lanza uno por núcleo, como mucho 8. La variable de entorno `N_JOBS` fija otro número.
+- **Reanudación:** cada entrenamiento se guarda en `experiments/results/` en cuanto termina, y al relanzar el notebook solo se entrena lo que falta. La carpeta cambia con la configuración; si cambias el código de los modelos, bórrala.
 
-El tiempo que mide el piloto es el de ese entorno, así que el experimento debe ejecutarse con la misma GPU. En GPU, el resultado de una semilla puede variar ligeramente entre ejecuciones.
+El tiempo que mide el piloto (`06_pilot.ipynb`) solo vale para la máquina y el `N_JOBS` con que se mide, así que el experimento completo debe ejecutarse en las mismas condiciones. En GPU, el resultado de una semilla puede variar ligeramente entre ejecuciones.
+
+### Servidor remoto con GPU (por ejemplo, Azure)
+
+Para ejecutar los notebooks de modelos en una máquina virtual Linux con GPU NVIDIA:
+
+1. **Crear la máquina.** En Azure, una VM de la serie NC (por ejemplo, `Standard_NC8as_T4_v3`) con una imagen Ubuntu con el controlador de NVIDIA (la *Data Science Virtual Machine* o la extensión `NvidiaGpuDriverLinux`). Si la suscripción no tiene cuota de GPU, se pide en *Subscriptions → Usage + quotas* para la familia de la VM. Comprobar la GPU con `nvidia-smi`.
+2. **Instalar y clonar.** Con una clave SSH de la VM añadida a GitHub (el repositorio es privado):
+
+   ```sh
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   git clone -b feat-methodology git@github.com:amatosc/uax-muia-tfm.git tfm
+   cd tfm
+   uv sync
+   uv run python -c "import torch; print(torch.cuda.is_available())"  # debe imprimir True
+   ```
+
+   En Linux no hace falta el `.env` de macOS.
+3. **Prueba rápida.** Con `TRIAL = True` en el notebook (sin *commit*), comprobar que corre de principio a fin y volver a ponerlo a `False`.
+4. **Ejecutar.** Dentro de `tmux`, para que siga si se corta la conexión SSH:
+
+   ```sh
+   tmux new -s piloto
+   cd experiments
+   uv run python -m jupyter nbconvert --to notebook --execute --inplace \
+     --ExecutePreprocessor.kernel_name=python3 --ExecutePreprocessor.timeout=-1 06_pilot.ipynb
+   ```
+
+   `Ctrl-b d` deja la sesión en marcha; `tmux attach -t piloto` vuelve a ella. Si la ejecución se corta, basta con relanzar el mismo comando: los entrenamientos guardados en `experiments/results/`, en el disco de la VM, no se repiten. `nvidia-smi` muestra el uso de la GPU y `ls experiments/results/06_pilot/*/` los entrenamientos terminados.
+5. **Traer los resultados.** Desde el ordenador local, el notebook ejecutado (y, si es el ajuste, `config/tuning.json`):
+
+   ```sh
+   scp <usuario>@<ip>:tfm/experiments/06_pilot.ipynb experiments/
+   ```
+
+6. **Parar la máquina.** En el portal, *Stop* (la VM queda desasignada y deja de facturar el cómputo; el disco se sigue cobrando). Para el experimento completo se vuelve a arrancar la misma VM.
 
 ## Licencia
 

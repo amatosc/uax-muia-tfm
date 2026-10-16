@@ -135,8 +135,9 @@ colsample_bynode = 0.5
 
 [pilot]
 # Piloto (06_pilot.ipynb): entrena todas las configuraciones de la LSTM en un periodo, antes del experimento, para medir
-# su coste y la variación de los resultados entre semillas; con ellos se decide el número de semillas y si se aborda la
-# adaptación (OE4). Se usa el primer periodo, el mismo año que el ajuste, y se evalúa solo en su validación interna
+# su coste y la variación de los resultados entre semillas; con ellos se decide el número de semillas. La adaptación a
+# los cambios de régimen (OE4) no se aborda: queda como línea futura (decisión del autor, 2026-10-16), así que no hay
+# configuración de la LSTM con adaptación. Se usa el primer periodo, el mismo año que el ajuste, y se evalúa solo en su validación interna
 # (`validation.validation_share`), así que no se mira ningún dato de prueba. El coste de los demás periodos se extrapola
 # con su número de observaciones de entrenamiento, que se cuenta sin entrenar.
 period = 1
