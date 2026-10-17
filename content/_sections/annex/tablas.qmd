@@ -1,0 +1,11 @@
+## Anexo B. Tablas complementarias {.unnumbered}
+
+```{=latex}
+\setcounter{table}{0}
+\renewcommand{\thetable}{B.\arabic{table}}
+\renewcommand{\theHtable}{B.\arabic{table}}
+```
+
+Este anexo recoge tablas que completan las del cuerpo del trabajo, pero que no son necesarias para seguirlo.
+
+{{< embed ../experiments/04_labels.ipynb#tbl-lab-tramos >}}

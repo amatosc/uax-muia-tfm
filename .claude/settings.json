@@ -1,5 +1,7 @@
 {
   "permissions": {
-    "deny": ["Read(./artefacts/Propuesta temática TFM.docx)"]
+    "deny": [
+      "Read(./artefacts/Propuesta temática TFM.docx)"
+    ]
   }
 }

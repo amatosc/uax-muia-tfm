@@ -1,0 +1,323 @@
+# Decisiones de diseño cerradas, comunes a todos los notebooks de experiments/.
+
+[data]
+# Precios diarios OHLCV ajustados de Yahoo Finance.
+frequency = "day"
+provider = "yfinance"
+# Inicio: el dato más antiguo disponible de cada empresa (histórico completo, no desde su alta en el índice).
+# Fecha de corte de la muestra: la última fecha de composición de la fuente del universo ([universe.source]), para que
+# el universo y los precios cubran el mismo periodo sin añadir cambios a mano. data/raw/ guarda todo lo
+# descargado (00_universe.ipynb lo actualiza a diario) y los notebooks ignoran las sesiones posteriores a esta fecha al cargar.
+cutoff = 2026-08-18
+
+# Validación de las series: la razona y aplica 01_data_validation.ipynb, que escribe la muestra en config/sample.json.
+# Se descartan las series con menos de un año bursátil de sesiones:
+min_sessions = 252
+# y las corruptas, con más de dos saltos diarios de precio superiores a ×3 (un valor real puede tener uno o dos,
+# como Fannie Mae y Freddie Mac en septiembre de 2008):
+max_jumps = 2
+# y las de otra entidad: un miembro del índice se negocia todos los días, así que una serie con más de esta fracción de
+# sesiones sin negociación (volumen cero) dentro de sus ventanas de pertenencia es de otro valor que usa hoy el ticker.
+# La fuente solo marca las bajas hasta 2019, así que 00_universe.ipynb no detecta los tickers reutilizados después (PARA,
+# con un 33 % de sesiones sin negociación; ningún otro ticker del universo pasa del 0,2 %):
+max_zero_volume_share = 0.05
+# Comprobación de seguridad: una serie con volumen mediano negociado por debajo de este umbral (dólares por sesión,
+# dentro de sus ventanas de pertenencia) se señala por si fuera de otra entidad. Los miembros actuales nunca bajan de
+# unos 11,7 M$; el umbral queda muy por debajo porque los precios ajustados por dividendos rebajan el volumen antiguo.
+dollar_volume_threshold = 2_000_000
+
+[model]
+# Un único modelo entrenado con todos los valores (como Fischer y Krauss, 2018).
+# Longitud de la ventana de entrada, en sesiones:
+window = 240
+# Universo de cada periodo de entrenamiento y prueba (como Fischer y Krauss, 2018): los miembros del índice en la fecha
+# de corte del entrenamiento. Se entrena con sus últimas `train_sessions` sesiones hasta esa fecha (también las previas a
+# su alta) y se prueban en las `test_sessions` siguientes aunque salgan del índice, hasta que dejan de cotizar.
+stock_selection = "constituents_at_training_end"
+# Entrenamiento de la LSTM, como Fischer y Krauss (2018) (la arquitectura, en `lib/models.py`): dropout variacional en la
+# entrada y en las conexiones recurrentes, RMSprop y parada temprana: hasta `max_epochs` épocas, se para tras `patience`
+# sin mejorar la pérdida de validación y se restauran los pesos de la mejor. El dropout es el de partida: el final, como
+# las unidades y la tasa de aprendizaje, sale del ajuste ([tuning.lstm]) y está en config/tuning.json.
+dropout = 0.1
+optimizer = "rmsprop"
+max_epochs = 1000
+patience = 10
+# Tamaño del lote: Fischer y Krauss (2018) no lo dan (el de keras por defecto era 32). Con unas 300.000 ventanas por
+# periodo, 256 mantiene asumible el cómputo; la malla de la tasa de aprendizaje ([tuning.lstm]) compensa en parte.
+batch_size = 256
+
+[volatility]
+# Parámetro λ de la volatilidad con ponderación exponencial, σ²ₜ = λ·σ²ₜ₋₁ + (1 − λ)·r²ₜ. Lo usan el análisis exploratorio
+# (volatilidad condicional) y el etiquetado (anchura de las barreras). 0,94 es el valor de RiskMetrics (J.P. Morgan, 1996)
+# para datos diarios. Se eligió junto con [labels] en 04_labels.ipynb, que no lo lee (calcula la malla con 0,94 como
+# referencia y la repite con otros valores): con λ entre 0,90 y 0,98 las combinaciones candidatas son las mismas. Lo lee
+# 02_eda.ipynb.
+ewma_lambda = 0.94
+
+[labels]
+# Etiqueta por triple barrera con barreras simétricas: barrera vertical a `horizon` sesiones y barreras horizontales a
+# ±`multiplier`·σₜ, con σₜ la volatilidad diaria de [volatility] (como López de Prado, 2018). Elegidos entre las
+# combinaciones candidatas de 04_labels.ipynb, sobre los datos de ajuste: la de etiqueta más corta, con las tres clases
+# casi equilibradas (29,7 %, 34,8 % y 35,5 % de −1, 0 y +1) y una barrera mediana de 2,1 veces el coste, que se mantienen
+# en las pruebas. Los lee 03_data_split.ipynb (purga con el horizonte configurado). 04_labels.ipynb compara toda la malla
+# para elegirlos y solo los usa en la figura con un ejemplo de cada clase.
+horizon = 5
+multiplier = 1.5
+# Criterios con los que 04_labels.ipynb señala las combinaciones (h, k) candidatas en los datos de ajuste: la barrera
+# mediana (k·σₜ) cubre al menos `min_cost_ratio` veces el coste de abrir y cerrar una posición de [trading], para que
+# una etiqueta +1 o −1 represente una operación con margen tras el coste, y cada clase (−1, 0 y +1) tiene al menos
+# `min_class_share` de las etiquetas, para que ninguna quede casi vacía. La duración media de la etiqueta no tiene
+# umbral: entre las candidatas, cuanto más corta, menos se purga.
+min_cost_ratio = 2.0
+min_class_share = 0.20
+# Etiqueta de la línea base: el signo del retorno a este horizonte, en sesiones (empates en la clase 0). Es el mismo que
+# la barrera vertical, para que pasar de la línea base a la triple barrera cambie solo la etiqueta (Fischer y Krauss
+# predicen la sesión siguiente).
+sign_horizon = 5
+
+[features]
+# Entradas como Fischer y Krauss (2018): solo retornos. La LSTM recibe la secuencia de las últimas `model.window`
+# rentabilidades diarias simples de cada valor (las del artículo; el EDA y el etiquetado usan retornos logarítmicos,
+# que a escala diaria apenas difieren). El modelo de control (XGBoost) recibe las rentabilidades acumuladas a estos
+# horizontes, en sesiones, como Krauss et al. (2017): 31 variables.
+lags = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240]
+# Normalización global, como Fischer y Krauss: media y desviación típica de todas las entradas del entrenamiento de cada
+# periodo, aplicadas al entrenamiento y a la prueba de ese periodo (sin información de la prueba).
+normalization = "global"
+
+[validation]
+# Periodos de estudio como Fischer y Krauss (2018): ventana de entrenamiento fija de 750 sesiones (unos tres años) seguida
+# de 250 de prueba (un año); cada periodo avanza 250 sesiones, así que las pruebas encadenan años sin solaparse. Fija y no
+# expansiva: limita la historia anterior al alta de los miembros en el corte (que rinde más que la de dentro del índice) y
+# deja fuera pronto los retornos nulos de antes de la decimalización de 2001.
+train_sessions = 750
+test_sessions = 250
+step_sessions = 250
+# Esquema: walk-forward purgado. Cada periodo entrena antes de su corte y se prueba después, así que no hace falta
+# embargo (solo protege cuando hay entrenamiento posterior a la prueba, como en la validación cruzada combinatoria). Se
+# purgan del entrenamiento las observaciones cuya etiqueta se resuelve (t1, hasta h sesiones después) más allá del corte.
+scheme = "purged_walk_forward"
+embargo_sessions = 0
+# Validación dentro de cada periodo, para la parada temprana y el umbral de abstención: la última fracción de las sesiones
+# de entrenamiento (150 de 750). La proporción es la de Fischer y Krauss (2018), pero ellos reparten las muestras al azar:
+# aquí se toman en orden cronológico y se purgan del resto del entrenamiento las observaciones cuya etiqueta llega a la
+# validación, igual que con la prueba, para que la validación no vea el futuro del entrenamiento.
+validation_share = 0.2
+
+[tuning]
+# Hiperparámetros de la línea base: se ajustan una vez y se fijan para toda la escalera de configuraciones, con datos
+# anteriores a la primera prueba. Se usa el entrenamiento del primer periodo: las primeras `train_sessions` sesiones para
+# entrenar y las `validation_sessions` siguientes para validar. El umbral de abstención se elige también en validación.
+period = 1
+train_sessions = 500
+validation_sessions = 250
+# Mallas pequeñas centradas en los valores de partida ([model] y [control]), elegidas por la pérdida (entropía cruzada)
+# de validación: es la misma señal que la parada temprana y no optimiza la utilidad económica que se contrasta después.
+# La parada temprana usa la última fracción `validation.validation_share` de las `train_sessions`, purgada, como en cada
+# periodo, y las `validation_sessions` quedan solo para elegir los hiperparámetros y la cobertura de la abstención.
+criterion = "validation_loss"
+# Cada combinación se entrena con `seeds` semillas (0, 1, …) y se elige por la pérdida media: la de validación estará
+# cerca de la de un modelo sin información en todas, así que con una sola semilla la elección podría ser ruido.
+seeds = 3
+# 05_tuning.ipynb hace el ajuste y escribe los hiperparámetros elegidos y la cobertura c en config/tuning.json, que leen
+# los notebooks siguientes.
+
+[control]
+# Modelo de control: gradient boosting (XGBoost) sobre las 31 entradas de [features], con los valores de partida del GBT
+# de Krauss et al. (2017): 100 árboles de profundidad 3, tasa de aprendizaje 0,1 y la mitad de las entradas candidatas en
+# cada división (15 de 31). Se ajusta con una malla pequeña en el mismo ajuste que la LSTM ([tuning]). No usa parada
+# temprana, pero se entrena con los mismos datos que la LSTM, sin la validación interna (`validation.validation_share`):
+# así los dos modelos ven las mismas observaciones y el umbral de abstención se calcula con observaciones no vistas.
+n_estimators = 100
+max_depth = 3
+learning_rate = 0.1
+colsample_bynode = 0.5
+
+[pilot]
+# Piloto (06_pilot.ipynb): entrena todas las configuraciones de la LSTM en un periodo, antes del experimento, para medir
+# su coste y la variación de los resultados entre semillas; con ellos se decide el número de semillas. La adaptación a
+# los cambios de régimen (OE4) no se aborda: queda como línea futura (decisión del autor, 2026-10-16), así que no hay
+# configuración de la LSTM con adaptación. Se usa el primer periodo, el mismo año que el ajuste, y se evalúa solo en su validación interna
+# (`validation.validation_share`), así que no se mira ningún dato de prueba. El coste de los demás periodos se extrapola
+# con su número de observaciones de entrenamiento, que se cuenta sin entrenar.
+period = 1
+seeds = 5
+# Números de semillas candidatos para el experimento: el piloto da el coste total y el error típico de la media de cada uno.
+seed_options = [3, 5, 10]
+
+[experiment]
+# Semillas de cada entrenamiento (0, 1, …), en la LSTM y en XGBoost (decisión del autor tras el piloto, 2026-10-17). En
+# el piloto, la desviación típica del Sharpe neto entre semillas fue un tercio de la que hay entre configuraciones: con
+# 3 semillas, el error típico de la media en un periodo es 0,24, frente a 0,18 con 5, que cuestan un 66 % más (unos
+# 18 días de la LSTM en lugar de 11 en la máquina del piloto). Con 3, la mayoría de semillas de `analysis` es 2 de 3.
+seeds = 3
+
+[tuning.lstm]
+units = [25, 50]
+dropout = [0.1, 0.3]
+learning_rate = [1e-3, 1e-4]
+
+[tuning.control]
+max_depth = [3, 5]
+n_estimators = [100, 300]
+learning_rate = [0.1, 0.05]
+
+[trading]
+# Regla de decisión: etiqueta o señal +1 compra (largo), −1 vende en corto y 0 (o abstención) deja la posición fuera del mercado.
+rule = "long_short_flat"
+# Costes de transacción por lado (compra o venta), en puntos básicos: comisión y deslizamiento (slippage). Se toma un
+# 0,5 % por transacción, todo como comisión, en la parte alta de la horquilla habitual (del 0,02 % al 0,60 % según el
+# canal): abrir y cerrar una posición cuesta un 1 %.
+commission_bp = 50
+slippage_bp = 0
+# Análisis de sensibilidad: las mismas señales con otros costes por lado (0 = rentabilidad bruta), sin reentrenar y con
+# la misma cobertura c. Además, el coste de equilibrio de cada configuración, el que deja su Sharpe
+# neto en 0: rentabilidad bruta media entre rotación media.
+sensitivity_bp = [0, 10, 25, 100]
+break_even = true
+# Cartera de igual peso, como Fischer y Krauss (2018), pero con dos diferencias. Se opera según la clase predicha y no en
+# los k valores más extremos de cada lado: con estos siempre habría posiciones abiertas, y la clase lateral y la
+# abstención no tendrían efecto económico. Y cada posición dura las sesiones del horizonte de las etiquetas
+# (`labels.horizon` y `labels.sign_horizon`), no una: con posiciones de una sesión, cada cambio de la predicción de un día
+# al siguiente paga costes aunque la predicción mire a 5 sesiones (en el ajuste, el 32,5 % del capital operado cada día).
+# Cada sesión abre una cartera con 1/h del capital, 1/(h·Nₜ) por valor del universo del periodo, que se cierra h sesiones
+# después, sin cerrarla antes al tocar una barrera, para que la regla sea la misma en todas las configuraciones. Las
+# posiciones de las h carteras solapadas en un mismo valor se compensan, y el coste se cobra por el cambio neto de la
+# posición total. El capital fuera del mercado no rinde nada (`cash_return`), así que el ratio de Sharpe se calcula sin
+# tipo sin riesgo.
+holding_sessions = 5
+weighting = "equal_universe"
+cash_return = 0.0
+# Línea base binaria (signo): la clase 1 («sube») abre un largo y la clase 0 («no sube»), un corto. Así la línea base
+# está siempre en el mercado, como el enfoque dominante, y no operar solo es posible con la clase lateral o la abstención.
+binary_zero = "short"
+
+[loss]
+# Pérdida ponderada: entropía cruzada con pesos wₜ iguales al valor absoluto del retorno de la etiqueta, hasta la primera
+# barrera con la triple barrera y a `labels.sign_horizon` sesiones con el signo (ablación inversa sin triple barrera).
+# Se normalizan a media 1 en el entrenamiento de cada periodo: la escala de la pérdida es la de la entropía cruzada sin
+# pesos, con la que se ajustan los hiperparámetros ([tuning]). El modelo de control (XGBoost) usa los mismos pesos.
+weight = "abs_return"
+normalization = "mean_one"
+
+[abstention]
+# Abstención posterior (Geifman y El-Yaniv, 2017): la confianza es la máxima probabilidad softmax, sin calibrar, y el
+# umbral es su cuantil 1 − c en la validación interna (`validation.validation_share`), igual para las tres clases. Al
+# fijarse por cobertura, la calibración no cambia qué observaciones se aceptan. En las pruebas se da además la curva
+# riesgo-cobertura completa.
+confidence = "max_softmax"
+# La cobertura c se elige una sola vez, en el ajuste ([tuning]), y vale para todas las configuraciones (también XGBoost):
+# la de `coverage_grid` con mayor ratio de Sharpe bruto (sin costes) medio entre semillas en la validación del ajuste,
+# con la LSTM completa (triple barrera, pérdida ponderada y abstención posterior) y los hiperparámetros elegidos. El
+# umbral sale de la validación interna, como en cada periodo. Bruto y no neto: en el ajuste, con el coste principal
+# todas las coberturas perdían, y el Sharpe neto elegía la que menos opera, no la que mejor predice. Los costes siguen en
+# el resultado principal de las pruebas (Sharpe neto), en la sensibilidad y en el coste de equilibrio.
+coverage_criterion = "gross_sharpe"
+# Abstención integrada (SelectiveNet, Geifman y El-Yaniv, 2019): la misma c como cobertura objetivo, para comparar las
+# dos vías a igual cobertura, con los valores del artículo: penalización λ de la restricción de cobertura y peso α de la
+# cabeza auxiliar. El umbral de la cabeza de selección se recalibra en validación para alcanzar c.
+selectivenet_lambda = 32
+selectivenet_alpha = 0.5
+# Coberturas candidatas, para elegir c y para la curva riesgo-cobertura de las pruebas: de 0,1 a 1 en pasos de 0,1.
+coverage_grid = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+# Las ablaciones inversas del modelo completo (sin triple barrera y sin pérdida ponderada) se hacen con las dos vías.
+inverse_variants = ["posterior", "selectivenet"]
+
+[metrics]
+# Clasificación: MCC (principal), tasa de acierto y F1 macro; selectivas: curva riesgo-cobertura y su área. Económicas,
+# sobre la serie diaria de rentabilidad neta: rentabilidad anualizada, ratio de Sharpe (principal), máxima caída y
+# rotación. La comparación de órdenes entre clasificación y utilidad usa las dos principales.
+classification = ["mcc", "accuracy", "f1_macro"]
+selective = ["risk_coverage", "aurc"]
+economic = ["annual_return", "sharpe", "max_drawdown", "turnover"]
+primary_classification = "mcc"
+primary_economic = "sharpe"
+
+[regime]
+# Régimen de mercado de cada sesión de prueba, para comprobar que una mejora no se limita a un tipo de mercado: alcista o
+# bajista según el índice frente a su media móvil de `sma_sessions` sesiones, y terciles de volatilidad.
+# Reglas simples, sin estimar parámetros. El régimen no entra en ningún modelo: solo divide los resultados de las pruebas.
+# Índice: el S&P 500 publicado (^GSPC de Yahoo), el mercado del que sale el universo. 00_universe.ipynb lo descarga en
+# data/index/, aparte de data/raw/, porque no forma parte del universo.
+index = "^GSPC"
+sma_sessions = 200
+# Volatilidad: la diaria con ponderación exponencial de [volatility], en `volatility_buckets` grupos de igual tamaño
+# (baja, media y alta) con los cortes calculados sobre todas las sesiones de prueba. Los cortes miran a todo el periodo,
+# lo que no es una fuga: el régimen solo clasifica a posteriori días ya evaluados.
+volatility_buckets = 3
+
+[analysis]
+# Contrastes de las hipótesis (notebook de resultados). Nivel de significación y corrección de Holm sobre las
+# comparaciones planificadas de las hipótesis y del criterio de éxito (el modelo completo, en sus dos versiones, frente a
+# la línea base). La búsqueda entre las configuraciones la corrigen el DSR, el PBO y el conjunto de confianza de modelos.
+alpha = 0.05
+correction = "holm"
+# Semillas: los contrastes usan la serie diaria media entre semillas de cada configuración (como repartir el capital
+# entre los modelos de todas las semillas). Además, una diferencia solo se da por sostenida si tiene el mismo signo en la
+# mayoría de las semillas por separado.
+seed_aggregation = "mean"
+seed_agreement = "majority"
+# Comparaciones de clasificación entre configuraciones con etiquetas distintas (signo y triple barrera), cuyo MCC mide
+# tareas distintas: acierto direccional en las observaciones en que se opera (+1 o −1), frente al signo del retorno a
+# `labels.sign_horizon` sesiones, común a todas. El MCC con la etiqueta propia se compara entre configuraciones con la
+# misma etiqueta y ordena las configuraciones en H6.
+cross_label_metric = "directional_accuracy"
+# Regímenes ([regime]): una diferencia solo se da por sostenida si tiene el mismo signo en al menos `regime_agreement`
+# de los grupos, sin contraste en cada uno, que tendría pocas sesiones. Los grupos son la tendencia y la volatilidad por
+# separado (alcista, bajista, baja, media y alta: 5), no sus cruces: tendencia y volatilidad van juntas y el cruce
+# bajista con volatilidad baja tiene solo 52 de las 7.706 sesiones de prueba (decisión del autor, 2026-10-17, tras
+# ejecutar 03_data_split.ipynb y sin ver resultados de los modelos). El cruce queda como descripción.
+regime_groups = "marginal"
+regime_agreement = 4
+# Contraste de Diebold y Mariano sobre la serie diaria de diferencias, con la varianza de largo plazo de Newey y West
+# truncada en h − 1 sesiones (h = `labels.horizon`), como para predicciones a h pasos: las posiciones duran h sesiones.
+dm_lags = "horizon_minus_one"
+# Probabilidad de sobreajuste del backtest (Bailey et al., 2016) por validación cruzada simétrica y combinatoria de las
+# sesiones de prueba en `pbo_partitions` bloques consecutivos, el valor de su ejemplo.
+pbo_partitions = 16
+# H2 se contrasta con un diseño 2 × 2 de etiqueta (signo o triple barrera) y pérdida (estándar o ponderada), sin
+# abstención: la línea base, sus dos primeros peldaños y la pérdida ponderada con el signo, que sale sin entrenamiento
+# propio del de la inversa sin triple barrera (sin aplicarle el umbral). Con ella y su equivalente de XGBoost hay 17
+# configuraciones, el número de ensayos del DSR.
+dsr_trials = 17
+
+[universe]
+# Universo: todas las empresas que han pertenecido al S&P 500 desde 1996 (composición histórica de fja05680/sp500),
+# generado por 00_universe.ipynb en config/universe.json.
+
+[universe.source]
+# Fuente fijada en un commit para que el universo sea reproducible. El fichero «(Updated)» da la composición hasta
+# 2026-08-18; el original (hasta 2019-01-11) marca con el mes de baja (AIT-199910) a las empresas deslistadas.
+repo = "fja05680/sp500"
+commit = "a2430f2af0c79ddf0748e91de11bdeb1616ab5a7"
+updated = "S&P 500 Historical Components & Changes (Updated).csv"
+original = "S&P 500 Historical Components & Changes.csv"
+
+# Cambios de ticker de una misma empresa (antiguo = nuevo). Yahoo guarda todo el histórico con el ticker nuevo, así
+# que las ventanas del antiguo pasan al nuevo. La fuente no distingue un cambio de ticker de una sustitución en el
+# índice (sale una empresa y entra otra el mismo día): cada caso se ha confirmado con la historia de la empresa.
+[universe.renames]
+FB = "META"      # Facebook → Meta Platforms (2022)
+ANTM = "ELV"     # Anthem → Elevance Health (2022)
+ABC = "COR"      # AmerisourceBergen → Cencora (2023)
+PKI = "RVTY"     # PerkinElmer → Revvity (2023)
+RE = "EG"        # Everest Re → Everest Group (2023)
+FLT = "CPAY"     # FleetCor → Corpay (2024)
+BBT = "TFC"      # BB&T → Truist tras absorber a SunTrust (2019)
+FI = "FISV"      # Fiserv: FISV → FI (2023) → FISV (2025)
+BK = "BNY"       # Bank of New York Mellon → BNY (2026)
+MMC = "MRSH"     # Marsh & McLennan → Marsh (2026)
+BLL = "BALL"     # Ball Corporation (2022)
+UTX = "RTX"      # United Technologies → Raytheon Technologies tras la fusión con Raytheon (2020)
+BHGE = "BKR"     # Baker Hughes (2019)
+JEC = "J"        # Jacobs Engineering → Jacobs (2019)
+HRS = "LHX"      # Harris → L3Harris tras absorber a L3 (2019)
+TMK = "GL"       # Torchmark → Globe Life (2019)
+MYL = "VTRS"     # Mylan → Viatris tras la fusión con Upjohn (2020)
+WLTW = "WTW"     # Willis Towers Watson (2022)
+CTL = "LUMN"     # CenturyLink → Lumen Technologies (2020)
+DWDP = "DD"      # DowDuPont → DuPont de Nemours (2019)
+HCP = "DOC"      # HCP → Healthpeak (PEAK, 2019) → DOC (2024)
+PEAK = "DOC"     # Healthpeak (2024)
+SYMC = "GEN"     # Symantec → NortonLifeLock (NLOK, 2019) → Gen Digital (2022)
+NLOK = "GEN"     # NortonLifeLock → Gen Digital (2022)

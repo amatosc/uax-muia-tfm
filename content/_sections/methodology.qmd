@@ -1,1 +1,25 @@
 # Marco metodológico {#sec-methodology}
+
+Este capítulo traslada los principios de la @sec-mt-sintesis a un diseño experimental concreto. Cada fila de la @tbl-sintesis tiene aquí su tratamiento: los problemas de representación, optimización y decisión se convierten en componentes que se añaden y retiran de forma controlada; el de estabilidad se limita al reentrenamiento a intervalos fijos, porque la adaptación (OE4) queda como línea futura; y los requisitos de evaluación se convierten en un protocolo común para todas las configuraciones. La primera sección formula las preguntas de investigación y las hipótesis que se derivan de los objetivos específicos. La segunda describe los datos con que se responden: el universo de activos, el periodo y las fuentes. La tercera define las variables del estudio y los instrumentos con que se miden. La cuarta presenta el diseño experimental: la línea base, la escalera de ablación, las ablaciones inversas y el modelo de control. La quinta describe el modelo de análisis de datos: el esquema de validación, el control de fugas y los contrastes estadísticos.
+
+<!-- Enfoque de la investigación (cuantitativo, diseño experimental mediante estudio de ablación sobre datos históricos observacionales): se declara en el resumen (abstract). Decisión del autor, 2026-10-04; no añadirlo aquí salvo que se pida. -->
+
+## Preguntas de investigación e hipótesis {#sec-met-preguntas}
+
+{{< include "_sections/methodology/questions.qmd" >}}
+
+## Población y muestra: universo bursátil, periodo y fuentes de datos {#sec-met-datos}
+
+{{< include "_sections/methodology/data.qmd" >}}
+
+## Variables e instrumentos de evaluación {#sec-met-variables}
+
+{{< include "_sections/methodology/variables.qmd" >}}
+
+## Diseño experimental {#sec-met-diseno}
+
+{{< include "_sections/methodology/design.qmd" >}}
+
+## Modelo de análisis de datos {#sec-met-analisis}
+
+{{< include "_sections/methodology/analysis.qmd" >}}

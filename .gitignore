@@ -125,7 +125,6 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-.env
 .envrc
 .venv
 env/
@@ -192,3 +191,6 @@ __marimo__/
 
 # ...pero el bytecode compilado dentro de experiments/lib/ debe seguir ignorado
 experiments/lib/**/__pycache__/
+
+# Entrenamientos guardados por los notebooks de modelos (se regeneran)
+experiments/results/

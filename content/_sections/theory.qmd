@@ -10,6 +10,10 @@ $$
 r_{t,h} = \ln p_{t+h} - \ln p_t .
 $$ {#eq-retorno}
 
+```{=latex}
+\eqcaption{eq-retorno}{Retorno logarítmico a $h$ sesiones}
+```
+
 A partir de aquí, la tarea admite dos formulaciones. En la de regresión, el modelo estima el valor de $r_{t,h}$ (o directamente de $p_{t+h}$) y se evalúa con medidas de error como el *Mean Squared Error* (MSE) o el *Mean Absolute Error* (MAE). En la de clasificación, el modelo estima la dirección del movimiento, típicamente $y_t = \mathbf{1}[r_{t,h} > 0]$, y se evalúa con medidas como la tasa de acierto o el área bajo la curva ROC (AUC-ROC). @leung2000forecasting compararon ambas formulaciones sobre varios índices bursátiles y encontraron que los modelos de clasificación superaban a los de regresión, tanto al anticipar la dirección como en el beneficio de las estrategias derivadas. @christoffersen2006financial ofrecieron una justificación teórica: si la volatilidad es predecible y el retorno esperado no es nulo, el signo del retorno también lo es, aunque su media condicional apenas lo sea. Predecir la dirección puede ser, por tanto, un problema mejor planteado que predecir el valor.
 
 Que exista algo predecible no significa que sea fácil de extraer. Los retornos diarios presentan una autocorrelación lineal casi nula, colas pesadas y agrupamiento de la volatilidad (*volatility clustering*) [@cont2001empirical], de modo que la fracción de su varianza explicable es muy pequeña. @goyal2008comprehensive mostraron que la mayoría de los predictores clásicos de la prima de riesgo no superan fuera de muestra a la media histórica. @campbell2008predicting matizaron esta conclusión: con restricciones sencillas sobre los modelos, el poder predictivo reaparece, y un coeficiente de determinación muy reducido puede bastar para mejorar de forma apreciable la rentabilidad de un inversor. El margen existe, pero es estrecho y se encuentra rodeado de ruido.
@@ -38,9 +42,13 @@ h_t = o_t \odot \tanh(c_t).
 \end{aligned}
 $$ {#eq-lstm}
 
+```{=latex}
+\eqcaption{eq-lstm}{Celda LSTM}
+```
+
 La puerta de olvido $f_t$ decide qué parte de la memoria se conserva, la de entrada $i_t$ qué información nueva se incorpora y la de salida $o_t$ qué parte de la memoria se expone al resto de la red. En la @eq-lstm, $\sigma(\cdot)$ denota la función sigmoide, $\odot$ el producto elemento a elemento y $h_t$ el estado oculto, que no debe confundirse con el horizonte $h$ ni con la volatilidad $\sigma_t$ que aparecerá en la @sec-mt-etiquetado.
 
-La evidencia empírica en finanzas explica la posición dominante de la LSTM. @fischer2018deep la aplicaron a la predicción diaria de qué acciones del S&P 500 superarían la mediana transversal de rentabilidad y obtuvieron mejores resultados que un *Random Forest*, una red profunda sin recurrencia y una regresión logística. Documentaron también que esa ventaja se reducía de forma notable en el tramo más reciente de la muestra, un resultado coherente con la autodestrucción de los patrones descrita en la sección anterior. @zhang2019deeplob, con datos de libro de órdenes, combinaron capas convolucionales para extraer rasgos de su estructura con una LSTM para la dependencia temporal. Más recientemente, @kang2025stockprice observan que una LSTM sencilla alimentada con precios y volúmenes sin transformar alcanza un rendimiento comparable al de *gradient boosting* con indicadores técnicos.
+La evidencia empírica en finanzas explica la posición dominante de la LSTM. @fischer2018deep la aplicaron a la predicción diaria de qué valores del S&P 500 superarían la mediana transversal de rentabilidad y obtuvieron mejores resultados que un *Random Forest*, una red profunda sin recurrencia y una regresión logística. Documentaron también que esa ventaja se reducía de forma notable en el tramo más reciente de la muestra, un resultado coherente con la autodestrucción de los patrones descrita en la sección anterior. @zhang2019deeplob, con datos de libro de órdenes, combinaron capas convolucionales para extraer rasgos de su estructura con una LSTM para la dependencia temporal. Más recientemente, @kang2025stockprice observan que una LSTM sencilla alimentada con precios y volúmenes sin transformar alcanza un rendimiento comparable al de *gradient boosting* con indicadores técnicos.
 
 El segundo gran avance fue el mecanismo de atención, que permite a la red ponderar de forma explícita qué pasos de la secuencia de entrada son relevantes para cada predicción [@bahdanau2015neural]. El *Transformer* llevó la idea al extremo, prescindiendo por completo de la recurrencia [@vaswani2017attention]. En series temporales, la atención se ha incorporado de dos formas: como complemento de las RNN, por ejemplo en el *Temporal Fusion Transformer* de @lim2021temporal, que combina una LSTM con atención y selección interpretable de variables; y como arquitectura principal, en una familia de *Transformers* especializados en horizontes largos.
 
@@ -55,6 +63,10 @@ La variable objetivo determina qué aprende el modelo, y es quizá la decisión 
 $$
 y_t = \mathbf{1}[r_{t,h} > 0] .
 $$ {#eq-signo}
+
+```{=latex}
+\eqcaption{eq-signo}{Etiqueta del signo del retorno}
+```
 
 Esta definición tiene tres debilidades. Primero, trata igual un movimiento de una centésima que uno de varios puntos porcentuales, de modo que gran parte de las etiquetas corresponden a variaciones indistinguibles del ruido y que ninguna operación podría aprovechar tras pagar costes. Segundo, fija un horizonte $h$ arbitrario y no tiene en cuenta el recorrido del precio dentro de él: una posición que habría sufrido una pérdida inaceptable antes de recuperarse recibe la misma etiqueta que una ganancia neta. Tercero, ignora que la volatilidad cambia con el tiempo, por lo que un mismo umbral implícito significa cosas distintas en calma y en crisis [@lopezdeprado2018advances]. La variante de @fischer2018deep, que etiqueta según la mediana transversal y no según el cero, corrige el desequilibrio de clases pero no estos tres problemas.
 
@@ -71,7 +83,11 @@ y_t =
 \end{cases}
 $$ {#eq-triple-barrera}
 
-donde $\tau_t$ es el instante en que se alcanza la primera barrera. La etiqueta depende, por tanto, de qué barrera se toca primero. Las barreras horizontales actúan como toma de beneficios y límite de pérdidas, de modo que la etiqueta refleja el resultado de una operación realista y no una comparación entre dos puntos. Su escalado por $\sigma_t$ adapta la exigencia al régimen de volatilidad, y la barrera vertical asigna la clase lateral a los movimientos que no alcanzan una magnitud suficiente dentro del horizonte. Los multiplicadores $k_{\uparrow}$ y $k_{\downarrow}$ permiten, además, fijar la magnitud mínima en relación con los costes de operar. En la formulación original, el caso en que se alcanza la barrera vertical puede etiquetarse también con el signo del retorno en ese instante; la variante de tres clases de la @eq-triple-barrera es la que permite modelar explícitamente la lateralidad. @kang2025stockprice ilustran la sensibilidad del método a sus parámetros: en acciones coreanas, optimizaron la ventana y las barreras para obtener clases equilibradas y llegaron a una configuración de 29 días y barreras del 9 %.
+```{=latex}
+\eqcaption{eq-triple-barrera}{Etiqueta de triple barrera}
+```
+
+donde $\tau_t$ es el instante en que se alcanza la primera barrera. La etiqueta depende, por tanto, de qué barrera se toca primero. Las barreras horizontales actúan como toma de beneficios y límite de pérdidas, de modo que la etiqueta refleja el resultado de una operación realista y no una comparación entre dos puntos. Su escalado por $\sigma_t$ adapta la exigencia al régimen de volatilidad, y la barrera vertical asigna la clase lateral a los movimientos que no alcanzan una magnitud suficiente dentro del horizonte. Los multiplicadores $k_{\uparrow}$ y $k_{\downarrow}$ permiten, además, fijar la magnitud mínima en relación con los costes de operar. En la formulación original, el caso en que se alcanza la barrera vertical puede etiquetarse también con el signo del retorno en ese instante; la variante de tres clases de la @eq-triple-barrera es la que permite modelar explícitamente la lateralidad. @kang2025stockprice ilustran la sensibilidad del método a sus parámetros: en valores coreanos, optimizaron la ventana y las barreras para obtener clases equilibradas y llegaron a una configuración de 29 días y barreras del 9 %.
 
 @lopezdeprado2018advances propone también el metaetiquetado (*meta-labeling*), que separa la decisión en dos niveles: un modelo primario decide la dirección y uno secundario, entrenado sobre las etiquetas de triple barrera, decide si conviene actuar y con qué tamaño [@joubert2022meta]. Este esquema conecta el diseño de la etiqueta con la abstención, que se trata en la @sec-mt-abstencion.
 
@@ -87,6 +103,10 @@ $$
 \hat{y}(x) = \arg\min_{i} \sum_{j} P(j \mid x)\, C(i,j) .
 $$ {#eq-coste-bayes}
 
+```{=latex}
+\eqcaption{eq-coste-bayes}{Decisión de mínimo coste esperado}
+```
+
 @elkan2001foundations caracterizó cuándo una matriz de costes es coherente y mostró que, con probabilidades bien estimadas, basta con desplazar el umbral de decisión, sin necesidad de reentrenar el modelo. Cuando las probabilidades no son fiables, el coste puede incorporarse durante el aprendizaje ponderando cada ejemplo en proporción a su coste de clasificación errónea [@zadrozny2003cost]. Este enfoque es especialmente relevante aquí porque admite costes distintos para cada observación, no solo para cada clase.
 
 Una línea próxima es la del aprendizaje con clases desequilibradas, cuyo ejemplo más conocido es la *focal loss*, que reduce el peso de los ejemplos que el modelo ya clasifica con facilidad para concentrar el aprendizaje en los difíciles [@lin2017focal]. Ajusta el peso según la dificultad del ejemplo, pero no según las consecuencias económicas del error, que es lo relevante en este problema.
@@ -98,6 +118,10 @@ En la literatura financiera, estas ideas se han materializado de varias formas. 
 $$
 \mathcal{L} = -\frac{1}{N}\sum_{t=1}^{N} w_t \log \hat{p}_{t,y_t}, \qquad w_t \propto \lvert r_{t,\tau_t} \rvert ,
 $$ {#eq-ce-ponderada}
+
+```{=latex}
+\eqcaption{eq-ce-ponderada}{Entropía cruzada ponderada}
+```
 
 donde $\hat{p}_{t,y_t}$ es la probabilidad que el modelo asigna a la clase verdadera y $r_{t,\tau_t}$ es el retorno hasta la primera barrera alcanzada. Otras propuestas sustituyen la pérdida por una medida de rentabilidad: la función *Mean Absolute Directional Loss* penaliza cada error en proporción al retorno perdido [@michankow2023mean], y varios trabajos optimizan directamente el ratio de Sharpe de la estrategia resultante, es decir, su rentabilidad por unidad de riesgo [@sharpe1994sharpe; @moody2001learning; @lim2019enhancing].
 
@@ -116,11 +140,19 @@ $$
 R(f,g) = \frac{\mathbb{E}[\ell(f(x),y)\, g(x)]}{\phi(g)} .
 $$ {#eq-riesgo-cobertura}
 
+```{=latex}
+\eqcaption{eq-riesgo-cobertura}{Cobertura y riesgo selectivo}
+```
+
 donde $\ell$ es la función de pérdida. Al reducir la cobertura, el riesgo debería disminuir, y la curva riesgo-cobertura resume este compromiso para todo el rango de umbrales. @geifman2017selective llevaron el marco a las RN profundas con un método posterior al entrenamiento: $g$ se construye aplicando un umbral a una medida de confianza, como la máxima probabilidad *softmax*, y el umbral se elige para garantizar, con alta probabilidad, un nivel de riesgo fijado de antemano. *SelectiveNet*, de los mismos autores, integra la selección en la arquitectura mediante una cabeza adicional que se entrena junto con la de clasificación [@geifman2019selectivenet]. Su pérdida optimiza el riesgo sobre la región cubierta bajo una restricción de cobertura objetivo $c$:
 
 $$
 \mathcal{L}_{(f,g)} = \hat{R}(f,g) + \lambda \, \max\!\big(0,\, c - \hat{\phi}(g)\big)^2 .
 $$ {#eq-selectivenet}
+
+```{=latex}
+\eqcaption{eq-selectivenet}{Pérdida de \emph{SelectiveNet}}
+```
 
 donde $\hat{R}$ y $\hat{\phi}$ son las estimaciones empíricas del riesgo y la cobertura sobre el conjunto de entrenamiento.
 
@@ -154,7 +186,7 @@ El tercer riesgo es el sobreajuste del *backtest*. Cuando se prueban muchas conf
 
 Para contrastar si un modelo supera a otro, el contraste de @diebold1995comparing compara la precisión de dos predicciones teniendo en cuenta la autocorrelación de sus diferencias de pérdida. El de @pesaran1992simple evalúa si la precisión direccional supera la esperable por azar. Cuando se comparan muchos modelos frente a una referencia, el contraste de realidad de @white2000reality controla la búsqueda entre especificaciones, y el conjunto de confianza de modelos identifica el subconjunto de configuraciones estadísticamente indistinguibles de la mejor [@hansen2011model]. En modelos de DL hay una fuente adicional de variabilidad: la semilla de inicialización y el orden de los datos pueden alterar el resultado lo suficiente como para invertir la clasificación entre métodos, por lo que conviene repetir cada experimento con varias semillas [@bouthillier2021accounting].
 
-Por último, las métricas. La tasa de acierto es engañosa cuando las clases están desequilibradas, como ocurre con la triple barrera, y, como el error cuadrático, puede ordenar los modelos de forma distinta a su valor económico [@dessain2022machine]. El coeficiente de correlación de Matthews (MCC) resume la matriz de confusión completa y es más informativo que la tasa de acierto o el valor F1 en esas condiciones [@chicco2020advantages]. Para los clasificadores selectivos, la métrica natural es la curva riesgo-cobertura de la @eq-riesgo-cobertura. En el plano económico, la referencia es el ratio de Sharpe, cuya estimación está sujeta a un error muestral considerable y a sesgos cuando los retornos están autocorrelacionados [@lo2002statistics]. Se complementa con la máxima caída acumulada (*maximum drawdown*) y con la rotación de la cartera. Los costes de transacción son decisivos: @novymarx2016taxonomy mostraron que muchas anomalías documentadas dejan de ser rentables una vez descontados, sobre todo las de rotación elevada, y su omisión es una de las carencias de evaluación señaladas por @hu2025fintsb. La divergencia entre precisión estadística y valor económico ya señalada por @leitch1991economic justifica que este trabajo informe de ambas y compare el orden que producen.
+Por último, las métricas. La tasa de acierto es engañosa cuando las clases están desequilibradas, como ocurre con la triple barrera, y, como con el error cuadrático, el mejor modelo según ella no tiene por qué ser el de mayor valor económico [@dessain2022machine]. El coeficiente de correlación de Matthews (MCC) resume la matriz de confusión completa y es más informativo que la tasa de acierto o el valor F1 en esas condiciones [@chicco2020advantages]. Para los clasificadores selectivos, la métrica natural es la curva riesgo-cobertura de la @eq-riesgo-cobertura. En el plano económico, la referencia es el ratio de Sharpe, cuya estimación está sujeta a un error muestral considerable y a sesgos cuando los retornos están autocorrelacionados [@lo2002statistics]. Se complementa con la máxima caída acumulada (*maximum drawdown*) y con la rotación de la cartera. Los costes de transacción son decisivos: @novymarx2016taxonomy mostraron que muchas anomalías documentadas dejan de ser rentables una vez descontados, sobre todo las de rotación elevada, y su omisión es una de las carencias de evaluación señaladas por @hu2025fintsb. La divergencia entre precisión estadística y valor económico ya señalada por @leitch1991economic justifica que este trabajo informe de ambas y compare el orden que producen.
 
 ## Síntesis: del estado del arte a la propuesta del trabajo {#sec-mt-sintesis}
 
@@ -165,7 +197,7 @@ La revisión confirma el diagnóstico de la introducción. Para cada uno de los 
 | Representación (@sec-mt-etiquetado) | Signo del retorno a horizonte fijo | Umbrales fijos, etiquetas de tendencia, triple barrera, metaetiquetado | Pocas comparaciones bajo el mismo protocolo; interacción con la pérdida no estudiada | Triple barrera con barreras según la volatilidad |
 | Optimización (@sec-mt-coste) | Entropía cruzada estándar | Matrices de coste, ponderación por ejemplo, pérdidas de rentabilidad | Posible solapamiento con un etiquetado que ya incorpora costes | Pérdida ponderada por magnitud |
 | Decisión (@sec-mt-abstencion) | Predicción obligatoria en todo instante | Umbral de confianza posterior, *SelectiveNet*, predicción conforme | Sin comparación en finanzas; relación con la clase lateral solo estudiada con etiquetas a horizonte fijo | Abstención posterior e integrada |
-| Estabilidad (@sec-mt-drift) | Entrenamiento estático | Detectores de cambio, ventanas deslizantes, metaaprendizaje | Poca comparación con el reentrenamiento periódico; interacción con la abstención no estudiada | Adaptación frente a reentrenamiento fijo |
+| Estabilidad (@sec-mt-drift) | Entrenamiento estático | Detectores de cambio, ventanas deslizantes, metaaprendizaje | Poca comparación con el reentrenamiento periódico; interacción con la abstención no estudiada | Reentrenamiento a intervalos fijos; la adaptación queda como línea futura (OE4) |
 | Evaluación (@sec-mt-evaluacion) | Único periodo de prueba y tasa de acierto | *Walk-forward*, purga y embargo, CPCV, DSR, PBO | Sesgo de selección y costes a menudo ignorados | Protocolo común, semillas, DSR y utilidad neta |
 
 : Problemas identificados, soluciones en la literatura y componente del trabajo que los aborda. {#tbl-sintesis}
