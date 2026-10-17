@@ -22,4 +22,4 @@ Este capítulo traslada los principios de la @sec-mt-sintesis a un diseño exper
 
 ## Modelo de análisis de datos {#sec-met-analisis}
 
-<!-- Pendiente: T4.4 (depende de D10–D12 y de la Fase 4). -->
+{{< include "_sections/methodology/analysis.qmd" >}}

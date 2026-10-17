@@ -7,7 +7,8 @@
 #   run <notebook> [--trial]  lanza el notebook en una sesión de tmux; con --trial, en el pod, con TRIAL = True
 #   status                 muestra las sesiones de tmux, la GPU y los entrenamientos guardados
 #   logs                   muestra el final de la salida de la sesión de tmux
-#   fetch <notebook>       trae el notebook ejecutado, experiments/config y experiments/results
+#   pull                   trae solo experiments/results (copia de seguridad durante la ejecución; no borra nada local)
+#   fetch <notebook>       trae el notebook ejecutado, experiments/config y experiments/results (sobrescribe el notebook local)
 #   ssh                    abre una sesión SSH
 #
 # La ip y el puerto salen de `ssh.direct` del pod (get-pod o la consola de RunPod). Ejemplo completo:
@@ -16,7 +17,7 @@
 #   experiments/runpod/run.sh 66.92.198.178 12023 run 06_pilot.ipynb --trial
 set -euo pipefail
 
-[[ $# -ge 3 ]] || { sed -n '2,15p' "$0"; exit 1; }
+[[ $# -ge 3 ]] || { sed -n '2,16p' "$0"; exit 1; }
 HOST="$1"; PORT="$2"; CMD="$3"; shift 3
 
 KEY="$HOME/.ssh/id_rsa"
@@ -76,6 +77,11 @@ cmd_status() {
 
 cmd_logs() { remote "tail -n 40 /workspace/*.log 2>/dev/null || echo 'sin registros'"; }
 
+cmd_pull() {
+  mkdir -p "$ROOT/experiments/results"
+  rsync -az -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/results/" "$ROOT/experiments/results/"
+}
+
 cmd_fetch() {
   [[ $# -ge 1 ]] || { echo "Falta el notebook (por ejemplo, 06_pilot.ipynb)" >&2; exit 1; }
   rsync -az --stats -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/$1" "$ROOT/experiments/"
@@ -89,7 +95,8 @@ case "$CMD" in
   run)    cmd_run "$@" ;;
   status) cmd_status ;;
   logs)   cmd_logs ;;
+  pull)   cmd_pull ;;
   fetch)  cmd_fetch "$@" ;;
   ssh)    exec ssh "${SSH_OPTS[@]}" "root@$HOST" ;;
-  *)      sed -n '2,15p' "$0"; exit 1 ;;
+  *)      sed -n '2,16p' "$0"; exit 1 ;;
 esac

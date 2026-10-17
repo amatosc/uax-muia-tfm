@@ -227,10 +227,51 @@ primary_classification = "mcc"
 primary_economic = "sharpe"
 
 [regime]
-# Régimen de mercado: alcista o bajista según el índice frente a su media móvil de `sma_sessions` sesiones, cruzado con
-# terciles de volatilidad. Reglas simples, sin estimar parámetros ni mirar al futuro.
+# Régimen de mercado de cada sesión de prueba, para comprobar que una mejora no se limita a un tipo de mercado: alcista o
+# bajista según el índice frente a su media móvil de `sma_sessions` sesiones, cruzado con terciles de volatilidad.
+# Reglas simples, sin estimar parámetros. El régimen no entra en ningún modelo: solo divide los resultados de las pruebas.
+# Índice: el S&P 500 publicado (^GSPC de Yahoo), el mercado del que sale el universo. 00_universe.ipynb lo descarga en
+# data/index/, aparte de data/raw/, porque no forma parte del universo.
+index = "^GSPC"
 sma_sessions = 200
+# Volatilidad: la diaria con ponderación exponencial de [volatility], en `volatility_buckets` grupos de igual tamaño
+# (baja, media y alta) con los cortes calculados sobre todas las sesiones de prueba. Los cortes miran a todo el periodo,
+# lo que no es una fuga: el régimen solo clasifica a posteriori días ya evaluados.
 volatility_buckets = 3
+
+[analysis]
+# Contrastes de las hipótesis (notebook de resultados). Nivel de significación y corrección de Holm sobre las
+# comparaciones planificadas de las hipótesis y del criterio de éxito (el modelo completo, en sus dos versiones, frente a
+# la línea base). La búsqueda entre las configuraciones la corrigen el DSR, el PBO y el conjunto de confianza de modelos.
+alpha = 0.05
+correction = "holm"
+# Semillas: los contrastes usan la serie diaria media entre semillas de cada configuración (como repartir el capital
+# entre los modelos de todas las semillas). Además, una diferencia solo se da por sostenida si tiene el mismo signo en la
+# mayoría de las semillas por separado.
+seed_aggregation = "mean"
+seed_agreement = "majority"
+# Comparaciones de clasificación entre configuraciones con etiquetas distintas (signo y triple barrera), cuyo MCC mide
+# tareas distintas: acierto direccional en las observaciones en que se opera (+1 o −1), frente al signo del retorno a
+# `labels.sign_horizon` sesiones, común a todas. El MCC con la etiqueta propia se compara entre configuraciones con la
+# misma etiqueta y ordena las configuraciones en H6.
+cross_label_metric = "directional_accuracy"
+# Regímenes ([regime]): una diferencia solo se da por sostenida si tiene el mismo signo en la mayoría de los regímenes
+# (4 de 6), sin contraste en cada uno, que tendría pocas sesiones.
+regime_agreement = "majority"
+# Contraste de Diebold y Mariano sobre la serie diaria de diferencias, con la varianza de largo plazo de Newey y West
+# truncada en h − 1 sesiones (h = `labels.horizon`), como para predicciones a h pasos: las posiciones duran h sesiones.
+dm_lags = "horizon_minus_one"
+# Conjunto de confianza de modelos (Hansen et al., 2011) sobre la rentabilidad neta diaria, al nivel de referencia del
+# artículo: dice qué configuraciones no se distinguen de la mejor, no confirma hipótesis.
+mcs_alpha = 0.10
+# Probabilidad de sobreajuste del backtest (Bailey et al., 2016) por validación cruzada simétrica y combinatoria de las
+# sesiones de prueba en `pbo_partitions` bloques consecutivos, el valor de su ejemplo.
+pbo_partitions = 16
+# H2 se contrasta con un diseño 2 × 2 de etiqueta (signo o triple barrera) y pérdida (estándar o ponderada), sin
+# abstención: la línea base, sus dos primeros peldaños y la pérdida ponderada con el signo, que sale sin entrenamiento
+# propio del de la inversa sin triple barrera (sin aplicarle el umbral). Con ella y su equivalente de XGBoost hay 17
+# configuraciones, el número de ensayos del DSR.
+dsr_trials = 17
 
 [universe]
 # Universo: todas las empresas que han pertenecido al S&P 500 desde 1996 (composición histórica de fja05680/sp500),

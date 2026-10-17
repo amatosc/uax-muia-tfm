@@ -1,11 +1,13 @@
 """Pruebas de lib/periods.py con un calendario y un universo sintéticos."""
 
+import numpy as np
 import pandas as pd
 import pytest
 
 # test_windows se usa como lp.test_windows: con su nombre, pytest lo recogería como una prueba.
 from lib import periods as lp
 from lib.periods import (
+    market_regimes,
     members_at,
     observation_mask,
     purge,
@@ -102,3 +104,42 @@ def test_purga_quita_las_observaciones_sin_etiqueta():
     mask = pd.DataFrame(True, index=SESSIONS, columns=["A"])
     t1 = pd.DataFrame({"A": pd.Series(pd.NaT, index=SESSIONS)})
     assert not purge(mask, t1, SESSIONS[-1]).any().any()
+
+
+def index_close():
+    # Índice sintético de 300 sesiones: sube con poca volatilidad hasta la 199 y luego baja con mucha.
+    rng = np.random.default_rng(0)
+    returns = np.concatenate([0.002 + 0.002 * rng.standard_normal(200), -0.004 + 0.03 * rng.standard_normal(100)])
+    return pd.Series(100 * np.exp(np.cumsum(returns)), index=pd.bdate_range("2020-01-01", periods=300))
+
+
+def test_regimenes_por_tendencia_y_volatilidad():
+    close = index_close()
+    sessions = close.index[100:]
+    regimes = market_regimes(close, sessions, sma_sessions=50, ewma_lambda=0.94, buckets=3)
+    assert (regimes.loc[: close.index[199], "tendencia"] == "alcista").all()
+    assert (regimes.loc[close.index[260] :, "tendencia"] == "bajista").all()
+    # Grupos de igual tamaño: el más bajo cae entero en la subida tranquila y el más alto, en la bajada.
+    assert regimes["volatilidad"].value_counts().tolist() == [67, 67, 66]
+    calm = regimes.index <= close.index[199]
+    assert (regimes.loc[regimes["volatilidad"] == 1].index <= close.index[199]).all()
+    assert (regimes.loc[regimes["volatilidad"] == 3].index > close.index[199]).all()
+    assert (regimes.loc[calm, "volatilidad"] < 3).all()
+
+
+def test_regimenes_sin_mirar_al_futuro():
+    close = index_close()
+    sessions = close.index[100:]
+    changed = close.copy()
+    changed.iloc[250:] *= 3  # el futuro cambia a partir de la sesión 250
+    a = market_regimes(close, sessions, 50, 0.94, 3)
+    b = market_regimes(changed, sessions, 50, 0.94, 3)
+    # La tendencia y la volatilidad de cada sesión solo dependen de lo anterior (los grupos sí miran a todas).
+    assert a.loc[: close.index[249], "tendencia"].equals(b.loc[: close.index[249], "tendencia"])
+    assert np.allclose(a.loc[: close.index[249], "sigma"], b.loc[: close.index[249], "sigma"])
+
+
+def test_regimenes_exigen_historia_del_indice():
+    close = index_close()
+    with pytest.raises(ValueError, match="historia suficiente"):
+        market_regimes(close, close.index[20:], 50, 0.94, 3)

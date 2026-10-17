@@ -1,0 +1,88 @@
+Esta sección describe cómo se obtienen los resultados de las pruebas y cómo se contrastan las hipótesis. Primero, el esquema de validación y las fuentes de fuga que controla. Después, las series con que se compara cada configuración, los contrastes de cada hipótesis, la corrección por haber probado muchas configuraciones y las comprobaciones de robustez que exige OE7. Todo se decide antes de ver ningún resultado de prueba.
+
+### Esquema de validación y control de fugas
+
+La validación es un *walk-forward* purgado sobre los 31 periodos de estudio de la @sec-met-datos. En cada periodo, el modelo se entrena con las 750 sesiones anteriores a la fecha de corte y se prueba en las 250 siguientes. Las pruebas encadenan años sin solaparse, así que juntas forman una única serie fuera de muestra, de 1996 a 2026, en la que cada sesión la predice un modelo entrenado solo con datos anteriores. Dentro de cada entrenamiento, el último 20 % de las sesiones es una validación interna, que fija la parada temprana y el umbral de la abstención.
+
+Cada fuente de fuga de la @sec-mt-evaluacion tiene su control:
+
+- **Solapamiento de etiquetas.** La etiqueta de la sesión $t$ usa precios hasta $\tau_t \le t + 5$. Se purgan del entrenamiento las observaciones cuyo intervalo $[t, \tau_t]$ llega a la prueba, y de la misma forma las que llegan a la validación interna [@lopezdeprado2018advances]. No se aplica embargo, porque el entrenamiento nunca es posterior a la prueba: el embargo solo protege cuando hay datos de entrenamiento después de los de prueba, como en la validación cruzada combinatoria.
+- **Estadísticos calculados con toda la muestra.** La normalización de las entradas usa solo el entrenamiento de cada periodo (@sec-met-variables), y la volatilidad de las barreras en la sesión $t$ usa solo retornos hasta $t$.
+- **Selección del universo.** Cada periodo usa los miembros del índice en su fecha de corte, que se conocían ese día, y los mantiene en la prueba aunque salgan del índice (@sec-met-datos).
+- **Decisiones de diseño.** Los hiperparámetros, los parámetros de la etiqueta y la cobertura de la abstención se eligieron una sola vez con datos anteriores a la primera prueba (@sec-met-diseno), y no se revisan a la vista de las pruebas.
+
+### Series de resultados
+
+Cada configuración se entrena en los 31 periodos con cada semilla. Sus predicciones en las pruebas dan, por semilla, la serie diaria de rentabilidad neta de la @eq-cartera y la predicción de cada observación. Las semillas se juntan en la serie diaria media, que equivale a repartir el capital a partes iguales entre los modelos de todas las semillas. Sobre esa serie se calculan las métricas de la @sec-met-variables y se hacen los contrastes.
+
+Las métricas de clasificación tienen un problema al comparar configuraciones con etiquetas distintas. La línea base se evalúa frente al signo del retorno y L1, frente a la triple barrera, así que sus MCC miden el acierto en tareas distintas. Las comparaciones de H1, H3b y del criterio de éxito cruzan las dos etiquetas. Para ellas se usa una medida común a todas las configuraciones, el acierto direccional: la fracción de observaciones en que el modelo opera cuya dirección coincide con el signo del retorno a cinco sesiones,
+
+$$
+\text{AD} = \frac{1}{\lvert O \rvert} \sum_{(i,t) \in O} \mathbf{1}\!\left[\hat{s}_{i,t} = \operatorname{sgn}(r_{i,t,5})\right] , \qquad O = \{(i,t) : \hat{s}_{i,t} \neq 0\} ,
+$$ {#eq-acierto-direccional}
+
+donde $\hat{s}_{i,t} \in \{-1, 0, +1\}$ es la señal de la regla de *trading* para el valor $i$ en la sesión $t$ y $r_{i,t,5}$ es el retorno que define la etiqueta del signo (@eq-signo). Es lo que importa para la regla de *trading*: si las posiciones que se abren van en la dirección correcta. Las predicciones de la clase lateral y las abstenciones no entran, porque no abren posición; cuántas hay lo dicen la cobertura y la rotación. El MCC con la etiqueta propia de cada configuración se mantiene como métrica descriptiva, se compara entre configuraciones con la misma etiqueta y ordena las configuraciones en H6.
+
+### Contrastes de las hipótesis
+
+Dos configuraciones se comparan con el contraste de @diebold1995comparing sobre la serie diaria de diferencias de pérdida, $d_t = L^{A}_t - L^{B}_t$. La pérdida es la rentabilidad neta cambiada de signo para la utilidad económica y la fracción de errores direccionales del día para la clasificación. El estadístico es
+
+$$
+\text{DM} = \frac{\bar{d}}{\sqrt{\hat{\Omega}_d / T}} ,
+$$ {#eq-dm}
+
+con $\bar{d}$ la media de las $T$ diferencias y $\hat{\Omega}_d$ su varianza de largo plazo, estimada con el método de @newey1987simple. La truncación es de $h - 1 = 4$ retardos, la que proponen @diebold1995comparing para predicciones a $h$ pasos: las posiciones duran cinco sesiones, así que las diferencias de días próximos están correlacionadas. Los contrastes son bilaterales, de modo que una configuración puede resultar también peor que su referencia.
+
+La @tbl-contrastes recoge el contraste de cada hipótesis. H2 se contrasta con la interacción del diseño 2 × 2 de etiqueta y pérdida de la @sec-met-diseno:
+
+$$
+I_t = \left(R^{\text{L2}}_t - R^{\text{L2}^{*}}_t\right) - \left(R^{\text{L1}}_t - R^{\text{L0}}_t\right) ,
+$$ {#eq-interaccion}
+
+donde $R^{X}_t$ es la rentabilidad neta diaria de la configuración $X$ y L2\* es L2 sin la triple barrera, con la etiqueta del signo y la pérdida ponderada. $I_t$ es la contribución de la triple barrera con la pérdida ponderada menos su contribución sin ella. Es también la contribución de la pérdida con la triple barrera menos su contribución sin ella. H2, que los dos componentes se solapan, predice una interacción negativa. Para la clasificación se calcula igual con el acierto direccional diario.
+
+| Hipótesis | Comparación | Medida | Contraste |
+|:---|:---|:---|:---|
+| H1 | L1 frente a L0 | Rentabilidad neta y acierto direccional | Diebold-Mariano |
+| H2 | Interacción de la @eq-interaccion | Rentabilidad neta y acierto direccional | Diebold-Mariano |
+| H3a | L3a frente a L3b | Rentabilidad neta y acierto direccional; curva riesgo-cobertura | Diebold-Mariano; curva descriptiva |
+| H3b | L3a y L3b frente a su versión sin triple barrera | Rentabilidad neta y acierto direccional | Diebold-Mariano |
+| H5 | Contribuciones de la escalera del modelo de control frente a las de la LSTM | Signo de cada contribución | Descriptivo |
+| H6 | Orden por MCC frente a orden por Sharpe neto, en las 17 configuraciones | Correlación de rangos | τ de Kendall |
+| Criterio de éxito | L3a y L3b frente a L0; G3 frente a G0 | Rentabilidad neta | Diebold-Mariano |
+
+: Contraste de cada hipótesis: comparación, medida y contraste. Los contrastes de Diebold-Mariano se corrigen juntos por el método de Holm. {#tbl-contrastes}
+
+Los contrastes de Diebold-Mariano de la tabla son 13: dos para H1, dos para H2, dos para H3a, cuatro para H3b y tres para el criterio de éxito. Se hacen al 5 % y se corrigen juntos por el método de @holm1979simple, que controla la probabilidad de rechazar alguna hipótesis nula cierta entre todos ellos sin suponer independencia entre los contrastes. El criterio de éxito cuenta con las dos versiones del modelo completo, L3a y L3b, frente a la línea base, y se cumple si alguna la supera. Contrastar solo la que mejor salga sería una selección a la vista de los resultados.
+
+H5 no lleva contraste formal: compara el signo de pocas contribuciones, las de la escalera y las de las ablaciones inversas en los dos modelos, y se informa de en cuántas coincide. Para H6, el τ de @kendall1938new mide la concordancia entre el orden de las 17 configuraciones según el MCC y según el ratio de Sharpe neto. H6 se sostiene si el orden no se conserva: un τ bajo o no significativamente distinto de cero.
+
+Además, el contraste de @pesaran1992simple indica, para cada configuración, si su acierto direccional supera al que se esperaría por azar dada la proporción de señales y de retornos positivos. Supone observaciones independientes, y aquí no lo son: las etiquetas de sesiones próximas se solapan y los valores de un mismo día se mueven juntos. Su valor *p* es por tanto optimista, y se usa solo como descripción de cada configuración, no para confirmar hipótesis.
+
+### Corrección por selección entre configuraciones
+
+Las 17 configuraciones se prueban sobre los mismos datos, así que la mejor tiende a sobrestimar su rendimiento por el simple hecho de ser la mejor (@sec-mt-evaluacion). Se corrige de tres formas, todas sobre la serie diaria de rentabilidad neta:
+
+- **DSR** [@bailey2014deflated]. Para cada configuración, la probabilidad de que su ratio de Sharpe supere el máximo que cabría esperar por azar entre 17 configuraciones sin capacidad predictiva. Tiene en cuenta la varianza de los ratios de Sharpe entre configuraciones, la longitud de la serie y su asimetría y curtosis. El ajuste de hiperparámetros no cuenta como ensayo, porque se hizo con datos anteriores a todas las pruebas.
+- **PBO** [@bailey2017probability]. Se divide la serie de pruebas en 16 bloques consecutivos, el valor del ejemplo de sus autores, y se forman todas las particiones en dos mitades. En cada una se elige la mejor configuración en una mitad y se mira su posición en la otra. La PBO es la fracción de particiones en que queda por debajo de la mediana.
+- **Conjunto de confianza de modelos** [@hansen2011model]. Con la pérdida de la rentabilidad neta cambiada de signo, identifica las configuraciones que no se distinguen estadísticamente de la mejor. Se usa con un nivel del 10 %, el de referencia de sus autores, porque no confirma hipótesis: indica qué configuraciones quedan empatadas con la mejor.
+
+### Robustez: semillas, periodos y regímenes
+
+OE7 exige que una mejora se sostenga con varias semillas y en regímenes de mercado distintos. Una diferencia de la @tbl-contrastes solo se da por confirmada si cumple tres condiciones:
+
+1. es significativa al 5 % tras la corrección de Holm;
+2. tiene el mismo signo en la mayoría de las semillas, calculada con la serie de cada semilla por separado;
+3. tiene el mismo signo en la mayoría de los regímenes de mercado, al menos cuatro de los seis.
+
+En los regímenes no se hace un contraste en cada uno: con menos sesiones, casi ninguna diferencia sería significativa, y la tercera condición pide solo que la dirección se mantenga.
+
+Cada sesión de prueba se clasifica en un régimen con dos reglas sobre el índice, sin estimar parámetros. La tendencia es alcista si el S&P 500 cierra por encima de su media móvil de 200 sesiones y bajista si no. La volatilidad es la del índice con la ponderación exponencial de la @eq-volatilidad, dividida en tres grupos de igual tamaño (baja, media y alta) sobre todas las sesiones de prueba. Los cortes de los grupos miran a todo el periodo, lo que no es una fuga: el régimen no entra en ningún modelo y solo divide resultados ya calculados. La @fig-split-regimenes muestra los regímenes de las pruebas y la @tbl-split-regimenes, cuántas sesiones tiene cada uno.
+
+{{< embed ../experiments/03_data_split.ipynb#fig-split-regimenes >}}
+
+{{< embed ../experiments/03_data_split.ipynb#tbl-split-regimenes >}}
+
+<!-- Pendiente: comentar la figura y la tabla con las cifras de 03_data_split.ipynb (sección de regímenes) cuando el autor lo ejecute. -->
+
+Por último, las métricas se dan también por periodo, para ver si el resultado agregado depende de unos pocos años.

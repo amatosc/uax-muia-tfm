@@ -1,5 +1,5 @@
-"""Periodos de estudio de entrenamiento y prueba, universo de cada uno (como Fischer y Krauss, 2018) y división para el
-ajuste de hiperparámetros.
+"""Periodos de estudio de entrenamiento y prueba, universo de cada uno (como Fischer y Krauss, 2018), división para el
+ajuste de hiperparámetros y régimen de mercado de las sesiones de prueba.
 
 Una ventana de observaciones es una terna (corte, inicio, fin): los miembros del índice en la fecha de corte, en las
 sesiones de inicio a fin (ambas incluidas).
@@ -8,6 +8,8 @@ sesiones de inicio a fin (ambas incluidas).
 from __future__ import annotations
 
 import pandas as pd
+
+from lib.labels import ewma_volatility
 
 
 def study_periods(sessions, start, train_sessions, test_sessions, step_sessions):
@@ -99,3 +101,24 @@ def purge(mask, t1, cut):
     entrenamiento con t1 posterior al corte usaría precios del periodo de prueba; sin t1 (sin etiqueta) también se quita.
     """
     return mask & (t1.reindex_like(mask) <= pd.Timestamp(cut))
+
+
+def market_regimes(index_close, sessions, sma_sessions, ewma_lambda, buckets):
+    """Régimen de mercado de cada sesión de `sessions`, a partir del cierre del índice, que debe empezar antes.
+
+    - Tendencia: «alcista» si el cierre supera su media móvil de `sma_sessions` sesiones y «bajista» si no.
+    - Volatilidad: la diaria con ponderación exponencial (`ewma_lambda`), en `buckets` grupos de igual tamaño sobre las
+      propias `sessions`, de 1 (la más baja) a `buckets`.
+
+    La media y la volatilidad de cada sesión usan solo cierres hasta ella; los cortes de los grupos usan todas las
+    sesiones, así que el régimen sirve para clasificar resultados a posteriori, no como entrada de un modelo.
+    """
+    sma = index_close.rolling(sma_sessions).mean()
+    sigma = ewma_volatility(index_close, ewma_lambda)
+    frame = pd.DataFrame({"close": index_close, "sma": sma, "sigma": sigma}).reindex(sessions)
+    missing = frame.index[frame.isna().any(axis=1)]
+    if len(missing):
+        raise ValueError(f"Sin cierre del índice o sin historia suficiente en {len(missing)} sesiones, desde {missing[0]:%Y-%m-%d}")
+    trend = (frame["close"] > frame["sma"]).map({True: "alcista", False: "bajista"})
+    volatility = pd.qcut(frame["sigma"], buckets, labels=range(1, buckets + 1)).astype(int)
+    return pd.DataFrame({"tendencia": trend, "volatilidad": volatility, "sigma": frame["sigma"]})
