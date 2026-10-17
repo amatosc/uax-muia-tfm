@@ -272,9 +272,6 @@ regime_agreement = 4
 # Contraste de Diebold y Mariano sobre la serie diaria de diferencias, con la varianza de largo plazo de Newey y West
 # truncada en h − 1 sesiones (h = `labels.horizon`), como para predicciones a h pasos: las posiciones duran h sesiones.
 dm_lags = "horizon_minus_one"
-# Conjunto de confianza de modelos (Hansen et al., 2011) sobre la rentabilidad neta diaria, al nivel de referencia del
-# artículo: dice qué configuraciones no se distinguen de la mejor, no confirma hipótesis.
-mcs_alpha = 0.10
 # Probabilidad de sobreajuste del backtest (Bailey et al., 2016) por validación cruzada simétrica y combinatoria de las
 # sesiones de prueba en `pbo_partitions` bloques consecutivos, el valor de su ejemplo.
 pbo_partitions = 16

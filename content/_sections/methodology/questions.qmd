@@ -8,9 +8,9 @@ Los objetivos específicos de la @sec-objetivos-especificos son de dos tipos. Un
 **P2. ¿Aporta la función de pérdida ponderada algo que la triple barrera no aporte ya?** (OE2, OE5). Ambos componentes incorporan la magnitud del movimiento: la etiqueta, al exigir un recorrido mínimo para asignar una dirección; la pérdida, al penalizar más los errores en movimientos amplios (@sec-mt-coste).
 
 - *H2*: los dos componentes se solapan parcialmente. La contribución de cada uno es menor cuando el otro está presente que cuando está ausente.
-- *Comparación*: la contribución marginal de cada componente en la escalera (cuando se añade) frente a su contribución en las ablaciones inversas (cuando se retira del modelo completo).
+- *Comparación*: la contribución de cada componente sin el otro frente a su contribución con el otro, en un diseño 2 × 2 de etiqueta y pérdida sin abstención (@sec-met-diseno).
 
-**P3. ¿Qué mecanismo de abstención funciona mejor, y hace la abstención innecesaria la clase lateral?** (OE3). La pregunta tiene dos partes. La primera compara las dos vías de abstención de la @sec-mt-abstencion: el umbral de confianza aplicado tras el entrenamiento y el rechazo aprendido dentro de la arquitectura. La segunda retoma el resultado de @chalkidis2021trading, que encontraron mejores resultados con clasificadores binarios selectivos que con clasificadores de tres clases, usando etiquetas a un solo periodo.
+**P3. ¿Qué mecanismo de abstención funciona mejor, y hace la abstención innecesaria la clase lateral?** (OE3). La pregunta tiene dos partes. La primera compara las dos vías de abstención de la @sec-mt-abstencion: el umbral de confianza aplicado tras el entrenamiento y el rechazo aprendido dentro de la arquitectura. La segunda retoma a @chalkidis2021trading, que obtuvieron mejores resultados con clasificadores binarios selectivos que con los de tres clases, con etiquetas a un solo periodo.
 
 - *H3a*: no se formula una dirección *a priori*. Se contrasta si las dos vías difieren en riesgo selectivo a igualdad de cobertura y en utilidad económica neta.
 - *H3b*: con etiquetas de triple barrera, la abstención no hace redundante la clase lateral. El modelo completo supera a la variante que sustituye la triple barrera por el signo del retorno y conserva la abstención.
@@ -31,12 +31,12 @@ Los objetivos específicos de la @sec-objetivos-especificos son de dos tipos. Un
 - *H6*: el orden de las configuraciones según las métricas de clasificación no coincide con su orden según la utilidad económica neta de costes.
 - *Comparación*: la correlación de rangos entre ambos órdenes, calculada sobre todas las configuraciones.
 
-Los objetivos de procedimiento enmarcan estas hipótesis. OE1 proporciona la referencia frente a la que se miden H1 y H5. OE5 organiza las configuraciones que permiten contrastar H1, H2 y H3. OE7 fija las condiciones para dar por confirmada cualquier hipótesis: la diferencia debe mantenerse con varias semillas, superar los contrastes de significación tras corregir por el número de configuraciones probadas y no limitarse a un único régimen de mercado. Por último, el criterio de éxito de la @sec-criterio-exito se corresponde con dos hipótesis: su primera condición compara el modelo completo con la línea base, lo que recoge el efecto conjunto de los componentes estudiados en H1 a H3, y la segunda equivale a H5. La @tbl-preguntas resume esta correspondencia.
+Los objetivos de procedimiento enmarcan estas hipótesis. OE1 proporciona la referencia frente a la que se miden H1 y H5. OE5 organiza las configuraciones que permiten contrastar H1, H2 y H3. OE7 fija las condiciones para dar por confirmada cualquier hipótesis: la diferencia debe mantenerse con varias semillas, superar los contrastes de significación tras corregir por el número de configuraciones probadas y no limitarse a un único régimen de mercado. Por último, el criterio de éxito de la @sec-criterio-exito se corresponde con dos hipótesis: su primera condición compara el modelo completo con la línea base, lo que recoge el efecto conjunto de los componentes estudiados en H1 a H3, y la segunda se mide, como H5, en el modelo de control, pero con su modelo completo frente a su línea base. La @tbl-preguntas resume esta correspondencia.
 
 | Pregunta | Objetivo | Hipótesis | Comparación principal |
 |:---|:---|:---|:---|
 | P1 | OE2 | H1: la triple barrera mejora al signo del retorno | Línea base frente a línea base con triple barrera |
-| P2 | OE2, OE5 | H2: la pérdida ponderada y la triple barrera se solapan | Contribución en la escalera frente a contribución en las ablaciones inversas |
+| P2 | OE2, OE5 | H2: la pérdida ponderada y la triple barrera se solapan | Contribución de cada componente con y sin el otro (diseño 2 × 2) |
 | P3 | OE3 | H3a: diferencia entre abstención posterior e integrada; H3b: la abstención no sustituye a la clase lateral | Variantes de abstención; modelo completo frente a su variante sin triple barrera |
 | P4 | OE4 (no abordado) | H4: la adaptación mejora al reentrenamiento fijo | Adaptación frente a reentrenamiento periódico |
 | P5 | OE6 | H5: las mejoras se reproducen en el modelo de control | Signo de las contribuciones en ambas escaleras |
