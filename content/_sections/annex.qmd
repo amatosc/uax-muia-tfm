@@ -1,3 +1,5 @@
 # Anexos {.appendix .unnumbered}
 
 {{< include _sections/annex/siglas.qmd >}}
+
+{{< include _sections/annex/tablas.qmd >}}

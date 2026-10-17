@@ -18,6 +18,10 @@ $$
 \sigma_t^2 = \lambda\,\sigma_{t-1}^2 + (1-\lambda)\,r_{t,1}^2 , \qquad \lambda = 0{,}94 ,
 $$ {#eq-volatilidad}
 
+```{=latex}
+\eqcaption{eq-volatilidad}{Volatilidad con ponderación exponencial}
+```
+
 el valor de RiskMetrics para datos diarios [@jpmorgan1996riskmetrics]. Se conoce al cierre de $t$, de modo que las barreras de cada observación no usan información posterior, y solo se calcula con al menos 60 sesiones de historia. La @fig-lab-ejemplo muestra cómo se etiqueta una observación de cada clase.
 
 {{< embed ../experiments/04_labels.ipynb#fig-lab-ejemplo >}}
@@ -31,9 +35,7 @@ La @fig-lab-malla muestra la malla. La clase lateral crece con $k$ y desaparece 
 
 {{< embed ../experiments/04_labels.ipynb#fig-lab-malla >}}
 
-Las pruebas no intervinieron en la elección, pero sirven para comprobar que lo visto en el ajuste se mantiene después. La @tbl-lab-tramos da las clases y la anchura de la barrera de las candidatas en cuatro tramos de las pruebas. Con $h = 5$ y $k = 1{,}5$, la clase lateral se mueve entre el 33,6 % y el 36,9 %, la minoritaria no baja del 28,6 % y la barrera no baja de 2,1 veces el coste: el escalado por la volatilidad compensa los cambios de nivel entre periodos de calma y de crisis. Las candidatas tampoco cambian con $\lambda$ entre 0,90 y 0,98.
-
-{{< embed ../experiments/04_labels.ipynb#tbl-lab-tramos >}}
+Las pruebas no intervinieron en la elección, pero sirven para comprobar que lo visto en el ajuste se mantiene después. La @tbl-lab-tramos, en el anexo B, da las clases y la anchura de la barrera de las candidatas en cuatro tramos de las pruebas. Con $h = 5$ y $k = 1{,}5$, la clase lateral se mueve entre el 33,6 % y el 36,9 %, la minoritaria no baja del 28,6 % y la barrera no baja de 2,1 veces el coste: el escalado por la volatilidad compensa los cambios de nivel entre periodos de calma y de crisis. Las candidatas tampoco cambian con $\lambda$ entre 0,90 y 0,98.
 
 Dos casos particulares completan la definición de ambas etiquetas. Si un valor deja de cotizar antes de $t + h$, su último cierre hace de barrera vertical: la triple barrera asigna la clase lateral si antes no se ha tocado una barrera horizontal, y el signo usa el retorno hasta ese cierre. En las últimas $h$ sesiones de la muestra, cuyo horizonte pasa de la fecha de corte, solo hay etiqueta si se toca una barrera horizontal antes del final. Cada etiqueta lleva asociada la sesión $\tau_t$ en que se resuelve, que el esquema de validación usa para evitar fugas (@sec-met-analisis).
 
@@ -44,6 +46,10 @@ El segundo componente sustituye la entropía cruzada estándar por la entropía 
 $$
 w_t = \frac{\lvert r_{t,\tau_t} \rvert}{\frac{1}{N}\sum_{s} \lvert r_{s,\tau_s} \rvert} ,
 $$ {#eq-pesos}
+
+```{=latex}
+\eqcaption{eq-pesos}{Pesos de la pérdida ponderada}
+```
 
 donde la suma recorre las $N$ observaciones del entrenamiento. Con la triple barrera, $r_{t,\tau_t}$ es el retorno hasta la primera barrera que se toca. La normalización mantiene la escala de la pérdida igual a la de la entropía cruzada sin pesos, con la que se ajustan los hiperparámetros, de modo que estos siguen siendo válidos al añadir el componente. En la ablación inversa que retira la triple barrera y conserva la pérdida ponderada, la etiqueta es el signo y el peso usa el retorno a horizonte fijo, $r_{t,5}$, el que define esa etiqueta. El modelo de control recibe los mismos pesos por observación.
 
@@ -59,11 +65,15 @@ $$
 g(x) = \mathbf{1}\big[\kappa(x) \geq \theta_c\big] ,
 $$ {#eq-umbral}
 
+```{=latex}
+\eqcaption{eq-umbral}{Abstención por umbral de confianza}
+```
+
 donde $\theta_c$ es el cuantil $1 - c$ de la confianza en el conjunto de validación, de modo que el modelo se pronuncia en una fracción $c$ de las observaciones, la cobertura objetivo. El umbral es el mismo para las tres clases. La confianza no se calibra: como el umbral se fija por cobertura y no por un nivel de probabilidad, la falta de calibración que señala @guo2017calibration no cambia qué observaciones se aceptan.
 
 **Abstención integrada.** Usa *SelectiveNet* [@geifman2019selectivenet], que añade a la LSTM una cabeza de selección entrenada con la pérdida de la @eq-selectivenet y una cabeza auxiliar de clasificación sobre todas las observaciones. Su cobertura objetivo es la misma $c$ de la vía posterior, y sus otros dos parámetros toman los valores del artículo original: la penalización de la restricción de cobertura, $\lambda = 32$, y el peso de la pérdida selectiva frente a la auxiliar, $\alpha = 0{,}5$. Como en el artículo, el umbral de la cabeza de selección se recalibra en validación para alcanzar la cobertura $c$.
 
-La cobertura $c$ se elige una sola vez, con la vía posterior y en la validación de los datos de ajuste, como el valor con mayor ratio de Sharpe bruto, antes de costes, y se mantiene en todos los periodos. Se usa el bruto porque, con un coste alto, el Sharpe neto mejora siempre al operar menos y llevaría a elegir la cobertura más baja de la malla por ahorrar costes y no por predecir mejor. Los costes entran después, en la evaluación de las pruebas. Además, en las pruebas se calcula la curva riesgo-cobertura completa de la @eq-riesgo-cobertura, que describe el comportamiento del modelo para cualquier cobertura y no solo para la elegida.
+La cobertura $c$ se elige una sola vez, con la vía posterior y en la validación de los datos de ajuste, como el valor con mayor ratio de Sharpe bruto, antes de costes, y se mantiene en todos los periodos. Se usa el bruto porque, con un coste alto, el Sharpe neto premia operar menos: una cobertura baja ahorra costes aunque no prediga mejor, y la elección se inclinaría hacia ella por ese motivo. Los costes entran después, en la evaluación de las pruebas. Además, en las pruebas se calcula la curva riesgo-cobertura completa de la @eq-riesgo-cobertura, que describe el comportamiento del modelo para cualquier cobertura y no solo para la elegida.
 
 La abstención y la clase lateral producen el mismo comportamiento observable, no operar, pero se distinguen en el modelo: la clase lateral es una predicción y la abstención es la falta de ella. Por eso la abstención se aplica sobre las tres clases y no sustituye a la lateral, que es lo que contrasta H3b.
 
@@ -92,6 +102,10 @@ $$
 R^{\text{neta}}_{t+1} = \sum_{i} w_{i,t}\, R_{i,t+1} \;-\; c_{\text{tr}} \sum_{i} \lvert w_{i,t} - w_{i,t-1} \rvert ,
 $$ {#eq-cartera}
 
+```{=latex}
+\eqcaption{eq-cartera}{Rentabilidad neta diaria de la cartera}
+```
+
 donde $R_{i,t+1}$ es la rentabilidad simple del valor $i$ y $c_{\text{tr}}$ el coste por transacción. El segundo término cobra el coste por cada cambio de la posición total: abrir o cerrar un importe es una transacción y pasar de largo a corto, dos. Así, si una cartera cierra una posición larga en un valor la misma sesión en que otra la abre, las dos se compensan y no se opera. Si un valor deja de cotizar, sus posiciones se cierran en su último precio, con el mismo criterio que la etiqueta.
 
 El coste por transacción es del 0,5 %, de modo que abrir y cerrar una posición cuesta un 1 %. Es un supuesto conservador, que recoge la comisión y el deslizamiento (*slippage*) sin separarlos. Es el coste con que se fijó la anchura mínima de las barreras. Como el resultado económico depende mucho de este supuesto [@novymarx2016taxonomy], los resultados se acompañan de un análisis de sensibilidad con otros niveles de coste, que se definen en la @sec-met-diseno.
@@ -104,7 +118,7 @@ Las variables dependientes se miden con tres grupos de métricas, calculadas en 
 - **Clasificación selectiva.** Para las configuraciones con abstención, la cobertura alcanzada, el riesgo selectivo (la tasa de error en las observaciones en que el modelo se pronuncia) y la curva riesgo-cobertura de la @eq-riesgo-cobertura, resumida en el área bajo ella.
 - **Utilidad económica.** Se calcula sobre la serie diaria de la @eq-cartera. La métrica principal es el ratio de Sharpe anualizado de la rentabilidad neta, $\sqrt{252}\,\bar{R}^{\text{neta}} / \hat{s}(R^{\text{neta}})$ [@sharpe1994sharpe], sin restar un tipo sin riesgo porque el capital no invertido no rinde nada. Se acompaña de la rentabilidad neta anualizada compuesta, de la máxima caída del capital desde un máximo anterior (*maximum drawdown*) y de la rotación media diaria, la fracción del capital que se opera cada día.
 
-Las dos métricas principales, el MCC y el ratio de Sharpe neto, son las que se usan para ordenar las configuraciones en H6. Los contrastes de significación sobre estas métricas, y la corrección del ratio de Sharpe por el número de configuraciones probadas, se describen en la @sec-met-analisis.
+Las dos métricas principales son el MCC y el ratio de Sharpe neto. H6 compara el orden de las configuraciones según cada una de ellas. Los contrastes de significación sobre estas métricas, y la corrección del ratio de Sharpe por el número de configuraciones probadas, se describen en la @sec-met-analisis.
 
 ### Software
 

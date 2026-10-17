@@ -13,6 +13,17 @@ format:
     toc: true
     toc-depth: 3
     number-sections: true
+    # Títulos de tablas y figuras debajo.
+    tbl-cap-location: bottom
+    fig-cap-location: bottom
+    # Todas las tablas en letra pequeña, las del texto y las de los notebooks: Quarto las escribe como longtable.
+    include-in-header:
+      text: |
+        \usepackage{etoolbox}
+        \AtBeginEnvironment{longtable}{\small}
+        \AtBeginEnvironment{tabular}{\small}
+        % Nombre de una ecuación, debajo y centrado como los títulos de tablas y figuras: \eqcaption{eq-...}{Nombre}.
+        \newcommand{\eqcaption}[2]{\nopagebreak[4]\par\vspace{-0.5\baselineskip}{\centering\small Ecuación~\ref{#1}: #2\par}\medskip}
 
 execute:
   freeze: true

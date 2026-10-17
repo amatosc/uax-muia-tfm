@@ -21,7 +21,11 @@ $$
 \text{AD} = \frac{1}{\lvert O \rvert} \sum_{(i,t) \in O} \mathbf{1}\!\left[\hat{s}_{i,t} = \operatorname{sgn}(r_{i,t,5})\right] , \qquad O = \{(i,t) : \hat{s}_{i,t} \neq 0\} ,
 $$ {#eq-acierto-direccional}
 
-donde $\hat{s}_{i,t} \in \{-1, 0, +1\}$ es la señal de la regla de *trading* para el valor $i$ en la sesión $t$ y $r_{i,t,5}$ es el retorno que define la etiqueta del signo (@eq-signo). Es lo que importa para la regla de *trading*: si las posiciones que se abren van en la dirección correcta. Las predicciones de la clase lateral y las abstenciones no entran, porque no abren posición; cuántas hay lo dicen la cobertura y la rotación. El MCC con la etiqueta propia de cada configuración se mantiene como métrica descriptiva, se compara entre configuraciones con la misma etiqueta y ordena las configuraciones en H6.
+```{=latex}
+\eqcaption{eq-acierto-direccional}{Acierto direccional}
+```
+
+donde $\hat{s}_{i,t} \in \{-1, 0, +1\}$ es la señal de la regla de *trading* para el valor $i$ en la sesión $t$ y $r_{i,t,5}$ es el retorno que define la etiqueta del signo (@eq-signo). Es lo que importa para la regla de *trading*: si las posiciones que se abren van en la dirección correcta. Las predicciones de la clase lateral y las abstenciones no entran, porque no abren posición; cuántas hay lo dicen la cobertura y la rotación. El MCC con la etiqueta propia de cada configuración se mantiene como métrica descriptiva, se compara entre configuraciones con la misma etiqueta y da en H6 el orden de las configuraciones por clasificación.
 
 ### Contrastes de las hipótesis
 
@@ -31,6 +35,10 @@ $$
 \text{DM} = \frac{\bar{d}}{\sqrt{\hat{\Omega}_d / T}} ,
 $$ {#eq-dm}
 
+```{=latex}
+\eqcaption{eq-dm}{Estadístico de Diebold-Mariano}
+```
+
 con $\bar{d}$ la media de las $T$ diferencias y $\hat{\Omega}_d$ su varianza de largo plazo, estimada con el método de @newey1987simple. La truncación es de $h - 1 = 4$ retardos, la que proponen @diebold1995comparing para predicciones a $h$ pasos: las posiciones duran cinco sesiones, así que las diferencias de días próximos están correlacionadas. Los contrastes son bilaterales, de modo que una configuración puede resultar también peor que su referencia.
 
 La @tbl-contrastes recoge el contraste de cada hipótesis. H2 se contrasta con la interacción del diseño 2 × 2 de etiqueta y pérdida de la @sec-met-diseno:
@@ -38,6 +46,10 @@ La @tbl-contrastes recoge el contraste de cada hipótesis. H2 se contrasta con l
 $$
 I_t = \left(R^{\text{L2}}_t - R^{\text{L2}^{*}}_t\right) - \left(R^{\text{L1}}_t - R^{\text{L0}}_t\right) ,
 $$ {#eq-interaccion}
+
+```{=latex}
+\eqcaption{eq-interaccion}{Interacción entre la triple barrera y la pérdida ponderada}
+```
 
 donde $R^{X}_t$ es la rentabilidad neta diaria de la configuración $X$ y L2\* es L2 sin la triple barrera, con la etiqueta del signo y la pérdida ponderada. $I_t$ es la contribución de la triple barrera con la pérdida ponderada menos su contribución sin ella. Es también la contribución de la pérdida con la triple barrera menos su contribución sin ella. H2, que los dos componentes se solapan, predice una interacción negativa. Para la clasificación se calcula igual con el acierto direccional diario.
 
