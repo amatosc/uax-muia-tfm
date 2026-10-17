@@ -145,6 +145,13 @@ seeds = 5
 # Números de semillas candidatos para el experimento: el piloto da el coste total y el error típico de la media de cada uno.
 seed_options = [3, 5, 10]
 
+[experiment]
+# Semillas de cada entrenamiento (0, 1, …), en la LSTM y en XGBoost (decisión del autor tras el piloto, 2026-10-17). En
+# el piloto, la desviación típica del Sharpe neto entre semillas fue un tercio de la que hay entre configuraciones: con
+# 3 semillas, el error típico de la media en un periodo es 0,24, frente a 0,18 con 5, que cuestan un 66 % más (unos
+# 18 días de la LSTM en lugar de 11 en la máquina del piloto). Con 3, la mayoría de semillas de `analysis` es 2 de 3.
+seeds = 3
+
 [tuning.lstm]
 units = [25, 50]
 dropout = [0.1, 0.3]
@@ -228,7 +235,7 @@ primary_economic = "sharpe"
 
 [regime]
 # Régimen de mercado de cada sesión de prueba, para comprobar que una mejora no se limita a un tipo de mercado: alcista o
-# bajista según el índice frente a su media móvil de `sma_sessions` sesiones, cruzado con terciles de volatilidad.
+# bajista según el índice frente a su media móvil de `sma_sessions` sesiones, y terciles de volatilidad.
 # Reglas simples, sin estimar parámetros. El régimen no entra en ningún modelo: solo divide los resultados de las pruebas.
 # Índice: el S&P 500 publicado (^GSPC de Yahoo), el mercado del que sale el universo. 00_universe.ipynb lo descarga en
 # data/index/, aparte de data/raw/, porque no forma parte del universo.
@@ -255,9 +262,13 @@ seed_agreement = "majority"
 # `labels.sign_horizon` sesiones, común a todas. El MCC con la etiqueta propia se compara entre configuraciones con la
 # misma etiqueta y ordena las configuraciones en H6.
 cross_label_metric = "directional_accuracy"
-# Regímenes ([regime]): una diferencia solo se da por sostenida si tiene el mismo signo en la mayoría de los regímenes
-# (4 de 6), sin contraste en cada uno, que tendría pocas sesiones.
-regime_agreement = "majority"
+# Regímenes ([regime]): una diferencia solo se da por sostenida si tiene el mismo signo en al menos `regime_agreement`
+# de los grupos, sin contraste en cada uno, que tendría pocas sesiones. Los grupos son la tendencia y la volatilidad por
+# separado (alcista, bajista, baja, media y alta: 5), no sus cruces: tendencia y volatilidad van juntas y el cruce
+# bajista con volatilidad baja tiene solo 52 de las 7.706 sesiones de prueba (decisión del autor, 2026-10-17, tras
+# ejecutar 03_data_split.ipynb y sin ver resultados de los modelos). El cruce queda como descripción.
+regime_groups = "marginal"
+regime_agreement = 4
 # Contraste de Diebold y Mariano sobre la serie diaria de diferencias, con la varianza de largo plazo de Newey y West
 # truncada en h − 1 sesiones (h = `labels.horizon`), como para predicciones a h pasos: las posiciones duran h sesiones.
 dm_lags = "horizon_minus_one"

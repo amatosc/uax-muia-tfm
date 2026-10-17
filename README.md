@@ -73,40 +73,16 @@ Los notebooks que entrenan modelos (`05_tuning.ipynb` en adelante) se ejecutan i
 
 El tiempo que mide el piloto (`06_pilot.ipynb`) solo vale para la máquina y el `N_JOBS` con que se mide, así que el experimento completo debe ejecutarse en las mismas condiciones. En GPU, el resultado de una semilla puede variar ligeramente entre ejecuciones.
 
-### Servidor remoto con GPU (por ejemplo, Azure)
+### Servidor remoto con GPU (RunPod)
 
-Para ejecutar los notebooks de modelos en una máquina virtual Linux con GPU NVIDIA:
+Los notebooks de modelos se ejecutan en un *pod* de [RunPod](https://www.runpod.io/) desde este ordenador con `experiments/runpod/run.sh`, que copia el proyecto por SSH y lanza el notebook en una sesión de `tmux` del pod, así que sigue en marcha aunque se corte la conexión. Cada orden lleva la ip y el puerto de la conexión SSH directa del pod, que da su consola: `experiments/runpod/run.sh <ip> <puerto> <orden>`.
 
-1. **Crear la máquina.** En Azure, una VM de la serie NC (por ejemplo, `Standard_NC8as_T4_v3`) con una imagen Ubuntu con el controlador de NVIDIA (la *Data Science Virtual Machine* o la extensión `NvidiaGpuDriverLinux`). Si la suscripción no tiene cuota de GPU, se pide en *Subscriptions → Usage + quotas* para la familia de la VM. Comprobar la GPU con `nvidia-smi`.
-2. **Instalar y clonar.** Con una clave SSH de la VM añadida a GitHub (el repositorio es privado):
-
-   ```sh
-   curl -LsSf https://astral.sh/uv/install.sh | sh
-   git clone -b feat-methodology git@github.com:amatosc/uax-muia-tfm.git tfm
-   cd tfm
-   uv sync
-   uv run python -c "import torch; print(torch.cuda.is_available())"  # debe imprimir True
-   ```
-
-   En Linux no hace falta el `.env` de macOS.
-3. **Prueba rápida.** Con `TRIAL = True` en el notebook (sin *commit*), comprobar que corre de principio a fin y volver a ponerlo a `False`.
-4. **Ejecutar.** Dentro de `tmux`, para que siga si se corta la conexión SSH:
-
-   ```sh
-   tmux new -s piloto
-   cd experiments
-   uv run python -m jupyter nbconvert --to notebook --execute --inplace \
-     --ExecutePreprocessor.kernel_name=python3 --ExecutePreprocessor.timeout=-1 06_pilot.ipynb
-   ```
-
-   `Ctrl-b d` deja la sesión en marcha; `tmux attach -t piloto` vuelve a ella. Si la ejecución se corta, basta con relanzar el mismo comando: los entrenamientos guardados en `experiments/results/`, en el disco de la VM, no se repiten. `nvidia-smi` muestra el uso de la GPU y `ls experiments/results/06_pilot/*/` los entrenamientos terminados.
-5. **Traer los resultados.** Desde el ordenador local, el notebook ejecutado (y, si es el ajuste, `config/tuning.json`):
-
-   ```sh
-   scp <usuario>@<ip>:tfm/experiments/06_pilot.ipynb experiments/
-   ```
-
-6. **Parar la máquina.** En el portal, *Stop* (la VM queda desasignada y deja de facturar el cómputo; el disco se sigue cobrando). Para el experimento completo se vuelve a arrancar la misma VM.
+1. **Crear el pod.** Con una imagen de PyTorch con CUDA, el puerto SSH expuesto por TCP y la clave pública `~/.ssh/id_rsa.pub` añadida a la cuenta de RunPod.
+2. **Copiar e instalar.** `sync` copia el proyecto a `/workspace/tfm` sin `.venv`, `.git`, la prosa ni `experiments/results` del pod, donde están los entrenamientos que se reanudan. `setup` instala `tmux`, `uv` y las dependencias, y muestra si hay CUDA, la GPU y los núcleos.
+3. **Prueba rápida.** `run 06_pilot.ipynb --trial` ejecuta el notebook con `TRIAL = True`, solo en la copia del pod; el siguiente `sync` lo restaura.
+4. **Ejecutar.** `N_JOBS=<vCPUs del pod> experiments/runpod/run.sh <ip> <puerto> run 06_pilot.ipynb`. Hay que fijar `N_JOBS`: el contenedor ve todos los núcleos del servidor, no los asignados al pod. `status` muestra la sesión, el uso de la GPU y los entrenamientos guardados; `logs`, el final de la salida. Si la ejecución se corta, basta con relanzarla: los entrenamientos guardados no se repiten.
+5. **Traer los resultados.** `pull` trae solo `experiments/results`, como copia de seguridad durante la ejecución. Al terminar, `fetch 06_pilot.ipynb` trae el notebook ejecutado, `experiments/config` y `experiments/results`. El notebook traído sustituye al local y es la versión que se copió con el último `sync`, así que conviene hacer `sync` justo antes de `run` y comprobar después con `git diff` que solo cambian las salidas.
+6. **Parar el pod.** En la consola de RunPod. El disco de `/workspace` se conserva mientras el pod exista, y se sigue cobrando; al eliminar el pod se pierde, así que antes hay que traer los resultados.
 
 ## Licencia
 
