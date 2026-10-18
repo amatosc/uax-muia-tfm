@@ -1,8 +1,8 @@
 Los objetivos específicos de la @sec-objetivos-especificos son de dos tipos. Unos describen el procedimiento: establecer la línea base (OE1), ejecutar el estudio de ablación (OE5) y verificar la robustez estadística (OE7). Otros plantean preguntas cuya respuesta no se conoce de antemano: si un componente mejora el modelo, si dos componentes se solapan o si dos formas de medir el rendimiento coinciden. Esta sección formula estas preguntas y, para cada una, la hipótesis de trabajo que se contrasta y la comparación que permite responderla. Las configuraciones concretas se definen en la @sec-met-diseno, y los contrastes estadísticos, en la @sec-met-analisis.
 
-**P1. ¿Mejora el etiquetado por triple barrera la predicción de tendencias frente al signo del retorno?** (OE2). La literatura revisada en la @sec-mt-etiquetado señala tres debilidades del signo del retorno, pero apenas lo compara con la triple barrera bajo un mismo protocolo.
+**P1. ¿Mejora el etiquetado por triple barrera la predicción de tendencias frente al signo de la rentabilidad?** (OE2). La literatura revisada en la @sec-mt-etiquetado señala tres debilidades del signo de la rentabilidad, pero apenas lo compara con la triple barrera bajo un mismo protocolo.
 
-- *H1*: la LSTM entrenada con etiquetas de triple barrera supera a la línea base, que usa el signo del retorno, tanto en métricas de clasificación como en utilidad económica neta de costes.
+- *H1*: la LSTM entrenada con etiquetas de triple barrera supera a la línea base, que usa el signo de la rentabilidad, tanto en métricas de clasificación como en utilidad económica neta de costes.
 - *Comparación*: línea base frente a línea base con triple barrera, sin ningún otro cambio.
 
 **P2. ¿Aporta la función de pérdida ponderada algo que la triple barrera no aporte ya?** (OE2, OE5). Ambos componentes incorporan la magnitud del movimiento: la etiqueta, al exigir un recorrido mínimo para asignar una dirección; la pérdida, al penalizar más los errores en movimientos amplios (@sec-mt-coste).
@@ -13,20 +13,20 @@ Los objetivos específicos de la @sec-objetivos-especificos son de dos tipos. Un
 **P3. ¿Qué mecanismo de abstención funciona mejor, y hace la abstención innecesaria la clase lateral?** (OE3). La pregunta tiene dos partes. La primera compara las dos vías de abstención de la @sec-mt-abstencion: el umbral de confianza aplicado tras el entrenamiento y el rechazo aprendido dentro de la arquitectura. La segunda retoma a @chalkidis2021trading, que obtuvieron mejores resultados con clasificadores binarios selectivos que con los de tres clases, con etiquetas a un solo periodo.
 
 - *H3a*: no se formula una dirección *a priori*. Se contrasta si las dos vías difieren en riesgo selectivo a igualdad de cobertura y en utilidad económica neta.
-- *H3b*: con etiquetas de triple barrera, la abstención no hace redundante la clase lateral. El modelo completo supera a la variante que sustituye la triple barrera por el signo del retorno y conserva la abstención.
+- *H3b*: con etiquetas de triple barrera, la abstención no hace redundante la clase lateral. El modelo completo supera a la variante que sustituye la triple barrera por el signo de la rentabilidad y conserva la abstención.
 - *Comparación*: para H3a, las dos variantes de abstención sobre el mismo modelo, a lo largo de la curva riesgo-cobertura. Para H3b, el modelo completo frente a su ablación inversa sin triple barrera, que reproduce el planteamiento de @chalkidis2021trading.
 
-**P4. ¿Compensa adaptar el modelo a los cambios de régimen frente a reentrenarlo a intervalos fijos?** (OE4, no abordado). Las propuestas de adaptación revisadas en la @sec-mt-drift se comparan con poca frecuencia con la alternativa sencilla que adoptaría un profesional por defecto.
+**P4. ¿Compensa adaptar el modelo a los cambios de régimen frente a reentrenarlo a intervalos fijos?** (OE4, no abordado). Cualquier estrategia de adaptación (@sec-mt-drift) tendría que superar a la alternativa sencilla que adoptaría un profesional por defecto.
 
 - *H4*: el mecanismo de adaptación supera al reentrenamiento periódico, sobre todo en los periodos posteriores a un cambio de régimen.
 - *Comparación*: el modelo completo con adaptación frente al mismo modelo con reentrenamiento a intervalos fijos. Esta pregunta no se contrasta en este trabajo: OE4 queda como línea de investigación futura (@sec-met-diseno).
 
-**P5. ¿Se reproducen las mejoras en una familia de modelos distinta?** (OE6). Si las ganancias se deben a una tarea mejor planteada y no a la arquitectura, deberían aparecer también en un modelo de *gradient boosting* entrenado con los componentes que admite.
+**P5. ¿Se reproducen las mejoras en una familia de modelos distinta?** (OE6). Si las ganancias se deben a un problema mejor planteado y no a la arquitectura, deberían aparecer también en un modelo de *gradient boosting* entrenado con los componentes que admite.
 
 - *H5*: los componentes que mejoran la LSTM mejoran también el modelo de control, en el mismo sentido.
 - *Comparación*: el signo de la contribución de cada componente en la escalera del *gradient boosting* frente a su signo en la escalera de la LSTM.
 
-**P6. ¿Coincide el orden de las configuraciones por clasificación con su orden por utilidad económica?** (OE8). Desde @leitch1991economic se sabe que la precisión estadística y el valor económico pueden divergir (@sec-mt-evaluacion).
+**P6. ¿Coincide el orden de las configuraciones por clasificación con su orden por utilidad económica?** (OE8). Desde @leitch1991economic se sabe que la exactitud estadística y el valor económico pueden divergir (@sec-mt-evaluacion).
 
 - *H6*: el orden de las configuraciones según las métricas de clasificación no coincide con su orden según la utilidad económica neta de costes.
 - *Comparación*: la correlación de rangos entre ambos órdenes, calculada sobre todas las configuraciones.
@@ -35,7 +35,7 @@ Los objetivos de procedimiento enmarcan estas hipótesis. OE1 proporciona la ref
 
 | Pregunta | Objetivo | Hipótesis | Comparación principal |
 |:---|:---|:---|:---|
-| P1 | OE2 | H1: la triple barrera mejora al signo del retorno | Línea base frente a línea base con triple barrera |
+| P1 | OE2 | H1: la triple barrera mejora al signo de la rentabilidad | Línea base frente a línea base con triple barrera |
 | P2 | OE2, OE5 | H2: la pérdida ponderada y la triple barrera se solapan | Contribución de cada componente con y sin el otro (diseño 2 × 2) |
 | P3 | OE3 | H3a: diferencia entre abstención posterior e integrada; H3b: la abstención no sustituye a la clase lateral | Variantes de abstención; modelo completo frente a su variante sin triple barrera |
 | P4 | OE4 (no abordado) | H4: la adaptación mejora al reentrenamiento fijo | Adaptación frente a reentrenamiento periódico |

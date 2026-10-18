@@ -3,6 +3,6 @@ export default {
   language: "en-GB,es-ES",
   useGitignore: true,
   ignorePaths: ["uv.lock", "research/**", "data/**", ".git/**", "artefacts/**"],
-  ignoreWords: ["venv"],
-  words: ["matos", "renderizar"],
+  ignoreWords: ["venv", "LSTM"],
+  words: ["matos", "renderizar", "autocorrelación", "econométricos"],
 };

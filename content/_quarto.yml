@@ -22,6 +22,9 @@ format:
         \usepackage{etoolbox}
         \AtBeginEnvironment{longtable}{\small}
         \AtBeginEnvironment{tabular}{\small}
+        % Diagramas (figura de la celda LSTM).
+        \usepackage{tikz}
+        \usetikzlibrary{arrows.meta, shapes.geometric}
         % Nombre de una ecuación, debajo y centrado como los títulos de tablas y figuras: \eqcaption{eq-...}{Nombre}.
         \newcommand{\eqcaption}[2]{\nopagebreak[4]\par\vspace{-0.5\baselineskip}{\centering\small Ecuación~\ref{#1}: #2\par}\medskip}
 
