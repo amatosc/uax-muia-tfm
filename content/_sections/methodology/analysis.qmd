@@ -2,7 +2,7 @@ Esta sección describe cómo se obtienen los resultados de las pruebas y cómo s
 
 ### Esquema de validación y control de fugas
 
-La validación es un *walk-forward* purgado sobre los 31 periodos de estudio de la @sec-met-datos. En cada periodo, el modelo se entrena con las 750 sesiones anteriores a la fecha de corte y se prueba en las 250 siguientes. Las pruebas encadenan años sin solaparse, así que juntas forman una única serie fuera de muestra, de 1996 a 2026, en la que cada sesión la predice un modelo entrenado solo con datos anteriores. Dentro de cada entrenamiento, el último 20 % de las sesiones es una validación interna, que fija la parada temprana y el umbral de la abstención.
+La validación es un *walk-forward* purgado sobre los 31 periodos de estudio de la @sec-met-datos. En cada periodo, el modelo se entrena con las 750 sesiones anteriores a la fecha de corte y se prueba en las 250 siguientes. Las pruebas encadenan años sin solaparse, así que juntas forman una única serie fuera de muestra, de 1996 a 2026, en la que cada sesión la predice un modelo entrenado solo con datos anteriores. Dentro de cada entrenamiento, el último 20 % de las sesiones es la validación interna, que fija la parada temprana y el umbral de la abstención (@sec-met-diseno).
 
 Cada fuente de fuga de la @sec-mt-evaluacion tiene su control:
 
@@ -15,7 +15,7 @@ Cada fuente de fuga de la @sec-mt-evaluacion tiene su control:
 
 Cada configuración se entrena en los 31 periodos con cada semilla. Sus predicciones en las pruebas dan, por semilla, la serie diaria de rentabilidad neta de la @eq-cartera y la predicción de cada observación. Las semillas se juntan en la serie diaria media, que equivale a repartir el capital a partes iguales entre los modelos de todas las semillas. Sobre esa serie se calculan las métricas de la @sec-met-variables y se hacen los contrastes.
 
-Las métricas de clasificación tienen un problema al comparar configuraciones con etiquetas distintas. La línea base se evalúa frente al signo de la rentabilidad y L1, frente a la triple barrera, así que sus MCC miden el acierto en problemas distintos. Las comparaciones de H1, H3b y del criterio de éxito cruzan las dos etiquetas. Para ellas se usa una medida común a todas las configuraciones, el acierto direccional: la fracción de observaciones en que el modelo opera cuya dirección coincide con el signo de la rentabilidad a cinco sesiones,
+Las métricas de clasificación tienen un problema al comparar configuraciones con etiquetas distintas. La línea base se evalúa frente al signo de la rentabilidad y L1, frente a la triple barrera, así que sus MCC miden el acierto en problemas distintos. Las comparaciones de H1, H2 y H3b cruzan las dos etiquetas. Para ellas se usa una medida común a todas las configuraciones, el acierto direccional: la fracción de observaciones en que el modelo opera cuya dirección coincide con el signo de la rentabilidad a cinco sesiones,
 
 $$
 \text{AD} = \frac{1}{\lvert O \rvert} \sum_{(i,t) \in O} \mathbf{1}\!\left[\hat{s}_{i,t} = \operatorname{sgn}(r_{i,t,5})\right] , \qquad O = \{(i,t) : \hat{s}_{i,t} \neq 0\} ,
@@ -39,7 +39,7 @@ $$ {#eq-dm}
 \eqcaption{eq-dm}{Estadístico de Diebold-Mariano}
 ```
 
-con $\bar{d}$ la media de las $T$ diferencias y $\hat{\Omega}_d$ su varianza de largo plazo, estimada con el método de Newey-West. El truncamiento es de $h - 1 = 4$ retardos, la que proponen @diebold1995comparing para predicciones a $h$ pasos: las posiciones duran cinco sesiones, así que las diferencias de días próximos están correlacionadas. Los contrastes son bilaterales, de modo que una configuración puede resultar también peor que su referencia.
+con $\bar{d}$ la media de las $T$ diferencias y $\hat{\Omega}_d$ su varianza de largo plazo, estimada con el método de Newey-West. El truncamiento es de $h - 1 = 4$ retardos, el que proponen @diebold1995comparing para predicciones a $h$ pasos: las posiciones duran cinco sesiones, así que las diferencias de días próximos están correlacionadas. Los contrastes son bilaterales, de modo que una configuración puede resultar también peor que su referencia.
 
 La @tbl-contrastes recoge el contraste de cada hipótesis. H2 se contrasta con la interacción del diseño 2 × 2 de etiqueta y pérdida de la @sec-met-diseno:
 
@@ -88,11 +88,11 @@ Cada sesión de prueba se clasifica con dos reglas sobre el índice, sin estimar
 
 {{< embed ../experiments/03_data_split.ipynb#fig-split-regimenes >}}
 
-La @fig-split-regimenes muestra los regímenes de las pruebas. Las sesiones bajistas se concentran en las caídas de 2000–2003, 2008–2009 y 2022, con episodios breves en otros años, y suman el 25,1 % de las 7.706 sesiones de prueba. Los cortes de volatilidad quedan en el 11,8 % y el 17,5 % anual, y los picos de 2008 y 2020 superan el 75 %.
+La @fig-split-regimenes muestra los regímenes de las pruebas. Las sesiones bajistas se concentran en las caídas de 2000–2003, 2008–2009 y 2022, con episodios breves en otros años, y suman el 25,1 % de las 7706 sesiones de prueba. Los cortes de volatilidad quedan en el 11,8 % y el 17,5 % anual, y los picos de 2008 y 2020 superan el 75 %.
 
 {{< embed ../experiments/03_data_split.ipynb#tbl-split-regimenes >}}
 
-La @tbl-split-regimenes cruza las dos reglas. Tendencia y volatilidad van juntas: el 83 % de las sesiones bajistas tiene volatilidad alta, y el régimen bajista con volatilidad baja tiene solo 52 sesiones, casi todas de un mismo episodio de 2004–2005. Con tan pocas sesiones, el signo de una diferencia en ese régimen sería casi aleatorio. Por eso la tercera condición no usa los seis cruces, sino las dos reglas por separado: cinco grupos, las dos tendencias y los tres niveles de volatilidad, con 1.937 sesiones o más cada uno. La tabla cruzada queda como descripción.
+La @tbl-split-regimenes cruza las dos reglas. Tendencia y volatilidad van juntas: el 83 % de las sesiones bajistas tiene volatilidad alta, y el régimen bajista con volatilidad baja tiene solo 52 sesiones, casi todas de un mismo episodio de 2004–2005. Con tan pocas sesiones, el signo de una diferencia en ese régimen sería casi aleatorio. Por eso la tercera condición no usa los seis cruces, sino las dos reglas por separado: cinco grupos, las dos tendencias y los tres niveles de volatilidad, con 1937 sesiones o más cada uno. La tabla cruzada queda como descripción.
 
 No se hace un contraste en cada grupo: con menos sesiones, casi ninguna diferencia sería significativa, y la condición pide solo que la dirección se mantenga.
 
