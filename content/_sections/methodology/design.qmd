@@ -79,7 +79,7 @@ Las preguntas de la @sec-met-preguntas se responden con estas comparaciones:
 
 ### Adaptación a los cambios de régimen
 
-OE4 tenía carácter opcional y su alcance dependía del tiempo disponible (@sec-objetivos-especificos). No se aborda en este trabajo y queda como línea de investigación futura, así que la pregunta P4 no se contrasta. Desarrollar un mecanismo de adaptación y evaluarlo con las mismas garantías que el resto (varias semillas, 31 periodos y los contrastes de la @sec-met-analisis) no cabe en el plazo del TFM. Todas las configuraciones se reentrenan a intervalos fijos: en cada periodo, el modelo se entrena de nuevo con sus últimas 750 sesiones y se usa durante el año siguiente. Es la alternativa sencilla con que habría que comparar un mecanismo de adaptación.
+OE4 se planteó como opcional, porque su alcance dependía del tiempo disponible (@sec-objetivos-especificos). No se aborda en este trabajo y queda como línea de investigación futura, así que la pregunta P4 no se contrasta. Desarrollar un mecanismo de adaptación y evaluarlo con las mismas garantías que el resto (varias semillas, 31 periodos y los contrastes de la @sec-met-analisis) no cabe en el plazo del TFM. Todas las configuraciones se reentrenan a intervalos fijos: en cada periodo, el modelo se entrena de nuevo con sus últimas 750 sesiones y se usa durante el año siguiente. Es la alternativa sencilla con que habría que comparar un mecanismo de adaptación.
 
 ### Semillas y experimento piloto
 

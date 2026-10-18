@@ -9,7 +9,7 @@ Cada fuente de fuga de la @sec-mt-evaluacion tiene su control:
 - **Solapamiento de etiquetas.** La etiqueta de la sesión $t$ usa precios hasta $\tau_t \le t + 5$. Se purgan del entrenamiento las observaciones cuyo intervalo $[t, \tau_t]$ llega a la prueba, y de la misma forma las que llegan a la validación interna [@lopezdeprado2018advances]. No se aplica embargo, porque el entrenamiento nunca es posterior a la prueba: el embargo solo protege cuando hay datos de entrenamiento después de los de prueba, como en la validación cruzada combinatoria.
 - **Estadísticos calculados con toda la muestra.** La normalización de las entradas usa solo el entrenamiento de cada periodo (@sec-met-variables), y la volatilidad de las barreras en la sesión $t$ usa solo rentabilidades hasta $t$.
 - **Selección del universo.** Cada periodo usa los miembros del índice en su fecha de corte, que se conocían ese día, y los mantiene en la prueba aunque salgan del índice (@sec-met-datos).
-- **Decisiones de diseño.** Los hiperparámetros, los parámetros de la etiqueta y la cobertura de la abstención se eligieron una sola vez con datos anteriores a la primera prueba (@sec-met-diseno), y no se revisan a la vista de las pruebas.
+- **Decisiones de diseño.** Los hiperparámetros, los parámetros de la etiqueta y la cobertura de la abstención se eligen una sola vez con datos anteriores a la primera prueba (@sec-met-diseno), y no se revisan a la vista de las pruebas.
 
 ### Series de resultados
 
@@ -39,7 +39,7 @@ $$ {#eq-dm}
 \eqcaption{eq-dm}{Estadístico de Diebold-Mariano}
 ```
 
-con $\bar{d}$ la media de las $T$ diferencias y $\hat{\Omega}_d$ su varianza de largo plazo, estimada con el método de Newey-West. El truncamiento es de $h - 1 = 4$ retardos, el que proponen @diebold1995comparing para predicciones a $h$ pasos: las posiciones duran cinco sesiones, así que las diferencias de días próximos están correlacionadas. Los contrastes son bilaterales, de modo que una configuración puede resultar también peor que su referencia.
+con $\bar{d}$ la media de las $T$ diferencias y $\hat{\Omega}_d$ su varianza de largo plazo, estimada con el método de Newey-West. El truncamiento es de $h - 1 = 4$ retardos, el que propusieron @diebold1995comparing para predicciones a $h$ pasos: las posiciones duran cinco sesiones, así que las diferencias de días próximos están correlacionadas. Los contrastes son bilaterales, de modo que una configuración puede resultar también peor que su referencia.
 
 La @tbl-contrastes recoge el contraste de cada hipótesis. H2 se contrasta con la interacción del diseño 2 × 2 de etiqueta y pérdida de la @sec-met-diseno:
 
@@ -73,7 +73,7 @@ H5 no lleva contraste formal: compara el signo de pocas contribuciones, las de l
 
 Las 17 configuraciones se prueban sobre los mismos datos, así que la mejor tiende a sobrestimar su rendimiento por el simple hecho de ser la mejor (@sec-mt-evaluacion). Se corrige de dos formas, las dos sobre la serie diaria de rentabilidad neta:
 
-- **DSR** [@bailey2014deflated]. Para cada configuración, la probabilidad de que su ratio de Sharpe supere el máximo que cabría esperar por azar entre 17 configuraciones sin capacidad predictiva. Tiene en cuenta la varianza de los ratios de Sharpe entre configuraciones, la longitud de la serie y su asimetría y curtosis. El ajuste de hiperparámetros no cuenta como ensayo, porque se hizo con datos anteriores a todas las pruebas.
+- **DSR** [@bailey2014deflated]. Para cada configuración, la probabilidad de que su ratio de Sharpe supere el máximo que cabría esperar por azar entre 17 configuraciones sin capacidad predictiva. Tiene en cuenta la varianza de los ratios de Sharpe entre configuraciones, la longitud de la serie y su asimetría y curtosis. El ajuste de hiperparámetros no cuenta como ensayo, porque se hace con datos anteriores a todas las pruebas.
 - **PBO** [@bailey2017probability]. Se divide la serie de pruebas en 16 bloques consecutivos, el valor del ejemplo de sus autores, y se forman todas las particiones en dos mitades. En cada una se elige la mejor configuración en una mitad y se mira su posición en la otra. La PBO es la fracción de particiones en que queda por debajo de la mediana.
 
 ### Robustez: semillas, periodos y regímenes
