@@ -10,3 +10,9 @@ Repositorio del TFM: prosa en Quarto (`content/`), código de experimentos (`exp
 ## Redacción
 
 - Al escribir o revisar prosa en `content/`, usa la skill `tfm-language` (castellano de España, cursiva para términos ingleses, protocolo de siglas con el anexo `content/_sections/annex/siglas.qmd`).
+
+## Prosa y notebooks
+
+- `content/index.qmd` incluye `_sections/*.qmd`; la metodología se reparte en `_sections/methodology/`.
+- Tablas y figuras se insertan con `{{< embed ../experiments/X.ipynb#etiqueta >}}` y `freeze: true`: el título sale de las opciones de la celda, pero el contenido es la salida guardada. Si cambias cómo se calcula o se rotula una tabla o figura, vuelve a ejecutar el notebook.
+- `05_tuning` y `06_pilot` tardan horas (GPU) y `05` reescribe `config/tuning.json`: consulta antes de ejecutarlos.

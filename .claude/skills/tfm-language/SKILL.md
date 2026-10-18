@@ -61,7 +61,7 @@ extenso, seguido de la sigla entre paréntesis:
 
 A partir de esa primera definición, el resto del documento usa solo la
 sigla. La sigla, además, debe figurar en el anexo de siglas
-(`content/_sections/siglas.qmd`), con el formato ya establecido:
+(`content/_sections/annex/siglas.qmd`), con el formato ya establecido:
 `- **XX**: Término completo` (el término completo va sin cursiva en el
 anexo, aunque en el cuerpo del texto sí la lleve).
 
@@ -112,7 +112,7 @@ Esto aplica en los dos sentidos:
 
 Al redactar contenido nuevo, aplica las cuatro reglas directamente. Si
 introduces una sigla por primera vez, añade también su entrada a
-`content/_sections/siglas.qmd` en el mismo turno — ya estás editando el
+`content/_sections/annex/siglas.qmd` en el mismo turno — ya estás editando el
 manuscrito activamente, así que mantener el anexo sincronizado es parte
 normal de escribir esa frase, no un paso aparte.
 

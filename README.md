@@ -11,12 +11,12 @@ El repositorio se organiza de la siguiente forma:
 - `artefacts`: Contenedor de artefactos generados y listos para compartir.
 - `content`: Contiene toda la prosa del trabajo. Dentro hay un proyecto de `quarto` para gestionar y renderizar el contenido.
 - `data`: Se almacenan datos utilizados en los experimentos o contenido.
-  - `data/raw`: histórico diario de cada ticker válido del universo tal y como lo da el proveedor, con todo lo descargado (lo actualiza `experiments/00_universe.ipynb`; los notebooks solo usan las sesiones hasta la fecha de corte).
+  - `data/raw`: histórico diario de cada ticker válido del universo tal y como lo da el proveedor, con todo lo descargado (lo actualiza `experiments/00_universe.ipynb`; los notebooks solo usan las sesiones hasta la fecha final de la muestra).
   - `data/index`: histórico diario del S&P 500 (^GSPC), con el que se clasifican las sesiones de prueba en regímenes de mercado (lo actualiza `experiments/00_universe.ipynb`).
   - `data/processed`: *features* y etiquetas calculadas para los experimentos (aún vacía).
 - `research`: Artículos de investigación (carpeta local, excluida del control de versiones vía `.gitignore`).
 - `experiments`: Contiene todo el código, desde descarga de datos, entrenamiento de modelos, etc.
-  - `experiments/config/settings.toml`: decisiones de diseño cerradas y comunes a todos los notebooks (frecuencia, proveedor, fecha de corte, reglas de validación, ventana de entrada y fuente del universo con los cambios de ticker).
+  - `experiments/config/settings.toml`: decisiones de diseño cerradas y comunes a todos los notebooks (frecuencia, proveedor, fecha final de la muestra, reglas de validación, ventana de entrada y fuente del universo con los cambios de ticker).
   - `experiments/config/universe.json`: universo del S&P 500 (generado, no se edita a mano): los tickers válidos con sus ventanas de pertenencia al índice y, aparte, las empresas descartadas con el motivo.
   - `experiments/config/sample.json`: muestra validada (generada, no se edita a mano): los valores que pasan las reglas de calidad y, aparte, las series descartadas con el motivo.
   - `experiments/config/tuning.json`: resultado del ajuste (generado, no se edita a mano): hiperparámetros de la LSTM y de XGBoost y cobertura de la abstención, con las secciones de la configuración con que se obtuvieron.

@@ -5,7 +5,7 @@
 frequency = "day"
 provider = "yfinance"
 # Inicio: el dato más antiguo disponible de cada empresa (histórico completo, no desde su alta en el índice).
-# Fecha de corte de la muestra: la última fecha de composición de la fuente del universo ([universe.source]), para que
+# Fecha final de la muestra: la última fecha de composición de la fuente del universo ([universe.source]), para que
 # el universo y los precios cubran el mismo periodo sin añadir cambios a mano. data/raw/ guarda todo lo
 # descargado (00_universe.ipynb lo actualiza a diario) y los notebooks ignoran las sesiones posteriores a esta fecha al cargar.
 cutoff = 2026-08-18
