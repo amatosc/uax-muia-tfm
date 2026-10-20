@@ -47,7 +47,7 @@ La @fig-split-periodos ilustra el esquema. Como las ventanas de pertenencia empi
 
 {{< embed ../experiments/03_data_split.ipynb#fig-split-periodos >}}
 
-La ventana de entrenamiento es fija, como en @fischer2018deep, y no crece con el tiempo por dos motivos. Primero, limita a unos tres años la historia anterior al alta que entra en cada entrenamiento, que es la que está inflada según la @tbl-eda-ventanas; con una ventana creciente, los últimos periodos se entrenarían con décadas de futuros ganadores. Segundo, saca pronto del entrenamiento los años anteriores a la decimalización de 2001, con muchas rentabilidades nulas, como se ve en el apartado siguiente. El resto del esquema de validación, incluida la separación entre entrenamiento y prueba para evitar fugas de información, se define en la @sec-met-analisis.
+La ventana de entrenamiento es fija, como en @fischer2018deep, y no crece con el tiempo por dos motivos. Primero, limita a unos tres años la historia anterior al alta que entra en cada entrenamiento, que es la que está inflada según la @tbl-eda-ventanas; con una ventana creciente, los últimos periodos se entrenarían con décadas de futuros ganadores. Segundo, saca pronto del entrenamiento los años anteriores a la decimalización de 2001, con muchas rentabilidades nulas, como se ve en el apartado siguiente. El resto del esquema de validación, incluida la separación entre entrenamiento y prueba para evitar el *data leakage*, se define en la @sec-met-analisis.
 
 ### Descripción estadística de la muestra {#sec-met-eda}
 
