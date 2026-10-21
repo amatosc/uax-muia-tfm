@@ -50,21 +50,24 @@ batch_size = 256
 # Parámetro λ de la volatilidad con ponderación exponencial, σ²ₜ = λ·σ²ₜ₋₁ + (1 − λ)·r²ₜ. Lo usan el análisis exploratorio
 # (volatilidad condicional) y el etiquetado (anchura de las barreras). 0,94 es el valor de RiskMetrics (J.P. Morgan, 1996)
 # para datos diarios. Se eligió junto con [labels] en 04_labels.ipynb, que no lo lee (calcula la malla con 0,94 como
-# referencia y la repite con otros valores): con λ entre 0,90 y 0,98 las combinaciones candidatas son las mismas. Lo lee
-# 02_eda.ipynb.
+# referencia y la repite con otros valores): con λ entre 0,90 y 0,98 las candidatas con h = 5 y la elección no cambian;
+# solo entra o sale alguna de 10 o 20 sesiones en el límite de los criterios. Lo lee 02_eda.ipynb.
 ewma_lambda = 0.94
 
 [labels]
 # Etiqueta por triple barrera con barreras simétricas: barrera vertical a `horizon` sesiones y barreras horizontales a
-# ±`multiplier`·σₜ, con σₜ la volatilidad diaria de [volatility] (como López de Prado, 2018). Elegidos entre las
-# combinaciones candidatas de 04_labels.ipynb, sobre los datos de ajuste: la de etiqueta más corta, con las tres clases
-# casi equilibradas (29,7 %, 34,8 % y 35,5 % de −1, 0 y +1) y una barrera mediana de 2,1 veces el coste, que se mantienen
-# en las pruebas. Los lee 03_data_split.ipynb (purga con el horizonte configurado). 04_labels.ipynb compara toda la malla
-# para elegirlos y solo los usa en la figura con un ejemplo de cada clase.
+# ±`multiplier`·σₜ·√`horizon`, con σₜ la volatilidad diaria de [volatility] (López de Prado, 2018, la usa sin escalar,
+# con la barrera vertical a un día). σₜ·√h es la volatilidad a h sesiones si los retornos diarios fueran independientes,
+# así que un mismo multiplicador significa lo mismo con cualquier horizonte. Elegidos entre las combinaciones candidatas
+# de 04_labels.ipynb, sobre los datos de ajuste: la de etiqueta más corta (3,6 sesiones de media), con las tres clases
+# casi equilibradas (28,5 %, 37,3 % y 34,2 % de −1, 0 y +1) y una barrera mediana de 2,2 veces el coste, que se
+# mantienen en las pruebas. Con h = 1 no hay candidatas: la barrera que cubre el coste deja casi todo en la clase 0. Los
+# lee 03_data_split.ipynb (purga con el horizonte configurado). 04_labels.ipynb compara toda la malla para elegirlos y
+# solo los usa en la figura con un ejemplo de cada clase y en la estabilidad de las candidatas con el mismo horizonte.
 horizon = 5
 multiplier = 0.7
 # Criterios con los que 04_labels.ipynb señala las combinaciones (h, k) candidatas en los datos de ajuste: la barrera
-# mediana (k·σₜ) cubre al menos `min_cost_ratio` veces el coste de abrir y cerrar una posición de [trading], para que
+# mediana (k·σₜ·√h) cubre al menos `min_cost_ratio` veces el coste de abrir y cerrar una posición de [trading], para que
 # una etiqueta +1 o −1 represente una operación con margen tras el coste, y cada clase (−1, 0 y +1) tiene al menos
 # `min_class_share` de las etiquetas, para que ninguna quede casi vacía. La duración media de la etiqueta no tiene
 # umbral: entre las candidatas, cuanto más corta, menos se purga.
