@@ -8,16 +8,17 @@
 #   status                 muestra las sesiones de tmux, la GPU y los entrenamientos guardados
 #   logs                   muestra el final de la salida de la sesión de tmux
 #   pull                   trae solo experiments/results (copia de seguridad durante la ejecución; no borra nada local)
-#   fetch <notebook>       trae el notebook ejecutado, experiments/config y experiments/results (sobrescribe el notebook local)
+#   fetch <notebook>       trae el notebook ejecutado, experiments/config (sin pisar ficheros locales más nuevos) y
+#                          experiments/results (sobrescribe el notebook local)
 #   ssh                    abre una sesión SSH
 #
 # La ip y el puerto salen de `ssh.direct` del pod (get-pod o la consola de RunPod). Ejemplo completo:
 #   experiments/runpod/run.sh 66.92.198.178 12023 sync
 #   experiments/runpod/run.sh 66.92.198.178 12023 setup
-#   experiments/runpod/run.sh 66.92.198.178 12023 run 06_pilot.ipynb --trial
+#   experiments/runpod/run.sh 66.92.198.178 12023 run 07_experiment_lstm.ipynb --trial
 set -euo pipefail
 
-[[ $# -ge 3 ]] || { sed -n '2,16p' "$0"; exit 1; }
+[[ $# -ge 3 ]] || { sed -n '2,17p' "$0"; exit 1; }
 HOST="$1"; PORT="$2"; CMD="$3"; shift 3
 
 KEY="$HOME/.ssh/id_rsa"
@@ -54,7 +55,7 @@ EOF
 }
 
 cmd_run() {
-  [[ $# -ge 1 ]] || { echo "Falta el notebook (por ejemplo, 06_pilot.ipynb)" >&2; exit 1; }
+  [[ $# -ge 1 ]] || { echo "Falta el notebook (por ejemplo, 07_experiment_lstm.ipynb)" >&2; exit 1; }
   local nb="$1" trial="${2:-}" name
   name="$(session_name "$nb")"
   # Los contenedores ven los núcleos del servidor, no los asignados al pod: N_JOBS=<vCPUs del pod> evita sobrecargarlo.
@@ -83,9 +84,11 @@ cmd_pull() {
 }
 
 cmd_fetch() {
-  [[ $# -ge 1 ]] || { echo "Falta el notebook (por ejemplo, 06_pilot.ipynb)" >&2; exit 1; }
+  [[ $# -ge 1 ]] || { echo "Falta el notebook (por ejemplo, 07_experiment_lstm.ipynb)" >&2; exit 1; }
   rsync -az --stats -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/$1" "$ROOT/experiments/"
-  rsync -az -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/config/" "$ROOT/experiments/config/"
+  # --update: un fichero de config/ más nuevo en local (p. ej., tuning_xgboost.json ajustado en este ordenador después
+  # del último sync) no se sustituye por la copia del pod.
+  rsync -az --update -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/config/" "$ROOT/experiments/config/"
   rsync -az --stats -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/results/" "$ROOT/experiments/results/"
 }
 
@@ -98,5 +101,5 @@ case "$CMD" in
   pull)   cmd_pull ;;
   fetch)  cmd_fetch "$@" ;;
   ssh)    exec ssh "${SSH_OPTS[@]}" "root@$HOST" ;;
-  *)      sed -n '2,16p' "$0"; exit 1 ;;
+  *)      sed -n '2,17p' "$0"; exit 1 ;;
 esac
