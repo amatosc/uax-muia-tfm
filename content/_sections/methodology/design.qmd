@@ -14,17 +14,17 @@ Los hiperparámetros se ajustan una sola vez, sobre la línea base, y se mantien
 
 Cada modelo tiene una malla pequeña alrededor de sus valores de partida, con ocho combinaciones. La de la LSTM combina 25 o 50 unidades, un *dropout* de 0,1 o de 0,3 y una tasa de aprendizaje de 10⁻³ o de 10⁻⁴. La del modelo de control combina una profundidad de 3 o de 5, 100 o 300 árboles y una tasa de aprendizaje de 0,1 o de 0,05. Cada combinación se entrena con tres semillas, y se elige la de menor pérdida de validación (la entropía cruzada) en media. Es la misma señal que guía la parada temprana. No se elige por una métrica económica para no optimizar en el ajuste lo mismo que después se contrasta.
 
-{{< embed ../experiments/05_tuning.ipynb#tbl-tun-lstm >}}
+{{< embed ../experiments/05_tuning_lstm.ipynb#tbl-tun-lstm >}}
 
 La @tbl-tun-lstm muestra el resultado de la LSTM. La combinación elegida tiene 25 unidades, un *dropout* de 0,3 y una tasa de aprendizaje de 10⁻⁴, con una pérdida de validación de 0,6933. Ninguna combinación mejora la de un modelo sin información, que predice siempre la proporción de clases del entrenamiento (0,6930). Las cuatro mejores difieren en 0,0011 como mucho, del orden de la desviación entre semillas, y la elegida está en el borde de la malla en *dropout* y en tasa de aprendizaje. El MCC es positivo en todas, pero pequeño: de 0,022 a 0,026. Es lo que cabe esperar con la baja relación señal-ruido de la @sec-mt-tarea. La elección de los hiperparámetros queda, por tanto, poco determinada por los datos.
 
-{{< embed ../experiments/05_tuning.ipynb#tbl-tun-control >}}
+{{< embed ../experiments/05_tuning_xgboost.ipynb#tbl-tun-control >}}
 
 En el modelo de control (@tbl-tun-control) se elige la profundidad 3, 100 árboles y una tasa de aprendizaje de 0,05, también con una pérdida de 0,6933 y con un MCC de 0,046. Solo cambia la tasa respecto a @krauss2017deep.
 
 La cobertura $c$ de la abstención se elige después, con los hiperparámetros ya fijados y con el criterio de la @sec-met-variables. Se entrena la LSTM completa, con triple barrera y pérdida ponderada, con tres semillas, y se aplica la abstención posterior con cada cobertura de 0,1 a 1, en pasos de 0,1. Se elige la de mayor ratio de Sharpe bruto medio en la validación del ajuste.
 
-{{< embed ../experiments/05_tuning.ipynb#tbl-tun-cobertura >}}
+{{< embed ../experiments/05_tuning_lstm.ipynb#tbl-tun-cobertura >}}
 
 La @tbl-tun-cobertura da el resultado. Su última fila, $c = 1$, es el modelo sin abstención, que opera con todas las predicciones. La cobertura elegida es $c = 0{,}8$, con un Sharpe bruto de 5,00 frente a 4,81 sin abstención. El Sharpe bruto varía poco entre $c = 0{,}6$ y $c = 1$ (de 4,88 a 5,00), así que la elección dentro de ese tramo depende poco del criterio. El Sharpe neto, con los costes del 0,5 % por transacción, sigue otro patrón: es máximo con $c = 0{,}5$ (1,05), baja a 0,15 con la elegida y es negativo sin abstención (−0,68). Con menos cobertura se abren menos posiciones y se pagan menos costes, y por eso la elección no usa el Sharpe neto (@sec-met-variables). Estas cifras son las de la validación con que se elige, en un año alcista (el 55,6 % de las etiquetas del signo son positivas), y no anticipan los resultados de las pruebas. La misma $c$ se usa en todas las configuraciones con abstención, de la LSTM y del modelo de control.
 

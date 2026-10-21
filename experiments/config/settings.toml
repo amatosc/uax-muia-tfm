@@ -37,7 +37,7 @@ stock_selection = "constituents_at_training_end"
 # Entrenamiento de la LSTM, como Fischer y Krauss (2018) (la arquitectura, en `lib/models.py`): dropout variacional en la
 # entrada y en las conexiones recurrentes, RMSprop y parada temprana: hasta `max_epochs` épocas, se para tras `patience`
 # sin mejorar la pérdida de validación y se restauran los pesos de la mejor. El dropout es el de partida: el final, como
-# las unidades y la tasa de aprendizaje, sale del ajuste ([tuning.lstm]) y está en config/tuning.json.
+# las unidades y la tasa de aprendizaje, sale del ajuste ([tuning.lstm]) y está en config/tuning_lstm.json.
 dropout = 0.1
 optimizer = "rmsprop"
 max_epochs = 1000
@@ -122,8 +122,9 @@ criterion = "validation_loss"
 # Cada combinación se entrena con `seeds` semillas (0, 1, …) y se elige por la pérdida media: la de validación estará
 # cerca de la de un modelo sin información en todas, así que con una sola semilla la elección podría ser ruido.
 seeds = 3
-# 05_tuning.ipynb hace el ajuste y escribe los hiperparámetros elegidos y la cobertura c en config/tuning.json, que leen
-# los notebooks siguientes.
+# El ajuste se hace en dos notebooks independientes, que pueden ejecutarse en máquinas distintas: 05_tuning_lstm.ipynb
+# escribe los hiperparámetros de la LSTM y la cobertura c en config/tuning_lstm.json, y 05_tuning_xgboost.ipynb, los de
+# XGBoost en config/tuning_xgboost.json. Los leen los notebooks siguientes.
 
 [control]
 # Modelo de control: gradient boosting (XGBoost) sobre las 31 entradas de [features], con los valores de partida del GBT
@@ -153,6 +154,8 @@ seed_options = [3, 5, 10]
 # el piloto, la desviación típica del Sharpe neto entre semillas fue un tercio de la que hay entre configuraciones: con
 # 3 semillas, el error típico de la media en un periodo es 0,24, frente a 0,18 con 5, que cuestan un 66 % más (unos
 # 18 días de la LSTM en lugar de 11 en la máquina del piloto). Con 3, la mayoría de semillas de `analysis` es 2 de 3.
+# Lo leen los dos notebooks del experimento, independientes: 07_experiment_lstm.ipynb (LSTM y SelectiveNet) y
+# 07_experiment_xgboost.ipynb (modelo de control).
 seeds = 3
 
 [tuning.lstm]
