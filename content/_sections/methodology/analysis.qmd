@@ -73,7 +73,7 @@ H5 no lleva contraste formal: compara el signo de pocas contribuciones, las de l
 
 Las 17 configuraciones se prueban sobre los mismos datos, así que la mejor tiende a sobrestimar su rendimiento por el simple hecho de ser la mejor (@sec-mt-evaluacion). Se corrige de dos formas, las dos sobre la serie diaria de rentabilidad neta:
 
-- **DSR** [@bailey2014deflated]. Para cada configuración, la probabilidad de que su ratio de Sharpe supere el máximo que cabría esperar por azar entre 17 configuraciones sin capacidad predictiva. Tiene en cuenta la varianza de los ratios de Sharpe entre configuraciones, la longitud de la serie y su asimetría y curtosis. El ajuste de hiperparámetros no cuenta como ensayo, porque se hace con datos anteriores a todas las pruebas.
+- **DSR** [@bailey2014deflated]. Para cada configuración, la probabilidad de que su ratio de Sharpe supere el máximo que cabría esperar por azar entre 17 configuraciones sin capacidad predictiva. Tiene en cuenta la varianza de los ratios de Sharpe entre configuraciones, la longitud de la serie y su asimetría y curtosis. La búsqueda de hiperparámetros no cuenta como ensayo, porque se hace con datos anteriores a todas las pruebas.
 - **PBO** [@bailey2017probability]. Se divide la serie de pruebas en 16 bloques consecutivos, el valor del ejemplo de sus autores, y se forman todas las particiones en dos mitades. En cada una se elige la mejor configuración en una mitad y se mira su posición en la otra. La PBO es la fracción de particiones en que queda por debajo de la mediana.
 
 ### Robustez: semillas, periodos y regímenes

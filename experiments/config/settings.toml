@@ -62,7 +62,7 @@ ewma_lambda = 0.94
 # en las pruebas. Los lee 03_data_split.ipynb (purga con el horizonte configurado). 04_labels.ipynb compara toda la malla
 # para elegirlos y solo los usa en la figura con un ejemplo de cada clase.
 horizon = 5
-multiplier = 1.5
+multiplier = 0.7
 # Criterios con los que 04_labels.ipynb señala las combinaciones (h, k) candidatas en los datos de ajuste: la barrera
 # mediana (k·σₜ) cubre al menos `min_cost_ratio` veces el coste de abrir y cerrar una posición de [trading], para que
 # una etiqueta +1 o −1 represente una operación con margen tras el coste, y cada clase (−1, 0 y +1) tiene al menos
