@@ -20,7 +20,7 @@ La @tbl-tun-lstm muestra el resultado de la LSTM. La combinación elegida tiene 
 
 {{< embed ../experiments/05_tuning_xgboost.ipynb#tbl-tun-control >}}
 
-En el modelo de control (@tbl-tun-control) se elige la profundidad 3, 100 árboles y una tasa de aprendizaje de 0,05, también con una pérdida de 0,6933 y con un MCC de 0,046. Solo cambia la tasa respecto a @krauss2017deep.
+En el modelo de control (@tbl-tun-control) se elige la profundidad 3, 100 árboles y una tasa de aprendizaje de 0,05, con una pérdida de 0,6934, casi la misma que la de la LSTM, y un MCC de 0,045. Solo cambia la tasa respecto a @krauss2017deep.
 
 La cobertura $c$ de la abstención se elige después, con los hiperparámetros ya fijados y con el criterio de la @sec-met-variables. Se entrena la LSTM completa, con triple barrera y pérdida ponderada, con tres semillas, y se aplica la abstención posterior con cada cobertura de 0,1 a 1, en pasos de 0,1. Se elige la de mayor ratio de Sharpe bruto medio en la validación del ajuste.
 
