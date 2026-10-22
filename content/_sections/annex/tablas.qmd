@@ -41,4 +41,6 @@ Este anexo recoge tablas y figuras que completan las del cuerpo del trabajo, per
 \clearpage
 ```
 
+{{< embed ../experiments/04_labels.ipynb#tbl-lab-lambda >}}
+
 {{< embed ../experiments/04_labels.ipynb#tbl-lab-tramos >}}

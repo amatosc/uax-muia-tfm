@@ -31,7 +31,7 @@ La primera y la tercera regla no descartan ninguna serie: todas coinciden con al
 
 Como comprobación adicional se revisa el volumen negociado en dólares dentro de las ventanas de pertenencia, ya que una serie apenas negociada mientras su empresa estaba en el índice podría ser de otra entidad. La comprobación señala cuatro valores, que resultan ser empresas reales poco negociadas en sus primeros años. Las incidencias que quedan en la muestra son escasas y no llevan a descartar ninguna serie: una fila con precios nulos, dos con precios de apertura, máximo, mínimo y cierre incoherentes, 123 sesiones ausentes en tres valores y un 0,03 % de rentabilidades con valor absoluto mayor que diez desviaciones típicas del propio valor.
 
-### Universo de cada periodo de entrenamiento y prueba
+### Universo de cada periodo de entrenamiento y prueba {#sec-met-periodos}
 
 El histórico completo describe la muestra, pero los modelos no pueden usarlo tal cual. La lista de empresas del universo está hecha sabiendo cómo acabó cada una, y antes de entrar en el índice las empresas de la lista son, por construcción, futuras ganadoras: entraron porque subieron. La @tbl-eda-ventanas lo cuantifica. Desde 1996, los mismos valores rinden un 17,4 % anual en los días anteriores a su entrada en el índice, frente al 7,9 % mientras pertenecen a él y el 9,0 % después de salir. Un modelo que en un periodo usara valores que aún no estaban en el índice aprendería un mercado más alcista que el real, y parecería acertar más por la lista y no por el modelo. Entrenar y evaluar en orden temporal no lo evita: impide usar precios del futuro, pero no una selección de empresas hecha con información del futuro.
 
