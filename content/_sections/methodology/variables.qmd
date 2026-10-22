@@ -79,7 +79,7 @@ Como la clase lateral es una predicción y la abstención la falta de ella (@sec
 
 ### Regla de *trading* y costes
 
-La utilidad económica se mide con una misma regla de *trading* para todas las configuraciones, de modo que solo cambian las señales que la alimentan. La regla parte del esquema de @fischer2018deep, una cartera de igual peso que se forma al cierre de cada sesión, y se aparta de él en dos puntos.
+La utilidad económica se mide con una misma regla de *trading* para todas las configuraciones, de modo que solo cambian las señales que la alimentan. La regla parte del esquema de @fischer2018deep, una cartera de igual peso que se forma al cierre de cada sesión, pero con dos cambios: qué se opera y cuánto dura cada posición.
 
 El primero es qué se opera. @fischer2018deep compraban cada día los diez valores con mayor probabilidad de superar la mediana y vendían en corto los diez con menor probabilidad, así que siempre mantenían posiciones abiertas. Con esa regla, la clase lateral y la abstención solo cambiarían qué valores se operan, no cuántos, así que no cambiarían la exposición ni los costes, por construcción. Aquí, en cambio, se opera según la clase predicha:
 
@@ -88,9 +88,9 @@ El primero es qué se opera. @fischer2018deep compraban cada día los diez valor
 
 En la línea base, que solo tiene dos clases, la clase positiva abre una posición larga y la otra, una corta, de modo que la línea base está siempre en el mercado, como en el enfoque dominante.
 
-El segundo es cuánto dura cada posición. En @fischer2018deep, la predicción y la posición miraban a la sesión siguiente. Aquí las dos etiquetas miran a $h = 5$ sesiones, así que cada posición dura también $h$ sesiones. Si durase una, cada cambio de la predicción de un día al siguiente obligaría a operar y a pagar costes, aunque lo que se predice sea el movimiento de toda la semana. La posición se cierra al cabo de las $h$ sesiones aunque el precio toque antes una barrera, para que la regla sea la misma en todas las configuraciones, también en las que se etiquetan por el signo.
+El segundo es cuánto dura cada posición. En @fischer2018deep, la predicción y la posición miraban a la sesión siguiente. Aquí las dos etiquetas miran a $h = 5$ sesiones, así que cada posición dura también $h$ sesiones. Si durase una, cada cambio de la predicción de un día al siguiente obligaría a operar y a pagar costes, aunque lo que se predice sea el movimiento de toda la semana. La posición se cierra al cabo de las $h$ sesiones aunque el precio toque antes una barrera, para que la regla sea la misma en todas las configuraciones, también en las que se etiquetan por el signo. Así, la triple barrera decide qué aprende a predecir el modelo, pero no cuándo se cierra la posición.
 
-Cada sesión $t$ abre una cartera con una fracción $1/h$ del capital, en la que cada valor del universo del periodo que cotiza en $t$ recibe $1/(h N_t)$, siendo $N_t$ el número de esos valores. Cada cartera se cierra $h$ sesiones después, así que conviven $h$ carteras solapadas. El capital de los valores fuera del mercado no se invierte y no rinde nada. Con la señal $s_{i,t} \in \{-1, 0, +1\}$ de cada valor $i$, su posición total en $t$ es la suma de las de las carteras abiertas,
+Cada sesión $t$ se abre una cartera con una fracción $1/h$ del capital, que se cierra $h$ sesiones después; así, en cada momento conviven $h$ carteras, una por cada una de las últimas $h$ sesiones. Dentro de la cartera de $t$, los $N_t$ valores del universo del periodo que cotizan ese día reciben el mismo peso, $1/(h N_t)$, en largo, en corto o fuera del mercado según su señal $s_{i,t} \in \{-1, 0, +1\}$. Por ejemplo, con $h = 5$ y 500 valores, cada cartera pone un 0,04 % del capital en cada valor, y un valor con señal +1 cinco días seguidos acumula un 0,2 %. El capital de los valores fuera del mercado no se invierte y no rinde nada. La exposición total a cada valor es la suma de sus pesos en las carteras abiertas,
 
 $$
 w_{i,t} = \frac{1}{h} \sum_{k=0}^{h-1} \frac{s_{i,t-k}}{N_{t-k}} ,
@@ -106,7 +106,7 @@ $$ {#eq-cartera}
 \eqcaption{eq-cartera}{Rentabilidad neta diaria de la cartera}
 ```
 
-donde $R_{i,t+1}$ es la rentabilidad simple del valor $i$ y $c_{\text{tr}}$ el coste por transacción. El segundo término cobra el coste por cada cambio de la posición total: abrir o cerrar un importe es una transacción y pasar de largo a corto, dos. Así, si una cartera cierra una posición larga en un valor la misma sesión en que otra la abre, las dos se compensan y no se opera. Si un valor deja de cotizar, sus posiciones se cierran en su último precio, con el mismo criterio que la etiqueta.
+donde $R_{i,t+1}$ es la rentabilidad simple del valor $i$ y $c_{\text{tr}}$ el coste por transacción. El segundo término descuenta el coste por cada cambio de la posición total: abrir o cerrar una posición es una transacción y pasar de largo a corto, dos. Así, si una cartera cierra una posición larga en un valor la misma sesión en que otra la abre, las dos se compensan y no se opera. Si un valor deja de cotizar, sus posiciones se cierran en su último precio, con el mismo criterio que la etiqueta.
 
 El coste por transacción es del 0,5 %, de modo que abrir y cerrar una posición cuesta un 1 %. Es un supuesto conservador, que recoge la comisión y el *slippage* sin separarlos. Es el coste con que se fija la anchura mínima de las barreras. Como el resultado económico depende mucho de este supuesto [@novymarx2016taxonomy], los resultados se acompañan de un análisis de sensibilidad con otros niveles de coste, que se definen en la @sec-met-diseno.
 
@@ -114,7 +114,7 @@ El coste por transacción es del 0,5 %, de modo que abrir y cerrar una posición
 
 Las variables dependientes se miden con tres grupos de métricas, calculadas en cada periodo de prueba y sobre el conjunto de las pruebas.
 
-- **Clasificación.** El MCC es la métrica principal, porque resume toda la matriz de confusión y no se deja engañar por el desequilibrio de clases [@chicco2020advantages]. Se acompaña de la tasa de acierto, por ser la más extendida en la literatura, y del valor F1 promediado entre clases.
+- **Clasificación.** El MCC es la métrica principal, porque resume toda la matriz de confusión y además mitiga el el desequilibrio de clases [@chicco2020advantages]. Se acompaña de la tasa de acierto, por ser la más extendida en la literatura, y del valor F1 promediado entre clases.
 - **Clasificación selectiva.** Para las configuraciones con abstención, la cobertura alcanzada, el riesgo selectivo (la tasa de error en las observaciones en que el modelo se pronuncia) y la curva riesgo-cobertura de la @eq-riesgo-cobertura, resumida en el área bajo ella.
 - **Utilidad económica.** Se calcula sobre la serie diaria de la @eq-cartera. La métrica principal es el ratio de Sharpe anualizado de la rentabilidad neta, $\sqrt{252}\,\bar{R}^{\text{neta}} / \hat{s}(R^{\text{neta}})$ [@sharpe1994sharpe], sin restar un tipo sin riesgo porque el capital no invertido no rinde nada. Se acompaña de la rentabilidad neta anualizada compuesta, de la máxima caída del capital desde un máximo anterior (*maximum drawdown*) y de la rotación media diaria, la fracción del capital que se opera cada día.
 

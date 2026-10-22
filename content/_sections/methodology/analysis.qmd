@@ -6,7 +6,7 @@ La validación es un *walk-forward* purgado sobre los 31 periodos de estudio de 
 
 Cada fuente de *data leakage* de la @sec-mt-evaluacion tiene su control:
 
-- **Solapamiento de etiquetas.** La etiqueta de la sesión $t$ usa precios hasta $\tau_t \le t + 5$. Se purgan del entrenamiento las observaciones cuyo intervalo $[t, \tau_t]$ llega a la prueba, y de la misma forma las que llegan a la validación interna [@lopezdeprado2018advances]. No se aplica embargo, porque el entrenamiento nunca es posterior a la prueba: el embargo solo protege cuando hay datos de entrenamiento después de los de prueba, como en la validación cruzada combinatoria.
+- **Solapamiento de etiquetas.** La etiqueta de la sesión $t$ usa precios hasta $\tau_t \le t + 5$. Se purgan del entrenamiento las observaciones cuyo intervalo $[t, \tau_t]$ llega a la prueba, y de la misma forma las que llegan a la validación interna [@lopezdeprado2018advances]. No se aplica embargo, porque el entrenamiento nunca es posterior a la prueba.
 - **Estadísticos calculados con toda la muestra.** La normalización de las entradas usa solo el entrenamiento de cada periodo (@sec-met-variables), y la volatilidad de las barreras en la sesión $t$ usa solo rentabilidades hasta $t$.
 - **Selección del universo.** Cada periodo usa los miembros del índice en su fecha de corte, que se conocían ese día, y los mantiene en la prueba aunque salgan del índice (@sec-met-datos).
 - **Decisiones de diseño.** Los hiperparámetros, los parámetros de la etiqueta y la cobertura de la abstención se eligen una sola vez con datos anteriores a la primera prueba (@sec-met-diseno), y no se revisan a la vista de las pruebas.
