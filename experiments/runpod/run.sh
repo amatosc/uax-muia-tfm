@@ -1,28 +1,42 @@
 #!/usr/bin/env bash
 # Ejecuta un notebook de modelos en un pod de RunPod desde este ordenador.
 #
+# El código vive en el disco del pod (/workspace/tfm, efímero). Los resultados viven en el volumen global montado en
+# /workspace-global: experiments/results del pod es un enlace a /workspace-global/tfm/results, así que los
+# entrenamientos sobreviven al pod. El pod debe crearse con el volumen global en /workspace-global.
+#
 # Uso:   experiments/runpod/run.sh <ip> <puerto> <orden> [argumentos]
 #   sync                   copia el proyecto a /workspace/tfm del pod (no toca experiments/results del pod)
-#   setup                  instala uv y las dependencias en el pod, y comprueba la GPU
+#   link                   comprueba el volumen global y enlaza experiments/results del pod a él (no necesita sync)
+#   setup                  link, e instala uv y las dependencias en el pod, y comprueba la GPU
 #   run <notebook> [--trial]  lanza el notebook en una sesión de tmux; con --trial, en el pod, con TRIAL = True
-#   status                 muestra las sesiones de tmux, la GPU y los entrenamientos guardados
+#   status                 muestra las sesiones de tmux, la GPU, los entrenamientos guardados y el uso del volumen
 #   logs                   muestra el final de la salida de la sesión de tmux
+#   archive <notebook>     al terminar: copia al volumen el notebook ejecutado, experiments/config y el registro
+#   push                   sube al volumen el experiments/results local (reutiliza entrenamientos de este ordenador)
 #   pull                   trae solo experiments/results (copia de seguridad durante la ejecución; no borra nada local)
 #   fetch <notebook>       trae el notebook ejecutado, experiments/config (sin pisar ficheros locales más nuevos) y
-#                          experiments/results (sobrescribe el notebook local)
+#                          experiments/results (sobrescribe el notebook local); si el pod ya no tiene el notebook
+#                          ejecutado, toma la copia archivada en el volumen
 #   ssh                    abre una sesión SSH
 #
 # La ip y el puerto salen de `ssh.direct` del pod (get-pod o la consola de RunPod). Ejemplo completo:
 #   experiments/runpod/run.sh 66.92.198.178 12023 sync
 #   experiments/runpod/run.sh 66.92.198.178 12023 setup
 #   experiments/runpod/run.sh 66.92.198.178 12023 run 07_experiment_lstm.ipynb --trial
+# Para bajar los resultados con el pod de GPU ya eliminado, se crea un pod de CPU con el mismo volumen y se usa
+# `link` y `fetch` contra él.
 set -euo pipefail
 
-[[ $# -ge 3 ]] || { sed -n '2,17p' "$0"; exit 1; }
+[[ $# -ge 3 ]] || { sed -n '2,28p' "$0"; exit 1; }
 HOST="$1"; PORT="$2"; CMD="$3"; shift 3
 
 KEY="$HOME/.ssh/id_rsa"
 REMOTE_DIR="/workspace/tfm"
+# Volumen global (almacenamiento de objetos): solo para ficheros grandes que se escriben una vez. El código, el
+# entorno virtual y los registros en vivo se quedan en el disco del pod.
+STORE_ROOT="/workspace-global"
+STORE_DIR="$STORE_ROOT/tfm"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Los pods son efímeros y la ip y el puerto se reutilizan con otras claves de host: no se guardan.
 SSH_OPTS=(-i "$KEY" -p "$PORT" -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o LogLevel=ERROR)
@@ -31,16 +45,34 @@ remote() { ssh "${SSH_OPTS[@]}" "root@$HOST" "$@"; }
 
 session_name() { basename "$1" .ipynb | tr -c 'A-Za-z0-9\n_-' '_'; }
 
+# Falla si el pod se creó sin el volumen global: sin él, los entrenamientos se guardarían en el disco del pod.
+MOUNT_CHECK="grep -q ' $STORE_ROOT ' /proc/mounts || { echo 'El volumen global no está montado en $STORE_ROOT: crea el pod con él' >&2; exit 1; }"
+
 cmd_sync() {
   remote "mkdir -p $REMOTE_DIR; command -v rsync >/dev/null || { apt-get update -qq && apt-get install -y -qq rsync; }"
-  # experiments/results se excluye: en el pod están los entrenamientos que se reanudan, y no deben pisarse.
+  # experiments/results se excluye: en el volumen están los entrenamientos que se reanudan, y no deben pisarse.
   rsync -az --stats -e "ssh ${SSH_OPTS[*]}" \
     --exclude .venv --exclude .git --exclude content --exclude research --exclude artefacts \
     --exclude planning --exclude __pycache__ --exclude .ipynb_checkpoints --exclude experiments/results \
     "$ROOT/" "root@$HOST:$REMOTE_DIR/"
 }
 
+cmd_link() {
+  remote "bash -s" <<EOF
+set -euo pipefail
+$MOUNT_CHECK
+command -v rsync >/dev/null || { apt-get update -qq && apt-get install -y -qq rsync; }
+mkdir -p $STORE_DIR/results $REMOTE_DIR/experiments
+RES=$REMOTE_DIR/experiments/results
+# Un directorio real (p. ej., de un pod sin enlazar) se mueve al volumen antes de sustituirlo por el enlace.
+if [ ! -L "\$RES" ] && [ -d "\$RES" ]; then cp -a "\$RES"/. $STORE_DIR/results/ && rm -rf "\$RES"; fi
+ln -sfn $STORE_DIR/results "\$RES"
+echo "\$RES -> \$(readlink "\$RES")"
+EOF
+}
+
 cmd_setup() {
+  cmd_link
   remote "bash -s" <<EOF
 set -euo pipefail
 command -v tmux >/dev/null || { apt-get update -qq && apt-get install -y -qq tmux; }
@@ -61,6 +93,8 @@ cmd_run() {
   # Los contenedores ven los núcleos del servidor, no los asignados al pod: N_JOBS=<vCPUs del pod> evita sobrecargarlo.
   local jobs=""
   [[ -n "${N_JOBS:-}" ]] && jobs="N_JOBS=$N_JOBS "
+  # Sin el enlace, los entrenamientos se guardarían en el disco del pod: se exige antes de lanzar.
+  remote "$MOUNT_CHECK; [ \"\$(readlink $REMOTE_DIR/experiments/results)\" = '$STORE_DIR/results' ] || { echo 'experiments/results no está enlazado al volumen: ejecuta setup' >&2; exit 1; }"
   # La prueba rápida cambia TRIAL solo en la copia del pod; el siguiente sync la restaura.
   if [[ "$trial" == "--trial" ]]; then
     remote "sed -i 's/^\\( *\"\\)TRIAL = False/\\1TRIAL = True/' $REMOTE_DIR/experiments/$nb && grep -c 'TRIAL = True' $REMOTE_DIR/experiments/$nb"
@@ -73,10 +107,31 @@ cmd_run() {
 
 cmd_status() {
   remote "tmux ls 2>/dev/null || echo 'sin sesiones de tmux'; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; \
-    for d in $REMOTE_DIR/experiments/results/*/; do [ -d \"\$d\" ] && echo \"\$d: \$(find \"\$d\" -type f | wc -l) ficheros\"; done"
+    for d in $REMOTE_DIR/experiments/results/*/; do [ -d \"\$d\" ] && echo \"\$d: \$(find \"\$d\" -type f | wc -l) ficheros\"; done; \
+    du -sh $STORE_DIR 2>/dev/null || echo 'sin $STORE_DIR (volumen sin enlazar)'"
 }
 
 cmd_logs() { remote "tail -n 40 /workspace/*.log 2>/dev/null || echo 'sin registros'"; }
+
+# Al terminar un notebook y antes de eliminar el pod: lo que no son entrenamientos y vive en el disco del pod (el
+# notebook con sus salidas, config/ y el registro) pasa al volumen. Los entrenamientos ya se guardan allí al acabar.
+cmd_archive() {
+  [[ $# -ge 1 ]] || { echo "Falta el notebook (por ejemplo, 07_experiment_lstm.ipynb)" >&2; exit 1; }
+  local nb="$1" name
+  name="$(session_name "$nb")"
+  remote "$MOUNT_CHECK; tmux has-session -t $name 2>/dev/null && { echo 'La sesión $name sigue en marcha' >&2; exit 1; }; \
+    mkdir -p $STORE_DIR/executed $STORE_DIR/config $STORE_DIR/logs && \
+    cp -p $REMOTE_DIR/experiments/$nb $STORE_DIR/executed/ && \
+    cp -pr $REMOTE_DIR/experiments/config/. $STORE_DIR/config/ && \
+    { [ ! -f /workspace/$name.log ] || cp -p /workspace/$name.log $STORE_DIR/logs/; } && \
+    echo 'Archivado en $STORE_DIR'"
+}
+
+cmd_push() {
+  remote "[ \"\$(readlink $REMOTE_DIR/experiments/results)\" = '$STORE_DIR/results' ] || { echo 'experiments/results no está enlazado al volumen: ejecuta link' >&2; exit 1; }"
+  mkdir -p "$ROOT/experiments/results"
+  rsync -az --stats -e "ssh ${SSH_OPTS[*]}" "$ROOT/experiments/results/" "root@$HOST:$REMOTE_DIR/experiments/results/"
+}
 
 cmd_pull() {
   mkdir -p "$ROOT/experiments/results"
@@ -85,21 +140,33 @@ cmd_pull() {
 
 cmd_fetch() {
   [[ $# -ge 1 ]] || { echo "Falta el notebook (por ejemplo, 07_experiment_lstm.ipynb)" >&2; exit 1; }
-  rsync -az --stats -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/$1" "$ROOT/experiments/"
+  local nb="$1" src="$REMOTE_DIR/experiments/$1"
+  # El notebook del disco del pod puede ser el que copió sync, sin ejecutar: la copia archivada gana si es más nueva
+  # (archive conserva la fecha del notebook ejecutado).
+  if remote "[ -f $STORE_DIR/executed/$nb ] && { [ ! -f $src ] || [ $STORE_DIR/executed/$nb -nt $src ]; }"; then
+    src="$STORE_DIR/executed/$nb"
+  fi
+  rsync -az --stats -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$src" "$ROOT/experiments/$nb"
   # --update: un fichero de config/ más nuevo en local (p. ej., tuning_xgboost.json ajustado en este ordenador después
-  # del último sync) no se sustituye por la copia del pod.
-  rsync -az --update -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/config/" "$ROOT/experiments/config/"
+  # del último sync) no se sustituye por la copia del pod ni por la archivada.
+  rsync -az --update -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/config/" "$ROOT/experiments/config/" || true
+  remote "[ -d $STORE_DIR/config ]" && \
+    rsync -az --update -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$STORE_DIR/config/" "$ROOT/experiments/config/"
+  mkdir -p "$ROOT/experiments/results"
   rsync -az --stats -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/results/" "$ROOT/experiments/results/"
 }
 
 case "$CMD" in
-  sync)   cmd_sync ;;
-  setup)  cmd_setup ;;
-  run)    cmd_run "$@" ;;
-  status) cmd_status ;;
-  logs)   cmd_logs ;;
-  pull)   cmd_pull ;;
-  fetch)  cmd_fetch "$@" ;;
-  ssh)    exec ssh "${SSH_OPTS[@]}" "root@$HOST" ;;
-  *)      sed -n '2,17p' "$0"; exit 1 ;;
+  sync)    cmd_sync ;;
+  link)    cmd_link ;;
+  setup)   cmd_setup ;;
+  run)     cmd_run "$@" ;;
+  status)  cmd_status ;;
+  logs)    cmd_logs ;;
+  archive) cmd_archive "$@" ;;
+  push)    cmd_push ;;
+  pull)    cmd_pull ;;
+  fetch)   cmd_fetch "$@" ;;
+  ssh)     exec ssh "${SSH_OPTS[@]}" "root@$HOST" ;;
+  *)       sed -n '2,28p' "$0"; exit 1 ;;
 esac
