@@ -63,7 +63,7 @@ ewma_lambda = 0.94
 # casi equilibradas (28,5 %, 37,3 % y 34,2 % de −1, 0 y +1) y una barrera mediana de 2,2 veces el coste, que se
 # mantienen en las pruebas. Con h = 1 no hay candidatas: la barrera que cubre el coste deja casi todo en la clase 0. Los
 # lee 03_data_split.ipynb (purga con el horizonte configurado). 04_labels.ipynb compara toda la malla para elegirlos y
-# solo los usa en la figura con un ejemplo de cada clase y en la estabilidad de las candidatas con el mismo horizonte.
+# solo los usa en la figura con un ejemplo de cada clase y para el k mínimo con el horizonte elegido.
 horizon = 5
 multiplier = 0.7
 # Criterios con los que 04_labels.ipynb señala las combinaciones (h, k) candidatas en los datos de ajuste: la barrera
@@ -215,8 +215,8 @@ confidence = "max_softmax"
 # La cobertura c se elige una sola vez, en el ajuste ([tuning]), y vale para todas las configuraciones (también XGBoost):
 # la de `coverage_grid` con mayor ratio de Sharpe bruto (sin costes) medio entre semillas en la validación del ajuste,
 # con la LSTM completa (triple barrera, pérdida ponderada y abstención posterior) y los hiperparámetros elegidos. El
-# umbral sale de la validación interna, como en cada periodo. Bruto y no neto: en el ajuste, con el coste principal
-# todas las coberturas perdían, y el Sharpe neto elegía la que menos opera, no la que mejor predice. Los costes siguen en
+# umbral sale de la validación interna, como en cada periodo. Bruto y no neto: en el ajuste, el Sharpe neto es máximo
+# con c = 0,4 y negativo sin abstención: premia operar menos, no predecir mejor. Los costes siguen en
 # el resultado principal de las pruebas (Sharpe neto), en la sensibilidad y en el coste de equilibrio.
 coverage_criterion = "gross_sharpe"
 # Abstención integrada (SelectiveNet, Geifman y El-Yaniv, 2019): la misma c como cobertura objetivo, para comparar las
@@ -249,13 +249,13 @@ index = "^GSPC"
 sma_sessions = 200
 # Volatilidad: la diaria con ponderación exponencial de [volatility], en `volatility_buckets` grupos de igual tamaño
 # (baja, media y alta) con los cortes calculados sobre todas las sesiones de prueba. Los cortes miran a todo el periodo,
-# lo que no es una fuga: el régimen solo clasifica a posteriori días ya evaluados.
+# lo que no supone data leakage: el régimen solo clasifica a posteriori días ya evaluados.
 volatility_buckets = 3
 
 [analysis]
 # Contrastes de las hipótesis (notebook de resultados). Nivel de significación y corrección de Holm sobre las
 # comparaciones planificadas de las hipótesis y del criterio de éxito (el modelo completo, en sus dos versiones, frente a
-# la línea base). La búsqueda entre las configuraciones la corrigen el DSR, el PBO y el conjunto de confianza de modelos.
+# la línea base). La búsqueda entre las configuraciones la corrigen el DSR y el PBO.
 alpha = 0.05
 correction = "holm"
 # Semillas: los contrastes usan la serie diaria media entre semillas de cada configuración (como repartir el capital

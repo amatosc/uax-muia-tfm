@@ -12,7 +12,7 @@ Los objetivos específicos de la @sec-objetivos-especificos son de dos tipos. Un
 
 **P3. ¿Qué mecanismo de abstención funciona mejor, y hace la abstención innecesaria la clase lateral?** (OE3). La pregunta tiene dos partes. La primera compara las dos vías de abstención de la @sec-mt-abstencion: el umbral de confianza aplicado tras el entrenamiento y el rechazo aprendido dentro de la arquitectura. La segunda retoma a @chalkidis2021trading, que obtuvieron mejores resultados con clasificadores binarios selectivos que con los de tres clases, con etiquetas a un solo periodo.
 
-- *H3a*: no se formula una dirección *a priori*. Se contrasta si las dos vías difieren en riesgo selectivo a igualdad de cobertura y en utilidad económica neta.
+- *H3a*: no se formula una dirección *a priori*. Se contrasta si las dos vías, a igual cobertura, difieren en acierto direccional y en utilidad económica neta, y su riesgo selectivo se compara a lo largo de la curva riesgo-cobertura.
 - *H3b*: con etiquetas de triple barrera, la abstención no hace redundante la clase lateral. El modelo completo supera a la variante que sustituye la triple barrera por el signo de la rentabilidad y conserva la abstención.
 - *Comparación*: para H3a, las dos variantes de abstención sobre el mismo modelo, a lo largo de la curva riesgo-cobertura. Para H3b, el modelo completo frente a su ablación inversa sin triple barrera, que reproduce el planteamiento de @chalkidis2021trading.
 
