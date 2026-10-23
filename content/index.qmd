@@ -1,7 +1,10 @@
 ---
 title: Predicción de tendencias de mercado bajo ruido extremo
+subtitle: Un estudio de ablación sobre etiquetado, función de pérdida, abstención y adaptación al régimen
+date: last-modified
 authors:
   - name: Alejandro Matos Caballero
+    email: alex.matosc@gmail.com, amatocab@myuax.com
     affiliation: Universidad Alfonso X El Sabio
     roles: writing
     corresponding: true
