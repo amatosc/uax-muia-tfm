@@ -1,11 +1,62 @@
-## Anexo B. Tablas complementarias {.unnumbered}
+```{=latex}
+\clearpage
+```
+
+## Anexo B. Tablas y figuras complementarias {.unnumbered}
 
 ```{=latex}
 \setcounter{table}{0}
 \renewcommand{\thetable}{B.\arabic{table}}
 \renewcommand{\theHtable}{B.\arabic{table}}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{B.\arabic{figure}}
+\renewcommand{\theHfigure}{B.\arabic{figure}}
 ```
 
-Este anexo recoge tablas que completan las del cuerpo del trabajo, pero que no son necesarias para seguirlo.
+Este anexo recoge tablas y figuras que completan las del cuerpo del trabajo, pero que no son necesarias para seguirlo.
+
+{{< embed ../experiments/02_eda.ipynb#tbl-eda-dispersion-1 >}}
+
+{{< embed ../experiments/02_eda.ipynb#tbl-eda-dispersion-5 >}}
+
+```{=latex}
+\clearpage
+```
+
+{{< embed ../experiments/02_eda.ipynb#tbl-eda-dispersion-10 >}}
+
+{{< embed ../experiments/02_eda.ipynb#tbl-eda-dispersion-20 >}}
+
+```{=latex}
+\clearpage
+```
+
+{{< embed ../experiments/02_eda.ipynb#tbl-eda-contrastes >}}
+
+{{< embed ../experiments/02_eda.ipynb#tbl-eda-colas >}}
+
+{{< embed ../experiments/02_eda.ipynb#fig-eda-correlacion >}}
+
+```{=latex}
+\clearpage
+```
+
+{{< embed ../experiments/04_labels.ipynb#tbl-lab-signo >}}
+
+{{< embed ../experiments/04_labels.ipynb#tbl-lab-lambda >}}
+
+```{=latex}
+\clearpage
+```
+
+{{< embed ../experiments/04_labels.ipynb#tbl-lab-clases >}}
+
+```{=latex}
+\clearpage
+```
 
 {{< embed ../experiments/04_labels.ipynb#tbl-lab-tramos >}}
+
+{{< embed ../experiments/05_tuning_lstm.ipynb#tbl-tun-datos >}}
+
+{{< embed ../experiments/05_tuning_lstm.ipynb#fig-tun-lstm >}}

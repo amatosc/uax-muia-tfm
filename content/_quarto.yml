@@ -3,6 +3,7 @@ project:
   output-dir: .render
 
 lang: es
+date-format: DD-MM-YYYY
 
 manuscript:
   article: index.qmd
@@ -13,7 +14,6 @@ format:
     toc: true
     toc-depth: 3
     number-sections: true
-    # Títulos de tablas y figuras debajo.
     tbl-cap-location: bottom
     fig-cap-location: bottom
     # Todas las tablas en letra pequeña, las del texto y las de los notebooks: Quarto las escribe como longtable.
@@ -22,8 +22,24 @@ format:
         \usepackage{etoolbox}
         \AtBeginEnvironment{longtable}{\small}
         \AtBeginEnvironment{tabular}{\small}
+        % Diagramas (figura de la celda LSTM).
+        \usepackage{tikz}
+        \usetikzlibrary{arrows.meta, shapes.geometric}
         % Nombre de una ecuación, debajo y centrado como los títulos de tablas y figuras: \eqcaption{eq-...}{Nombre}.
         \newcommand{\eqcaption}[2]{\nopagebreak[4]\par\vspace{-0.5\baselineskip}{\centering\small Ecuación~\ref{#1}: #2\par}\medskip}
+        % Superíndices Unicode (10⁻³, en el texto y en las tablas de los notebooks): la fuente no los tiene.
+        \usepackage{newunicodechar}
+        \newunicodechar{⁻}{\ensuremath{^{-}}}
+        \newunicodechar{⁰}{\ensuremath{^{0}}}
+        \newunicodechar{¹}{\ensuremath{^{1}}}
+        \newunicodechar{²}{\ensuremath{^{2}}}
+        \newunicodechar{³}{\ensuremath{^{3}}}
+        \newunicodechar{⁴}{\ensuremath{^{4}}}
+        \newunicodechar{⁵}{\ensuremath{^{5}}}
+        \newunicodechar{⁶}{\ensuremath{^{6}}}
+        \newunicodechar{⁷}{\ensuremath{^{7}}}
+        \newunicodechar{⁸}{\ensuremath{^{8}}}
+        \newunicodechar{⁹}{\ensuremath{^{9}}}
 
 execute:
   freeze: true

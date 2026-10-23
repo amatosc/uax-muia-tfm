@@ -7,7 +7,7 @@ import pytest
 from lib.labels import ewma_volatility, horizon_returns, horizon_t1, sign_labels, triple_barrier
 
 H = 5
-SIGMA = 0.01  # σ constante: las barreras quedan en ±k·1 %
+SIGMA = 0.01  # σ constante: las barreras quedan en ±k·√H·1 %
 
 
 def panel(**series):
@@ -17,7 +17,8 @@ def panel(**series):
     return pd.DataFrame({s: v + [np.nan] * (n - len(v)) for s, v in series.items()}, index=index, dtype=float)
 
 
-def barrier(close, k=1.0):
+def barrier(close, k=1 / np.sqrt(H)):
+    """Triple barrera con σ constante; con el k por defecto, las barreras quedan en ±1 %."""
     sigma = pd.DataFrame(SIGMA, index=close.index, columns=close.columns)
     return triple_barrier(close, sigma, H, k, k)
 
@@ -70,6 +71,17 @@ def test_hueco_no_rompe_el_recorrido():
     out = barrier(close)
     assert out["label"]["A"].iloc[0] == 1
     assert out["t1"]["A"].iloc[0] == close.index[3]
+
+
+def test_la_barrera_crece_con_la_raiz_del_horizonte():
+    close = panel(A=geometric(100, 0.006, 20))  # +0,6 % por sesión
+    sigma = pd.DataFrame(SIGMA, index=close.index, columns=close.columns)
+    # h = 1: barrera del 1 %, que una sesión no alcanza (lateral).
+    assert triple_barrier(close, sigma, 1, 1, 1)["label"]["A"].iloc[0] == 0
+    # h = 4: barrera del 2 %, que se toca en la cuarta sesión (2,4 %).
+    out = triple_barrier(close, sigma, 4, 1, 1)
+    assert out["label"]["A"].iloc[0] == 1
+    assert out["t1"]["A"].iloc[0] == close.index[4]
 
 
 def test_sin_sigma_no_hay_etiqueta():

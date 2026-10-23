@@ -78,8 +78,10 @@ def horizon_t1(close, h):
 def triple_barrier(close, sigma, h, k_up, k_down):
     """Etiquetado por triple barrera (López de Prado, 2018) con tres clases.
 
-    Barreras horizontales en ±k·σₜ sobre el retorno logarítmico y barrera vertical a h sesiones. La etiqueta es +1 o −1
-    según la barrera horizontal que se toca primero, y 0 si no se toca ninguna. Si el valor deja de cotizar antes de
+    Barreras horizontales en ±k·σₜ·√h sobre el retorno logarítmico y barrera vertical a h sesiones. σₜ es la volatilidad
+    diaria y σₜ·√h, la de la rentabilidad a h sesiones si los retornos diarios fueran independientes, así que un mismo k
+    significa lo mismo con cualquier horizonte (López de Prado usa σₜ diaria con la barrera vertical a un día). La
+    etiqueta es +1 o −1 según la barrera horizontal que se toca primero, y 0 si no se toca ninguna. Si el valor deja de cotizar antes de
     t+h (o hay huecos al final del recorrido), su último cierre hace de barrera vertical. En las últimas h sesiones del
     calendario solo hay etiqueta si se toca una barrera horizontal antes del final de la muestra.
 
@@ -89,7 +91,7 @@ def triple_barrier(close, sigma, h, k_up, k_down):
       - `ret`: retorno logarítmico de t a τₜ.
     """
     paths = _forward_log_returns(close, h)
-    s = sigma.reindex_like(close).to_numpy(dtype=float)
+    s = sigma.reindex_like(close).to_numpy(dtype=float) * np.sqrt(h)
     with np.errstate(invalid="ignore"):
         up, down = paths >= k_up * s, paths <= -k_down * s
     hit = up | down  # una sesión no puede tocar las dos: k_up·σ > 0 > −k_down·σ

@@ -56,7 +56,7 @@
     },
     "labels": {
       "horizon": 5,
-      "multiplier": 1.5,
+      "multiplier": 0.7,
       "min_cost_ratio": 2.0,
       "min_class_share": 0.2,
       "sign_horizon": 5

@@ -11,12 +11,12 @@ El repositorio se organiza de la siguiente forma:
 - `artefacts`: Contenedor de artefactos generados y listos para compartir.
 - `content`: Contiene toda la prosa del trabajo. Dentro hay un proyecto de `quarto` para gestionar y renderizar el contenido.
 - `data`: Se almacenan datos utilizados en los experimentos o contenido.
-  - `data/raw`: histórico diario de cada ticker válido del universo tal y como lo da el proveedor, con todo lo descargado (lo actualiza `experiments/00_universe.ipynb`; los notebooks solo usan las sesiones hasta la fecha de corte).
+  - `data/raw`: histórico diario de cada ticker válido del universo tal y como lo da el proveedor, con todo lo descargado (lo actualiza `experiments/00_universe.ipynb`; los notebooks solo usan las sesiones hasta la fecha final de la muestra).
   - `data/index`: histórico diario del S&P 500 (^GSPC), con el que se clasifican las sesiones de prueba en regímenes de mercado (lo actualiza `experiments/00_universe.ipynb`).
   - `data/processed`: *features* y etiquetas calculadas para los experimentos (aún vacía).
 - `research`: Artículos de investigación (carpeta local, excluida del control de versiones vía `.gitignore`).
 - `experiments`: Contiene todo el código, desde descarga de datos, entrenamiento de modelos, etc.
-  - `experiments/config/settings.toml`: decisiones de diseño cerradas y comunes a todos los notebooks (frecuencia, proveedor, fecha de corte, reglas de validación, ventana de entrada y fuente del universo con los cambios de ticker).
+  - `experiments/config/settings.toml`: decisiones de diseño cerradas y comunes a todos los notebooks (frecuencia, proveedor, fecha final de la muestra, reglas de validación, ventana de entrada y fuente del universo con los cambios de ticker).
   - `experiments/config/universe.json`: universo del S&P 500 (generado, no se edita a mano): los tickers válidos con sus ventanas de pertenencia al índice y, aparte, las empresas descartadas con el motivo.
   - `experiments/config/sample.json`: muestra validada (generada, no se edita a mano): los valores que pasan las reglas de calidad y, aparte, las series descartadas con el motivo.
   - `experiments/config/tuning_lstm.json` y `experiments/config/tuning_xgboost.json`: resultado del ajuste (generados, no se editan a mano): hiperparámetros de la LSTM y cobertura de la abstención en el primero, hiperparámetros de XGBoost en el segundo, cada uno con las secciones de la configuración con que se obtuvo.
@@ -51,14 +51,7 @@ echo "DYLD_LIBRARY_PATH=\"$PWD/.venv/lib/python3.13/site-packages/torch/lib\"" >
 La variable debe estar fijada al arrancar Python; cambiarla después no tiene efecto. Además, macOS la borra al pasar por `/bin/sh`, y los ejecutables del entorno virtual (`.venv/bin/pytest`, `.venv/bin/jupyter`…) arrancan con `/bin/sh` porque la ruta del repositorio tiene espacios. Por eso se lanza todo con el fichero y con `python -m`:
 
 - Pruebas: `uv run --env-file .env python -m pytest`.
-- Notebooks: un *kernel* de Jupyter propio, `tfm`, que lleva la variable en su definición. Jupyter lo arranca con el Python del entorno virtual directamente, sin pasar por `/bin/sh`, y los procesos de los entrenamientos en paralelo la heredan. Se instala una vez desde la raíz (y otra vez si se mueve el repositorio):
-
-  ```sh
-  uv run python -m ipykernel install --user --name tfm --display-name "tfm (.venv)" \
-    --env DYLD_LIBRARY_PATH "$PWD/.venv/lib/python3.13/site-packages/torch/lib"
-  ```
-
-  En VS Code se elige en *Select Kernel → Jupyter Kernel… → tfm (.venv)*; con `nbconvert`, con `--ExecutePreprocessor.kernel_name=tfm`. Para entrenar en la CPU del Mac, que con la LSTM es más rápida que MPS, se añade `--env KERAS_TORCH_DEVICE cpu` al mismo comando.
+- Notebooks: el *kernel* es el entorno virtual del proyecto (`.venv`, el `python3` que guardan los notebooks en sus metadatos), sin ningún *kernel* de Jupyter propio. En VS Code se elige en *Select Kernel → Python Environments → .venv*. La variable de `.env` (`DYLD_LIBRARY_PATH`, y `KERAS_TORCH_DEVICE=cpu` para entrenar en la CPU del Mac, que con la LSTM es más rápida que MPS) debe llegar al proceso del *kernel*; los procesos de los entrenamientos en paralelo la heredan. Desde la terminal, `uv run --env-file .env python -m jupyter nbconvert --execute --ExecutePreprocessor.kernel_name=python3 …`.
 - Otros lanzadores: `uv run --env-file .env python -m <módulo>` (por ejemplo, `python -m jupyter lab`).
 
 Si la variable no está fijada, `models.py` no falla: limita OpenMP a un hilo, con el que las dos copias conviven, y avisa con un `UserWarning`. XGBoost tarda entonces unas cuatro veces más fuera de los entrenamientos en paralelo; la LSTM no lo nota, porque rinde más con un hilo. Los entrenamientos en paralelo no cambian: cada proceso usa un solo hilo con la variable o sin ella. En Linux no hace falta nada de esto.

@@ -5,7 +5,7 @@
 frequency = "day"
 provider = "yfinance"
 # Inicio: el dato más antiguo disponible de cada empresa (histórico completo, no desde su alta en el índice).
-# Fecha de corte de la muestra: la última fecha de composición de la fuente del universo ([universe.source]), para que
+# Fecha final de la muestra: la última fecha de composición de la fuente del universo ([universe.source]), para que
 # el universo y los precios cubran el mismo periodo sin añadir cambios a mano. data/raw/ guarda todo lo
 # descargado (00_universe.ipynb lo actualiza a diario) y los notebooks ignoran las sesiones posteriores a esta fecha al cargar.
 cutoff = 2026-08-18
@@ -50,21 +50,24 @@ batch_size = 256
 # Parámetro λ de la volatilidad con ponderación exponencial, σ²ₜ = λ·σ²ₜ₋₁ + (1 − λ)·r²ₜ. Lo usan el análisis exploratorio
 # (volatilidad condicional) y el etiquetado (anchura de las barreras). 0,94 es el valor de RiskMetrics (J.P. Morgan, 1996)
 # para datos diarios. Se eligió junto con [labels] en 04_labels.ipynb, que no lo lee (calcula la malla con 0,94 como
-# referencia y la repite con otros valores): con λ entre 0,90 y 0,98 las combinaciones candidatas son las mismas. Lo lee
-# 02_eda.ipynb.
+# referencia y la repite con otros valores): con λ entre 0,90 y 0,98 las candidatas con h = 5 y la elección no cambian;
+# solo entra o sale alguna de 10 o 20 sesiones en el límite de los criterios. Lo lee 02_eda.ipynb.
 ewma_lambda = 0.94
 
 [labels]
 # Etiqueta por triple barrera con barreras simétricas: barrera vertical a `horizon` sesiones y barreras horizontales a
-# ±`multiplier`·σₜ, con σₜ la volatilidad diaria de [volatility] (como López de Prado, 2018). Elegidos entre las
-# combinaciones candidatas de 04_labels.ipynb, sobre los datos de ajuste: la de etiqueta más corta, con las tres clases
-# casi equilibradas (29,7 %, 34,8 % y 35,5 % de −1, 0 y +1) y una barrera mediana de 2,1 veces el coste, que se mantienen
-# en las pruebas. Los lee 03_data_split.ipynb (purga con el horizonte configurado). 04_labels.ipynb compara toda la malla
-# para elegirlos y solo los usa en la figura con un ejemplo de cada clase.
+# ±`multiplier`·σₜ·√`horizon`, con σₜ la volatilidad diaria de [volatility] (López de Prado, 2018, la usa sin escalar,
+# con la barrera vertical a un día). σₜ·√h es la volatilidad a h sesiones si los retornos diarios fueran independientes,
+# así que un mismo multiplicador significa lo mismo con cualquier horizonte. Elegidos entre las combinaciones candidatas
+# de 04_labels.ipynb, sobre los datos de ajuste: la de etiqueta más corta (3,6 sesiones de media), con las tres clases
+# casi equilibradas (28,5 %, 37,3 % y 34,2 % de −1, 0 y +1) y una barrera mediana de 2,2 veces el coste, que se
+# mantienen en las pruebas. Con h = 1 no hay candidatas: la barrera que cubre el coste deja casi todo en la clase 0. Los
+# lee 03_data_split.ipynb (purga con el horizonte configurado). 04_labels.ipynb compara toda la malla para elegirlos y
+# solo los usa en la figura con un ejemplo de cada clase y para el k mínimo con el horizonte elegido.
 horizon = 5
-multiplier = 1.5
+multiplier = 0.7
 # Criterios con los que 04_labels.ipynb señala las combinaciones (h, k) candidatas en los datos de ajuste: la barrera
-# mediana (k·σₜ) cubre al menos `min_cost_ratio` veces el coste de abrir y cerrar una posición de [trading], para que
+# mediana (k·σₜ·√h) cubre al menos `min_cost_ratio` veces el coste de abrir y cerrar una posición de [trading], para que
 # una etiqueta +1 o −1 represente una operación con margen tras el coste, y cada clase (−1, 0 y +1) tiene al menos
 # `min_class_share` de las etiquetas, para que ninguna quede casi vacía. La duración media de la etiqueta no tiene
 # umbral: entre las candidatas, cuanto más corta, menos se purga.
@@ -212,8 +215,8 @@ confidence = "max_softmax"
 # La cobertura c se elige una sola vez, en el ajuste ([tuning]), y vale para todas las configuraciones (también XGBoost):
 # la de `coverage_grid` con mayor ratio de Sharpe bruto (sin costes) medio entre semillas en la validación del ajuste,
 # con la LSTM completa (triple barrera, pérdida ponderada y abstención posterior) y los hiperparámetros elegidos. El
-# umbral sale de la validación interna, como en cada periodo. Bruto y no neto: en el ajuste, con el coste principal
-# todas las coberturas perdían, y el Sharpe neto elegía la que menos opera, no la que mejor predice. Los costes siguen en
+# umbral sale de la validación interna, como en cada periodo. Bruto y no neto: en el ajuste, el Sharpe neto es máximo
+# con c = 0,4 y negativo sin abstención: premia operar menos, no predecir mejor. Los costes siguen en
 # el resultado principal de las pruebas (Sharpe neto), en la sensibilidad y en el coste de equilibrio.
 coverage_criterion = "gross_sharpe"
 # Abstención integrada (SelectiveNet, Geifman y El-Yaniv, 2019): la misma c como cobertura objetivo, para comparar las
@@ -246,13 +249,13 @@ index = "^GSPC"
 sma_sessions = 200
 # Volatilidad: la diaria con ponderación exponencial de [volatility], en `volatility_buckets` grupos de igual tamaño
 # (baja, media y alta) con los cortes calculados sobre todas las sesiones de prueba. Los cortes miran a todo el periodo,
-# lo que no es una fuga: el régimen solo clasifica a posteriori días ya evaluados.
+# lo que no supone data leakage: el régimen solo clasifica a posteriori días ya evaluados.
 volatility_buckets = 3
 
 [analysis]
 # Contrastes de las hipótesis (notebook de resultados). Nivel de significación y corrección de Holm sobre las
 # comparaciones planificadas de las hipótesis y del criterio de éxito (el modelo completo, en sus dos versiones, frente a
-# la línea base). La búsqueda entre las configuraciones la corrigen el DSR, el PBO y el conjunto de confianza de modelos.
+# la línea base). La búsqueda entre las configuraciones la corrigen el DSR y el PBO.
 alpha = 0.05
 correction = "holm"
 # Semillas: los contrastes usan la serie diaria media entre semillas de cada configuración (como repartir el capital

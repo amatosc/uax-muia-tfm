@@ -23,10 +23,10 @@ def period_data(close, tickers, train_window, test_window, *, inputs, window, va
       «lags» (las rentabilidades acumuladas a los horizontes de `lags`, sin normalizar).
 
     El universo son los miembros en el corte con datos hasta él. Las etiquetas (el signo a `sign_horizon` sesiones y la
-    triple barrera a `horizon` sesiones y ±`multiplier`·σₜ) se calculan con los precios hasta el corte, y σₜ con el
-    histórico hasta el corte. El entrenamiento se divide en el del modelo y su validación interna (la última fracción
-    `validation_share`), cada parte purgada en su final. La prueba son los miembros en el corte en las sesiones de
-    `test_window`, mientras cotizan, sin etiquetas: se evalúan después.
+    triple barrera a `horizon` sesiones y ±`multiplier`·σₜ·√`horizon`) se calculan con los precios hasta el corte, y σₜ
+    con el histórico hasta el corte. El entrenamiento se divide en el del modelo y su validación interna (la última
+    fracción `validation_share`), cada parte purgada en su final. La prueba son los miembros en el corte en las sesiones
+    de `test_window`, mientras cotizan, sin etiquetas: se evalúan después.
 
     Devuelve un diccionario con:
       - `parts`: {etiqueta: {parte: {"keys", "x", "y", "w"}}}, con etiqueta «signo» o «triple barrera», parte
