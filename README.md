@@ -51,14 +51,7 @@ echo "DYLD_LIBRARY_PATH=\"$PWD/.venv/lib/python3.13/site-packages/torch/lib\"" >
 La variable debe estar fijada al arrancar Python; cambiarla después no tiene efecto. Además, macOS la borra al pasar por `/bin/sh`, y los ejecutables del entorno virtual (`.venv/bin/pytest`, `.venv/bin/jupyter`…) arrancan con `/bin/sh` porque la ruta del repositorio tiene espacios. Por eso se lanza todo con el fichero y con `python -m`:
 
 - Pruebas: `uv run --env-file .env python -m pytest`.
-- Notebooks: un *kernel* de Jupyter propio, `tfm`, que lleva la variable en su definición. Jupyter lo arranca con el Python del entorno virtual directamente, sin pasar por `/bin/sh`, y los procesos de los entrenamientos en paralelo la heredan. Se instala una vez desde la raíz (y otra vez si se mueve el repositorio):
-
-  ```sh
-  uv run python -m ipykernel install --user --name tfm --display-name "tfm (.venv)" \
-    --env DYLD_LIBRARY_PATH "$PWD/.venv/lib/python3.13/site-packages/torch/lib"
-  ```
-
-  En VS Code se elige en *Select Kernel → Jupyter Kernel… → tfm (.venv)*; con `nbconvert`, con `--ExecutePreprocessor.kernel_name=tfm`. Para entrenar en la CPU del Mac, que con la LSTM es más rápida que MPS, se añade `--env KERAS_TORCH_DEVICE cpu` al mismo comando.
+- Notebooks: el *kernel* es el entorno virtual del proyecto (`.venv`, el `python3` que guardan los notebooks en sus metadatos), sin ningún *kernel* de Jupyter propio. En VS Code se elige en *Select Kernel → Python Environments → .venv*. La variable de `.env` (`DYLD_LIBRARY_PATH`, y `KERAS_TORCH_DEVICE=cpu` para entrenar en la CPU del Mac, que con la LSTM es más rápida que MPS) debe llegar al proceso del *kernel*; los procesos de los entrenamientos en paralelo la heredan. Desde la terminal, `uv run --env-file .env python -m jupyter nbconvert --execute --ExecutePreprocessor.kernel_name=python3 …`.
 - Otros lanzadores: `uv run --env-file .env python -m <módulo>` (por ejemplo, `python -m jupyter lab`).
 
 Si la variable no está fijada, `models.py` no falla: limita OpenMP a un hilo, con el que las dos copias conviven, y avisa con un `UserWarning`. XGBoost tarda entonces unas cuatro veces más fuera de los entrenamientos en paralelo; la LSTM no lo nota, porque rinde más con un hilo. Los entrenamientos en paralelo no cambian: cada proceso usa un solo hilo con la variable o sin ella. En Linux no hace falta nada de esto.
