@@ -12,7 +12,8 @@
 #   run <notebook> [--trial]  lanza el notebook en una sesión de tmux; con --trial, en el pod, con TRIAL = True
 #   status                 muestra las sesiones de tmux, la GPU, los entrenamientos guardados y el uso del volumen
 #   logs                   muestra el final de la salida de la sesión de tmux
-#   archive <notebook>     al terminar: copia al volumen el notebook ejecutado, experiments/config y el registro
+#   archive <notebook>     al terminar: guarda el notebook ejecutado, experiments/config y el registro en la carpeta
+#                          del run_id de esa ejecución (results/<notebook>/<run_id>), junto a sus entrenamientos
 #   push                   sube al volumen el experiments/results local (reutiliza entrenamientos de este ordenador)
 #   pull                   trae solo experiments/results (copia de seguridad durante la ejecución; no borra nada local)
 #   fetch <notebook>       trae el notebook ejecutado, experiments/config (sin pisar ficheros locales más nuevos) y
@@ -28,7 +29,7 @@
 # `link` y `fetch` contra él.
 set -euo pipefail
 
-[[ $# -ge 3 ]] || { sed -n '2,28p' "$0"; exit 1; }
+[[ $# -ge 3 ]] || { sed -n '2,29p' "$0"; exit 1; }
 HOST="$1"; PORT="$2"; CMD="$3"; shift 3
 
 KEY="$HOME/.ssh/id_rsa"
@@ -65,7 +66,7 @@ command -v rsync >/dev/null || { apt-get update -qq && apt-get install -y -qq rs
 mkdir -p $STORE_DIR/results $REMOTE_DIR/experiments
 RES=$REMOTE_DIR/experiments/results
 # Un directorio real (p. ej., de un pod sin enlazar) se mueve al volumen antes de sustituirlo por el enlace.
-if [ ! -L "\$RES" ] && [ -d "\$RES" ]; then cp -a "\$RES"/. $STORE_DIR/results/ && rm -rf "\$RES"; fi
+if [ ! -L "\$RES" ] && [ -d "\$RES" ]; then cp -r "\$RES"/. $STORE_DIR/results/ && rm -rf "\$RES"; fi
 ln -sfn $STORE_DIR/results "\$RES"
 echo "\$RES -> \$(readlink "\$RES")"
 EOF
@@ -95,6 +96,7 @@ cmd_run() {
   [[ -n "${N_JOBS:-}" ]] && jobs="N_JOBS=$N_JOBS "
   # Sin el enlace, los entrenamientos se guardarían en el disco del pod: se exige antes de lanzar.
   remote "$MOUNT_CHECK; [ \"\$(readlink $REMOTE_DIR/experiments/results)\" = '$STORE_DIR/results' ] || { echo 'experiments/results no está enlazado al volumen: ejecuta setup' >&2; exit 1; }"
+  remote "[ -f $REMOTE_DIR/experiments/$nb ] || { echo 'No existe $nb en el pod: ejecuta sync' >&2; exit 1; }"
   # La prueba rápida cambia TRIAL solo en la copia del pod; el siguiente sync la restaura.
   if [[ "$trial" == "--trial" ]]; then
     remote "sed -i 's/^\\( *\"\\)TRIAL = False/\\1TRIAL = True/' $REMOTE_DIR/experiments/$nb && grep -c 'TRIAL = True' $REMOTE_DIR/experiments/$nb"
@@ -113,18 +115,25 @@ cmd_status() {
 
 cmd_logs() { remote "tail -n 40 /workspace/*.log 2>/dev/null || echo 'sin registros'"; }
 
+# Orden remota que da la carpeta de la última ejecución de un notebook en el volumen: la del último entrenamiento
+# guardado en results/<notebook>/<run_id>. El run_id lo calcula el notebook, así que el script no lo conoce.
+latest_run() {
+  echo "find $STORE_DIR/results/$(basename "$1" .ipynb) -mindepth 2 -maxdepth 2 -name '*.joblib' -printf '%T@ %h\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-"
+}
+
 # Al terminar un notebook y antes de eliminar el pod: lo que no son entrenamientos y vive en el disco del pod (el
-# notebook con sus salidas, config/ y el registro) pasa al volumen. Los entrenamientos ya se guardan allí al acabar.
+# notebook con sus salidas, config/ y el registro) se guarda en la carpeta del run_id de esa ejecución, junto a sus
+# entrenamientos. Los entrenamientos ya se guardan allí al acabar.
 cmd_archive() {
   [[ $# -ge 1 ]] || { echo "Falta el notebook (por ejemplo, 07_experiment_lstm.ipynb)" >&2; exit 1; }
   local nb="$1" name
   name="$(session_name "$nb")"
   remote "$MOUNT_CHECK; tmux has-session -t $name 2>/dev/null && { echo 'La sesión $name sigue en marcha' >&2; exit 1; }; \
-    mkdir -p $STORE_DIR/executed $STORE_DIR/config $STORE_DIR/logs && \
-    cp -p $REMOTE_DIR/experiments/$nb $STORE_DIR/executed/ && \
-    cp -pr $REMOTE_DIR/experiments/config/. $STORE_DIR/config/ && \
-    { [ ! -f /workspace/$name.log ] || cp -p /workspace/$name.log $STORE_DIR/logs/; } && \
-    echo 'Archivado en $STORE_DIR'"
+    RUN=\$($(latest_run "$nb")); [ -n \"\$RUN\" ] || { echo 'No hay entrenamientos guardados de $nb' >&2; exit 1; }; \
+    cp $REMOTE_DIR/experiments/$nb \"\$RUN/\" && \
+    mkdir -p \"\$RUN/config\" && cp -r $REMOTE_DIR/experiments/config/. \"\$RUN/config/\" && \
+    { [ ! -f /workspace/$name.log ] || cp /workspace/$name.log \"\$RUN/\"; } && \
+    echo \"Archivado en \$RUN\""
 }
 
 cmd_push() {
@@ -140,18 +149,20 @@ cmd_pull() {
 
 cmd_fetch() {
   [[ $# -ge 1 ]] || { echo "Falta el notebook (por ejemplo, 07_experiment_lstm.ipynb)" >&2; exit 1; }
-  local nb="$1" src="$REMOTE_DIR/experiments/$1"
+  local nb="$1" src="$REMOTE_DIR/experiments/$1" run
+  run="$(remote "$(latest_run "$nb")" || true)"
   # El notebook del disco del pod puede ser el que copió sync, sin ejecutar: la copia archivada gana si es más nueva
-  # (archive conserva la fecha del notebook ejecutado).
-  if remote "[ -f $STORE_DIR/executed/$nb ] && { [ ! -f $src ] || [ $STORE_DIR/executed/$nb -nt $src ]; }"; then
-    src="$STORE_DIR/executed/$nb"
+  # (la copia se hace al terminar, y el volumen no conserva fechas).
+  if [[ -n "$run" ]] && remote "[ -f $run/$nb ] && { [ ! -f $src ] || [ $run/$nb -nt $src ]; }"; then
+    src="$run/$nb"
   fi
   rsync -az --stats -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$src" "$ROOT/experiments/$nb"
   # --update: un fichero de config/ más nuevo en local (p. ej., tuning_xgboost.json ajustado en este ordenador después
   # del último sync) no se sustituye por la copia del pod ni por la archivada.
   rsync -az --update -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/config/" "$ROOT/experiments/config/" || true
-  remote "[ -d $STORE_DIR/config ]" && \
-    rsync -az --update -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$STORE_DIR/config/" "$ROOT/experiments/config/"
+  if [[ -n "$run" ]] && remote "[ -d $run/config ]"; then
+    rsync -az --update -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$run/config/" "$ROOT/experiments/config/"
+  fi
   mkdir -p "$ROOT/experiments/results"
   rsync -az --stats -e "ssh ${SSH_OPTS[*]}" "root@$HOST:$REMOTE_DIR/experiments/results/" "$ROOT/experiments/results/"
 }
@@ -168,5 +179,5 @@ case "$CMD" in
   pull)    cmd_pull ;;
   fetch)   cmd_fetch "$@" ;;
   ssh)     exec ssh "${SSH_OPTS[@]}" "root@$HOST" ;;
-  *)       sed -n '2,28p' "$0"; exit 1 ;;
+  *)       sed -n '2,29p' "$0"; exit 1 ;;
 esac
