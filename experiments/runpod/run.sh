@@ -94,6 +94,8 @@ cmd_run() {
   # Los contenedores ven los núcleos del servidor, no los asignados al pod: N_JOBS=<vCPUs del pod> evita sobrecargarlo.
   local jobs=""
   [[ -n "${N_JOBS:-}" ]] && jobs="N_JOBS=$N_JOBS "
+  # El coste por hora no se puede leer desde dentro del pod: si se fija COST_PER_HOUR (en dólares), se guarda en maquina.json.
+  [[ -n "${COST_PER_HOUR:-}" ]] && jobs="${jobs}COST_PER_HOUR=$COST_PER_HOUR "
   # Sin el enlace, los entrenamientos se guardarían en el disco del pod: se exige antes de lanzar.
   remote "$MOUNT_CHECK; [ \"\$(readlink $REMOTE_DIR/experiments/results)\" = '$STORE_DIR/results' ] || { echo 'experiments/results no está enlazado al volumen: ejecuta setup' >&2; exit 1; }"
   remote "[ -f $REMOTE_DIR/experiments/$nb ] || { echo 'No existe $nb en el pod: ejecuta sync' >&2; exit 1; }"
