@@ -15,4 +15,4 @@ Repositorio del TFM: prosa en Quarto (`content/`), código de experimentos (`exp
 
 - `content/index.qmd` incluye `_sections/*.qmd`; la metodología se reparte en `_sections/methodology/`.
 - Tablas y figuras se insertan con `{{< embed ../experiments/X.ipynb#etiqueta >}}` y `freeze: true`: el título sale de las opciones de la celda, pero el contenido es la salida guardada. Si cambias cómo se calcula o se rotula una tabla o figura, vuelve a ejecutar el notebook.
-- `05_tuning_lstm`, `06_pilot` y `07_experiment_lstm` tardan horas o días (GPU); los de XGBoost (`05_tuning_xgboost` y `07_experiment_xgboost`), minutos. Los `05_*` reescriben `config/tuning_lstm.json` y `config/tuning_xgboost.json`: consulta antes de ejecutar cualquiera de ellos.
+- `05_tuning_lstm`, `06_pilot` y `07_experiment_lstm` tardan horas o días (GPU); los de XGBoost (`05_tuning_xgboost` y `07_experiment_xgboost`), minutos. `08_evaluation` y `09_analysis` tardan minutos y leen las salidas de los `07_*` (con `TRIAL = True`, las de sus pruebas rápidas). Los `05_*` reescriben `config/tuning_lstm.json` y `config/tuning_xgboost.json`: consulta antes de ejecutar cualquiera de ellos.
