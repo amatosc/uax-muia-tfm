@@ -13,10 +13,12 @@ import hashlib
 import importlib.util
 import json
 import os
+import platform
 import re
 import sys
 import time
 import warnings
+from datetime import datetime
 from pathlib import Path
 
 
@@ -248,6 +250,56 @@ def run_id(config):
     """Identificador corto de una configuración (cualquier objeto JSON): nombra la carpeta de resultados de una ejecución,
     para que un cambio de configuración no reutilice resultados anteriores."""
     return hashlib.sha1(json.dumps(config, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
+def _cgroup_limit(name):
+    """Primer valor numérico de un fichero del cgroup (Linux), o None si no existe o no hay límite (`max`)."""
+    try:
+        value = Path("/sys/fs/cgroup", name).read_text().split()[0]
+        return None if value == "max" else int(value)
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def machine_info(n_jobs, device):
+    """Condiciones en que se miden los tiempos, para guardarlas con los entrenamientos (`maquina.json`).
+
+    En un contenedor, el número de núcleos y la memoria que ve Python son los del servidor, no los asignados: los reales
+    salen de los límites del cgroup (`vcpu`, `ram_gb`) y, sin ellos, del sistema. El coste por hora no se puede leer desde
+    dentro del servidor: viene de la variable de entorno `COST_PER_HOUR` (en dólares), si se fija.
+    """
+    import keras
+    import torch
+
+    quota = None
+    try:
+        cpu_max = Path("/sys/fs/cgroup/cpu.max").read_text().split()
+        quota = None if cpu_max[0] == "max" else int(cpu_max[0]) / int(cpu_max[1])
+    except (OSError, ValueError, IndexError):
+        pass
+    ram = _cgroup_limit("memory.max")
+    if ram is None:
+        try:
+            ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+        except (ValueError, OSError, AttributeError):
+            pass
+    info = {
+        "n_jobs": n_jobs,
+        "device": device,
+        "fecha": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "sistema": platform.platform(),
+        "vcpu": round(quota, 1) if quota else os.cpu_count(),
+        "nucleos_visibles": os.cpu_count(),
+        "ram_gb": round(ram / 2**30, 1) if ram else None,
+        "python": platform.python_version(),
+        "torch": torch.__version__,
+        "keras": keras.__version__,
+        "coste_hora_usd": float(os.environ["COST_PER_HOUR"]) if os.environ.get("COST_PER_HOUR") else None,
+    }
+    if device == "cuda" and torch.cuda.is_available():
+        gpu = torch.cuda.get_device_properties(0)
+        info.update(gpu=gpu.name, gpu_memoria_gb=round(gpu.total_memory / 2**30, 1), cuda=torch.version.cuda)
+    return info
 
 
 def _fit_and_save(job, path):

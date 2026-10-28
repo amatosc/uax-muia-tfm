@@ -12,6 +12,7 @@ from lib.models import (
     fit_cached,
     fit_many,
     loss_weights,
+    machine_info,
     to_signals,
 )
 
@@ -151,3 +152,16 @@ def test_entrenamiento_guardado_se_reanuda(tmp_path):
     again = fit_cached(jobs, 1, tmp_path)
     assert list(again) == ["gbm 0", "gbm 1"]
     assert again["gbm 0"]["proba"]["x"] == pytest.approx(first["gbm 0"]["proba"]["x"])  # cargado, no entrenado
+
+
+def test_machine_info_se_guarda_como_json(monkeypatch):
+    import json
+
+    monkeypatch.setenv("COST_PER_HOUR", "0.72")
+    info = machine_info(4, "cpu")
+    assert info["n_jobs"] == 4 and info["device"] == "cpu" and info["coste_hora_usd"] == 0.72
+    assert info["vcpu"] >= 1 and info["ram_gb"] > 0
+    assert json.loads(json.dumps(info)) == info
+
+    monkeypatch.delenv("COST_PER_HOUR")
+    assert machine_info(4, "cpu")["coste_hora_usd"] is None
