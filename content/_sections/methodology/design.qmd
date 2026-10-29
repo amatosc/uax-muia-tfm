@@ -87,7 +87,7 @@ El resultado de una red neuronal depende de la semilla, que fija los pesos inici
 
 El piloto entrena las diez configuraciones de la LSTM en el primer periodo con cinco semillas, con los hiperparámetros y la cobertura del ajuste. Se evalúa solo en la validación interna, de modo que tampoco mira ningún dato de prueba. Da dos resultados. El primero es la desviación típica de las métricas principales entre las cinco semillas del piloto. Con ella se calcula el error típico de la media que tendría el experimento con 3, 5 o 10 semillas, y se compara con las diferencias entre configuraciones. El segundo es el coste: el tiempo por época y por observación de cada entrenamiento, que se extrapola a los 31 periodos con su número de observaciones. Con los dos se elige el número de semillas.
 
-El piloto hizo 35 entrenamientos, los siete distintos con cinco semillas, en un servidor con GPU, seis entrenamientos a la vez. La @tbl-pil-error compara el error típico de la media con las diferencias entre configuraciones. En el ratio de Sharpe neto, la desviación típica entre semillas, 0,41, es un tercio de la que hay entre las medias de las configuraciones, 1,24. En el MCC están más cerca, 0,005 frente a 0,008. Son cifras de un solo periodo: en el experimento, cada métrica combina los 31, y el error de la media es todavía menor.
+El piloto hizo 35 entrenamientos, los siete distintos con cinco semillas, en el procesador del mismo ordenador personal que el experimento, ocho entrenamientos a la vez. La @tbl-pil-error compara el error típico de la media con las diferencias entre configuraciones. En el ratio de Sharpe neto, la desviación típica entre semillas, 0,52, es un tercio de la que hay entre las medias de las configuraciones, 1,64. En el MCC están más cerca, 0,006 frente a 0,014. Son cifras de un solo periodo: en el experimento, cada métrica combina los 31, y el error de la media es todavía menor.
 
 {{< embed ../experiments/06_pilot.ipynb#tbl-pil-error >}}
 
@@ -95,7 +95,7 @@ La @tbl-pil-coste da el coste de cada opción en la misma máquina. El tiempo de
 
 {{< embed ../experiments/06_pilot.ipynb#tbl-pil-coste >}}
 
-Se usan tres semillas. Con ellas, el error típico del ratio de Sharpe neto en un periodo es de 0,24, una quinta parte de las diferencias entre configuraciones, y la LSTM necesita 651 entrenamientos, unos 11 días de cálculo. Cinco semillas bajarían el error a 0,18 con un 66 % más de cálculo. Con tres, además, la condición de mayoría de la @sec-met-analisis es clara: el mismo signo en dos de las tres semillas. El modelo de control usa las mismas semillas, y sus entrenamientos son mucho más rápidos.
+Se usan tres semillas. Con ellas, el error típico del ratio de Sharpe neto en un periodo es de 0,30, algo menos de una quinta parte de las diferencias entre configuraciones, y la LSTM necesita 651 entrenamientos, unas 750 horas de cálculo, que son unos 4 días con ocho entrenamientos a la vez. Cinco semillas bajarían el error a 0,23 con un 67 % más de cálculo. Con tres, además, la condición de mayoría de la @sec-met-analisis es clara: el mismo signo en dos de las tres semillas. El modelo de control usa las mismas semillas, y sus entrenamientos son mucho más rápidos.
 
 ### Análisis de sensibilidad a los costes
 

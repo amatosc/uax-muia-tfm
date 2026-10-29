@@ -5,7 +5,8 @@ import pandas as pd
 import pytest
 
 from lib import periods as lp
-from lib.experiment import period_data
+from lib.experiment import period_data, period_labels
+from lib.features import at
 from lib.periods import study_periods, train_windows
 
 SESSIONS = pd.bdate_range("2020-01-01", periods=120)
@@ -96,3 +97,37 @@ def test_clases_y_pesos():
 def test_entradas_desconocidas():
     with pytest.raises(ValueError):
         data(closes(), "otra")
+
+
+def labels_of(close):
+    train_w, test_w = windows(close)
+    return period_labels(close, TICKERS, train_w, test_w, **RULES)
+
+
+def test_partes_de_period_labels_son_las_de_period_data():
+    close = closes()
+    d, pl = data(close), labels_of(close)
+    for label, masks in pl["parts"].items():
+        for name, mask in masks.items():
+            keys = d["parts"][label][name]["keys"]
+            assert at(mask, keys).all()  # cada observación de la parte está en la máscara
+            # y la máscara no tiene más que las que tienen entradas completas
+            assert mask.to_numpy().sum() >= len(keys)
+    inner = at(pl["parts"]["signo"]["validación interna"], d["keys"]["validación interna"])
+    assert inner.sum() == len(d["parts"]["signo"]["validación interna"]["keys"])
+
+
+def test_etiquetas_de_prueba_con_precios_posteriores():
+    close = closes()
+    (cut, _, _), (_, test_start, test_end) = windows(close)
+    pl = labels_of(close)
+    test = pl["test_labels"]
+    # Hasta el corte coinciden con las del entrenamiento salvo las que este no resuelve (las últimas sesiones).
+    sign = pl["labels"]["signo"]["label"]
+    both = sign.notna()
+    assert test["signo"].loc[:cut][both].equals(sign[both])
+    # En la prueba hay etiqueta en todas las sesiones: la muestra sigue tras el final de la prueba.
+    assert test["signo"].loc[test_start:test_end, "A"].notna().all()
+    assert test["triple barrera"].loc[test_start:test_end, "A"].notna().all()
+    assert ((test["retorno"] > 0) == (test["signo"] == 1))[test["retorno"].notna()].all().all()
+    assert set(pl["panel"].columns) == {"A", "B"}

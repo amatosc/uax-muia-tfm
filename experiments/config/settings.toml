@@ -208,9 +208,9 @@ normalization = "mean_one"
 
 [abstention]
 # Abstención posterior (Geifman y El-Yaniv, 2017): la confianza es la máxima probabilidad softmax, sin calibrar, y el
-# umbral es su cuantil 1 − c en la validación interna (`validation.validation_share`), igual para las tres clases. Al
-# fijarse por cobertura, la calibración no cambia qué observaciones se aceptan. En las pruebas se da además la curva
-# riesgo-cobertura completa.
+# umbral es su cuantil 1 − c en la validación interna (`validation.validation_share`), en sus observaciones con etiqueta
+# y purgadas (las de la parada temprana), igual para las tres clases. Al fijarse por cobertura, la calibración no cambia
+# qué observaciones se aceptan. En las pruebas se da además la curva riesgo-cobertura completa.
 confidence = "max_softmax"
 # La cobertura c se elige una sola vez, en el ajuste ([tuning]), y vale para todas las configuraciones (también XGBoost):
 # la de `coverage_grid` con mayor ratio de Sharpe bruto (sin costes) medio entre semillas en la validación del ajuste,
@@ -237,6 +237,11 @@ classification = ["mcc", "accuracy", "f1_macro"]
 selective = ["risk_coverage", "aurc"]
 economic = ["annual_return", "sharpe", "max_drawdown", "turnover"]
 primary_classification = "mcc"
+# Con abstención, la clasificación con la etiqueta propia (MCC, tasa de acierto y F1 macro, también el MCC que ordena H6)
+# se mide solo en las observaciones aceptadas, como el riesgo selectivo; sin esta regla, la abstención posterior tendría
+# el MCC del modelo sin abstención del que sale. El acierto direccional ya excluye las abstenciones (decisión del autor,
+# 2026-10-25, antes de ver resultados de prueba). Lo lee 08_evaluation.ipynb.
+selective_classification = "accepted"
 primary_economic = "sharpe"
 
 [regime]
@@ -253,7 +258,7 @@ sma_sessions = 200
 volatility_buckets = 3
 
 [analysis]
-# Contrastes de las hipótesis (notebook de resultados). Nivel de significación y corrección de Holm sobre las
+# Contrastes de las hipótesis (09_analysis.ipynb). Nivel de significación y corrección de Holm sobre las
 # comparaciones planificadas de las hipótesis y del criterio de éxito (el modelo completo, en sus dos versiones, frente a
 # la línea base). La búsqueda entre las configuraciones la corrigen el DSR y el PBO.
 alpha = 0.05
