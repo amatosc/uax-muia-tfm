@@ -8,6 +8,9 @@ authors:
     affiliation: Universidad Alfonso X El Sabio
     roles: writing
     corresponding: true
+  - name: Nuria Torrado Robles
+    roles: supervision
+    affiliation: Universidad Alfonso X El Sabio
 bibliography: references.bib
 csl: apa.csl
 citeproc: true

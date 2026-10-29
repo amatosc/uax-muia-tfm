@@ -1,1 +1,105 @@
 # Resultados {#sec-results}
+
+Este capítulo presenta los resultados de las 17 configuraciones en las pruebas y los contrastes de las hipótesis de la @sec-met-preguntas. La primera sección resume el desarrollo del experimento. Las dos siguientes describen las métricas de clasificación y de utilidad económica de cada configuración. La cuarta contrasta las hipótesis y el criterio de éxito, y la quinta corrige los resultados por haber probado muchas configuraciones. La última sección discute qué explica los resultados en conjunto.
+
+## Desarrollo del experimento {#sec-res-desarrollo}
+
+El experimento se ejecutó completo, con el protocolo de la @sec-met-analisis: los 31 periodos, las tres semillas y los once entrenamientos distintos, siete de la LSTM y cuatro del modelo de control. Las pruebas forman una única serie de 7706 sesiones, del 3 de enero de 1996 al 18 de agosto de 2026, con 2.590.158 observaciones de valor y sesión.
+
+{{< embed ../experiments/07_experiment_lstm.ipynb#tbl-exp-lstm-entrenamientos >}}
+
+La @tbl-exp-lstm-entrenamientos resume los 651 entrenamientos de la LSTM, que suman 755 horas de cálculo. El piloto había previsto 746 (@tbl-pil-coste), así que la extrapolación del coste periodo a periodo de la @sec-met-diseno se desvió poco más de un 1 %. La parada temprana los detiene a todos muy lejos del máximo de 1000 épocas: la media va de 16 a 57 épocas según el entrenamiento. El mínimo, 11 épocas, es el de un entrenamiento cuya mejor época es la primera, y aparece en los siete. El entrenamiento más largo es el de la triple barrera sin pesos ni abstención, con 137 minutos y 57 épocas de media. Con la triple barrera, *SelectiveNet* para antes que la LSTM con la misma pérdida.
+
+{{< embed ../experiments/07_experiment_xgboost.ipynb#tbl-exp-xgb-entrenamientos >}}
+
+Los 372 entrenamientos del modelo de control suman 15 minutos (@tbl-exp-xgb-entrenamientos). La cobertura alcanzada en las pruebas por las configuraciones con abstención queda entre el 67 % y el 70 %, cerca de la cobertura objetivo $c = 0{,}7$, aunque el umbral se fija en la validación interna de cada periodo (@tbl-eva-clasificacion).
+
+## Clasificación {#sec-res-clasificacion}
+
+{{< embed ../experiments/08_evaluation.ipynb#tbl-eva-clasificacion >}}
+
+La @tbl-eva-clasificacion recoge las métricas de clasificación. Ninguna configuración muestra una capacidad de predicción apreciable. El MCC va de −0,004 a 0,077, y el acierto direccional, del 51,4 % al 55,1 %. Los MCC más altos son los de las configuraciones con la triple barrera y sin pesos: L3a − pérdida ponderada (0,077), G3 − pesos (0,070), L1 (0,063) y G1 (0,060). Son también las de mayor acierto direccional. Las configuraciones con la etiqueta del signo o con la pérdida ponderada tienen un MCC de 0,013 o menos. El MCC solo se compara entre configuraciones con la misma etiqueta (@sec-met-analisis), pero dentro de cada etiqueta el orden es el mismo: sin pesos, el MCC es mayor.
+
+{{< embed ../experiments/08_evaluation.ipynb#tbl-eva-senales >}}
+
+La @tbl-eva-senales explica por qué el MCC es tan bajo: muchos modelos predicen casi siempre la misma clase. L0 compra el 92,4 % de las observaciones, aunque en las pruebas solo el 53,7 % de las etiquetas del signo son subidas (@sec-met-variables); G0 compra el 84,2 %. Con la triple barrera, la pérdida decide qué clase domina. Sin pesos, la clase lateral ocupa el 67,6 % de las predicciones de L1 y el 58,4 % de las de G1, frente a un 36–39 % de etiquetas laterales en las pruebas. Con la pérdida ponderada, la clase lateral casi desaparece: el 0,6 % de las predicciones de L2 y el 1,2 % de las de G2. Es el efecto anticipado en la @sec-met-variables, porque las observaciones laterales pesan menos. En todas las configuraciones se compra más de lo que se vende, así que la posición neta es siempre larga: del 8,4 % de L3b − pérdida ponderada al 84,9 % de L0.
+
+{{< embed ../experiments/08_evaluation.ipynb#fig-eva-riesgo-cobertura >}}
+
+La @fig-eva-riesgo-cobertura muestra el riesgo selectivo de las configuraciones con abstención en todas las coberturas. Las curvas de distintas etiquetas no se comparan entre sí, porque el signo tiene dos clases y la triple barrera, tres. En el modelo completo, el riesgo apenas baja al reducir la cobertura: con la vía posterior, del 68 % sin abstención a cerca del 64 % con una cobertura del 10 %. Sin la triple barrera, la curva es casi plana, y con *SelectiveNet* el riesgo incluso sube al bajar la cobertura. Solo sin la pérdida ponderada la abstención reduce el riesgo de forma clara, del 60 % al 48 % con la vía posterior. En las tres variantes, la vía posterior tiene menos riesgo que *SelectiveNet* en casi toda la curva, y su área bajo la curva riesgo-cobertura (AURC) es menor: 0,654 frente a 0,663 en el modelo completo. El modelo de control repite el patrón de la vía posterior de la LSTM.
+
+## Utilidad económica {#sec-res-economica}
+
+{{< embed ../experiments/08_evaluation.ipynb#tbl-eva-economica >}}
+
+La @tbl-eva-economica recoge la utilidad económica con el coste principal, del 0,5 % por transacción. Solo cuatro configuraciones tienen un ratio de Sharpe neto positivo o nulo: L0 (0,44, con una rentabilidad del 6,2 % anual), L2 − triple barrera (0,20), G0 (0,09) y L2 (0,00). Las otras trece pierden dinero, hasta el −5,5 % anual de G3, con un Sharpe neto de −0,52. Las máximas caídas son grandes en todas, del 35,5 % al 88,0 %.
+
+Antes de costes, en cambio, todas las configuraciones ganan, con un Sharpe bruto de 0,47 a 0,95. Los más altos son los de las configuraciones con la triple barrera y sin pesos, las de mayor MCC: G3 − pesos (0,95), G1 (0,93), L1 (0,81) y L3a − pérdida ponderada (0,79). Pero son configuraciones que operan poco y rotan mucho en proporción a lo que invierten, y su coste de equilibrio queda entre 33 y 40 puntos básicos por lado, por debajo de los 50 del coste principal. Solo las cuatro configuraciones con Sharpe neto no negativo tienen un coste de equilibrio de 50 puntos básicos o más. La abstención sube la rotación: L3a rota el 7,9 % del capital al día, frente al 6,5 % de L2, del que sale.
+
+La referencia de mercado, que compra todo el universo, gana un 13,3 % anual con un Sharpe de 0,73 y una máxima caída del 55,9 %. Ninguna configuración la supera en Sharpe neto. En Sharpe bruto la superan L0, por poco (0,75), y las cuatro configuraciones con la triple barrera y sin pesos citadas arriba, con una exposición de entre el 17 % y el 39 % del capital (@tbl-eva-senales).
+
+{{< embed ../experiments/08_evaluation.ipynb#fig-eva-capital >}}
+
+La @fig-eva-capital muestra la evolución del capital en las dos escaleras. La referencia multiplica el capital por unas 45 veces en las pruebas, y L0, por unas 6. Hasta 2012, aproximadamente, L0 evoluciona como el resto de configuraciones; desde entonces sube de forma sostenida, mientras que las demás pierden capital. En el modelo de control, solo G0 conserva el capital inicial.
+
+{{< embed ../experiments/08_evaluation.ipynb#tbl-eva-sensibilidad >}}
+
+La @tbl-eva-sensibilidad muestra que el resultado depende del coste. Con un coste del 0,25 % por transacción o menor, todas las configuraciones tienen un Sharpe neto positivo, aunque el de G3 queda en 0,03. Con el 1 %, solo L0 lo mantiene positivo, con 0,13. La referencia apenas rota, y su Sharpe es el mismo, 0,73, con cualquier coste.
+
+{{< embed ../experiments/08_evaluation.ipynb#fig-eva-periodos >}}
+
+La @fig-eva-periodos da el Sharpe neto de cada configuración en cada periodo de prueba. Ninguna configuración gana en todos los periodos; L0, la más regular, gana en 23 de los 31. Hay periodos malos para todas: en los que empiezan en diciembre de 2007, noviembre de 2009 y octubre de 2021, pierden las 17 configuraciones. El periodo que empieza en octubre de 2020 es el que más las separa: L0 y G0 obtienen un Sharpe neto de 2,93 y 2,02, mientras que la mayoría de las configuraciones con abstención pierden y L3b − triple barrera llega a −9,87.
+
+{{< embed ../experiments/08_evaluation.ipynb#tbl-eva-regimenes >}}
+
+La @tbl-eva-regimenes divide el resultado por regímenes de mercado. Todas las configuraciones pierden en las sesiones bajistas, con un Sharpe neto de entre −0,84 y −1,88. En las alcistas ganan todas salvo tres, y L0 llega a 1,47. Por volatilidad, L0 gana en los tres niveles, mientras que la mayoría de las demás pierde con volatilidad baja, cuando los movimientos son pequeños frente al coste. El resultado económico sigue, por tanto, la dirección del mercado.
+
+## Contrastes de las hipótesis {#sec-res-contrastes}
+
+{{< embed ../experiments/09_analysis.ipynb#tbl-ana-contrastes >}}
+
+La @tbl-ana-contrastes recoge los 13 contrastes de Diebold-Mariano. Cinco son significativos al 5 % tras la corrección de Holm, todos en la rentabilidad neta, y los cinco cumplen además las condiciones de robustez de la @sec-met-analisis: el mismo signo en las tres semillas y en cuatro de los cinco grupos de régimen. Ninguno de los cinco va en la dirección esperada.
+
+**H1.** La triple barrera empeora la rentabilidad neta de la línea base en 8,88 puntos porcentuales al año, una diferencia confirmada. En el acierto direccional, L1 supera a L0 en 0,34 puntos, pero la diferencia no es significativa. H1 no se sostiene: la triple barrera no mejora a la línea base en clasificación y la empeora en utilidad económica.
+
+**H2.** La interacción entre la triple barrera y la pérdida ponderada es de +5,73 puntos porcentuales de rentabilidad al año, confirmada. H2 predecía una interacción negativa, es decir, que cada componente aportase menos en presencia del otro. Ocurre lo contrario: la triple barrera resta 8,88 puntos sin la pérdida ponderada y solo 3,15 con ella. En el acierto direccional, la interacción es negativa, −0,52 puntos, como predice H2, pero no es significativa tras la corrección de Holm.
+
+**H3a.** Las dos vías de abstención no difieren a igual cobertura: L3a y L3b se separan en −0,18 puntos de rentabilidad y −0,18 de acierto direccional, sin significación. La curva riesgo-cobertura favorece ligeramente a la vía posterior (@sec-res-clasificacion).
+
+**H3b.** Con abstención, retirar la triple barrera no cambia el resultado. Ninguna de las cuatro diferencias es significativa: L3a supera a su variante sin triple barrera en 0,56 puntos de rentabilidad y 0,15 de acierto, y L3b, en 0,00 y 0,14. H3b no se sostiene, aunque tampoco se observa lo contrario: la clase lateral no aporta nada cuando hay abstención, pero tampoco perjudica.
+
+**Criterio de éxito.** Las dos versiones del modelo completo quedan por debajo de la línea base: L3a, en 9,91 puntos de rentabilidad al año, y L3b, en 9,73. En el modelo de control, G3 queda 6,42 puntos por debajo de G0. Las tres diferencias están confirmadas. El criterio de éxito de la @sec-criterio-exito no se cumple en ninguna de sus dos condiciones.
+
+{{< embed ../experiments/09_analysis.ipynb#tbl-ana-h5 >}}
+
+**H5.** La @tbl-ana-h5 compara la contribución de cada componente en las dos familias de modelos. El signo coincide en 6 de las 7 contribuciones al Sharpe neto y en las 7 contribuciones al acierto direccional. La única discrepancia es la de la triple barrera en el modelo completo, con contribuciones casi nulas en los dos modelos: +0,01 en la LSTM y −0,13 en el de control. Los componentes que mejoran la LSTM mejoran también el modelo de control: la pérdida ponderada con la triple barrera mejora el Sharpe neto de los dos, y la triple barrera sin pesos y la abstención mejoran el acierto direccional de los dos. H5 se sostiene, pero lo que se reproduce es sobre todo el efecto negativo de los componentes.
+
+{{< embed ../experiments/09_analysis.ipynb#fig-ana-h6 >}}
+
+**H6.** La τ de Kendall entre el orden por MCC y el orden por Sharpe neto es de −0,088 (p = 0,655): los dos órdenes no concuerdan. La @fig-ana-h6 lo muestra. Las configuraciones con mayor MCC, las de la triple barrera sin pesos, tienen un Sharpe neto negativo, y las dos con mayor Sharpe neto, L0 y L2 − triple barrera, tienen un MCC de 0,010 y −0,003. H6 se sostiene.
+
+## Corrección por selección {#sec-res-seleccion}
+
+{{< embed ../experiments/09_analysis.ipynb#tbl-ana-dsr >}}
+
+Con 17 configuraciones sin capacidad predictiva, el máximo Sharpe neto que cabría esperar por azar es de 0,47 anual. Ninguna configuración lo alcanza: la mejor, L0, tiene 0,44. Su DSR es de 0,436 (@tbl-ana-dsr), así que no se puede descartar que su Sharpe sea el de la mejor de 17 configuraciones sin capacidad predictiva. Los DSR de las demás no pasan de 0,065.
+
+{{< embed ../experiments/09_analysis.ipynb#fig-ana-pbo >}}
+
+La PBO es nula: en las 12.870 particiones, la configuración elegida en una mitad queda por encima de la mediana en la otra, y en la mayoría es también la mejor (@fig-ana-pbo). Este resultado no indica capacidad de predicción. La PBO mide si la elección de la mejor configuración se sostiene fuera de la mitad en que se hace, y el orden de las configuraciones es estable entre mitades. Pero la mejor, L0, no supera el Sharpe esperado por azar ni a la referencia de mercado.
+
+## Discusión {#sec-res-discusion}
+
+Los resultados tienen una explicación común: ningún modelo predice la dirección de los valores mejor que el azar de forma apreciable, y lo que más pesa en su resultado económico es cuánto tiempo están comprados en un mercado alcista. El ajuste ya lo anticipaba. Ninguna combinación de hiperparámetros mejoraba la pérdida de un modelo sin información (@sec-met-diseno), como cabe esperar con la baja relación señal-ruido de la @sec-mt-tarea. En las pruebas, el MCC no pasa de 0,077, y los modelos tienden a predecir una sola clase: L0 compra el 92 % de las observaciones. La muestra, además, es alcista: comprar todo el universo gana un 13,3 % anual.
+
+En ese contexto, la posición neta ordena el resultado económico. Las cuatro configuraciones con Sharpe neto no negativo son las cuatro con mayor posición neta, de L0 (84,9 %) a L2 (58,6 %). Todas las configuraciones pierden en las sesiones bajistas y la mayoría gana en las alcistas. Ninguna supera a la referencia de mercado en Sharpe neto, y la mejor no supera el Sharpe que cabría esperar por azar. L0 gana porque se comporta casi como la referencia, con algo menos de exposición y con los costes de operar.
+
+Los componentes empeoran el resultado neto por dos vías. La primera es la exposición. La triple barrera sin pesos lleva al modelo a predecir sobre todo la clase lateral, y la abstención retira cerca de un tercio de las observaciones. Las dos reducen el tiempo comprado, que en esta muestra es lo que más rinde. La segunda son los costes. La clase lateral y la abstención hacen que los valores entren y salgan del mercado más a menudo en proporción a lo que se invierte, y el coste de equilibrio de las configuraciones con Sharpe neto negativo queda entre 26 y 40 puntos básicos, por debajo del coste principal.
+
+La interacción positiva de H2 se explica de la misma forma. La pérdida ponderada resta peso a las observaciones laterales y hace que el modelo con triple barrera deje de predecir esa clase: L2 compra el 79 % de las observaciones, frente al 31 % de L1. Así recupera exposición, y con ella rentabilidad. Más que dos componentes que se solapan, son dos efectos opuestos sobre la exposición: la triple barrera la reduce y la pérdida ponderada la devuelve.
+
+La triple barrera sin pesos sí deja una señal, débil. Esas configuraciones tienen el MCC y el acierto direccional más altos, su abstención reduce el riesgo selectivo de forma clara (@fig-eva-riesgo-cobertura), y cuatro de ellas superan en Sharpe bruto a la referencia con menos de la mitad de su exposición. Es una señal que no compensa los costes: su coste de equilibrio, de 28 a 40 puntos básicos, queda por debajo del supuesto conservador del 0,5 % por transacción. La sensibilidad muestra que, con un coste del 0,25 % o menor, todas las configuraciones tienen un Sharpe neto positivo. Esta parte del resultado depende, por tanto, del nivel de costes [@novymarx2016taxonomy]. Es también la divergencia de H6: las configuraciones que mejor clasifican no son las que más ganan, como anticipó @leitch1991economic.
+
+La abstención no compensa en este planteamiento. Con el modelo completo, la confianza apenas distingue las predicciones correctas de las incorrectas, y el riesgo selectivo baja poco al reducir la cobertura. Las dos vías dan resultados equivalentes, con una ligera ventaja de la posterior en la curva riesgo-cobertura. Con la etiqueta del signo, *SelectiveNet* aumenta incluso el riesgo al reducir la cobertura. La abstención solo aprovecha una puntuación que separe aciertos de errores, y estos modelos apenas la tienen.
+
+Por último, el modelo de control reproduce casi todos estos patrones (H5). La triple barrera, los pesos y la abstención tienen el mismo efecto en una LSTM y en un modelo de *gradient boosting*. Como buscaba OE6, el resultado no depende de la arquitectura, sino del planteamiento del problema. Aquí, sin embargo, ese planteamiento no mejora a la línea base. Como prevé la @sec-criterio-exito, el resultado sigue siendo una medición útil: con estas entradas, este protocolo y un coste del 0,5 % por transacción, el margen de mejora no está en la etiqueta, la pérdida ni la abstención estudiadas.
