@@ -16,3 +16,4 @@
 - **AUC-ROC**: Área bajo la curva ROC (Area Under the Receiver Operating Characteristic Curve)
 - **RNN**: Recurrent Neural Networks
 - **GARCH**: Generalized AutoRegressive Conditional Heteroskedasticity
+- **AURC**: Área bajo la curva riesgo-cobertura (Area Under the Risk-Coverage Curve)
