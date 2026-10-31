@@ -1,6 +1,6 @@
 ---
-title: Predicción de tendencias de mercado bajo ruido extremo
-subtitle: Un estudio de ablación sobre etiquetado, función de pérdida, abstención y adaptación al régimen
+title: "Predicción de tendencias de mercado bajo ruido extremo: Un estudio de ablación sobre etiquetado, función de pérdida, abstención y adaptación al régimen"
+subtitle: Trabajo de fin de Máster
 date: last-modified
 authors:
   - name: Alejandro Matos Caballero

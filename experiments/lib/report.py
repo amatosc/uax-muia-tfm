@@ -3,16 +3,33 @@
 from __future__ import annotations
 
 import locale
+import tomllib
+from pathlib import Path
 
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 import pandas as pd
+from cycler import cycler
 from IPython.display import Markdown
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib_inline.backend_inline import set_matplotlib_formats
+
+# Sistema de diseño de las figuras ([figures] de config/settings.toml).
+FIGURES = tomllib.loads((Path(__file__).parents[1] / "config" / "settings.toml").read_text())["figures"]
+COLORS = FIGURES["colors"]
 
 
 def setup_plots():
-    """Estilo de las figuras: PNG y PDF vectorial, coma decimal en los ejes y tamaño de la caja de texto del PDF."""
+    """Estilo de las figuras: PNG y PDF vectorial, coma decimal en los ejes, tamaño de la caja de texto del PDF y los
+    colores y la letra del sistema de diseño, con sus colormaps secuencial («alex-seq») y divergente («alex-div»)."""
     set_matplotlib_formats("png", "pdf")
+
+    for name, colors in {
+        "alex-seq": FIGURES["seq"],
+        "alex-div": [COLORS["clay"], COLORS["paper-100"], COLORS["fir"]],
+    }.items():
+        if name not in mpl.colormaps:
+            mpl.colormaps.register(LinearSegmentedColormap.from_list(name, colors))
 
     # Si el locale no existe se mantiene el punto decimal.
     try:
@@ -26,11 +43,28 @@ def setup_plots():
             "figure.figsize": (6.3, 3.2),  # ancho de la caja de texto del PDF, en pulgadas
             "figure.dpi": 110,
             "font.size": 9,
+            # Times New Roman no tiene los subíndices y superíndices Unicode (σₜ, 10⁻³): salen de DejaVu Serif.
+            "font.family": [FIGURES["font"], "DejaVu Serif"],
+            "mathtext.fontset": "stix",
             "axes.titlesize": 9,
             "axes.spines.top": False,
             "axes.spines.right": False,
             "axes.grid": True,
-            "grid.alpha": 0.3,
+            "axes.prop_cycle": cycler(color=FIGURES["chart"]),
+            # Panel paper-200, cuadrícula en line, ejes en ink-muted y texto en ink.
+            "figure.facecolor": COLORS["paper-200"],
+            "axes.facecolor": COLORS["paper-200"],
+            "savefig.facecolor": COLORS["paper-200"],
+            "axes.edgecolor": COLORS["ink-muted"],
+            "axes.labelcolor": COLORS["ink"],
+            "axes.titlecolor": COLORS["ink"],
+            "xtick.color": COLORS["ink-muted"],
+            "ytick.color": COLORS["ink-muted"],
+            "xtick.labelcolor": COLORS["ink"],
+            "ytick.labelcolor": COLORS["ink"],
+            "text.color": COLORS["ink"],
+            "grid.color": COLORS["line"],
+            "grid.alpha": 1,
             "legend.frameon": False,
         }
     )

@@ -10,6 +10,18 @@ manuscript:
 
 format:
   pdf:
+    # Formato de la universidad (recomendaciones IEEE): A4, Times New Roman de 12 pt, márgenes de 2,54 cm, portada sin número.
+    pdf-engine: lualatex
+    papersize: a4
+    fontsize: 12pt
+    geometry:
+      - margin=2.54cm
+    mainfont: Times New Roman
+    mathfont: STIX Two Math
+    classoption:
+      - titlepage=true
+    # Sin el enlace al notebook bajo cada tabla o figura incrustada: su «Fuente» ya la pone _filters/fuente.lua.
+    notebook-links: false
     toc-title: Índice
     toc: true
     toc-depth: 3
@@ -20,8 +32,23 @@ format:
     include-in-header:
       text: |
         \usepackage{etoolbox}
-        \AtBeginEnvironment{longtable}{\small}
-        \AtBeginEnvironment{tabular}{\small}
+        % Interlineado 1,5 (el de Word) en el texto; las tablas, a espacio sencillo.
+        \usepackage{setspace}
+        \onehalfspacing
+        \AtBeginEnvironment{longtable}{\small\setstretch{1}}
+        \AtBeginEnvironment{tabular}{\small\setstretch{1}}
+        % Notas al pie en 8 pt; títulos en la letra del texto, no en la sans de KOMA.
+        \addtokomafont{footnote}{\fontsize{8}{9.6}\selectfont}
+        \setkomafont{disposition}{\normalfont\bfseries}
+        \setkomafont{title}{\normalfont\bfseries}
+        % Colores del sistema de diseño «Alex» (tema Claro), los mismos que [figures] de experiments/config/settings.toml.
+        \definecolor{alexpaperA}{HTML}{F5F1E7}
+        \definecolor{alexpaperB}{HTML}{EBE5D7}
+        \definecolor{alexline}{HTML}{D9D1C1}
+        \definecolor{alexink}{HTML}{1D1E1A}
+        \definecolor{alexmuted}{HTML}{5B5C54}
+        \definecolor{alexsand}{HTML}{DBCDAE}
+        \definecolor{alexfir}{HTML}{3D5447}
         % Diagramas (figura de la celda LSTM).
         \usepackage{tikz}
         \usetikzlibrary{arrows.meta, shapes.geometric}
@@ -40,6 +67,12 @@ format:
         \newunicodechar{⁷}{\ensuremath{^{7}}}
         \newunicodechar{⁸}{\ensuremath{^{8}}}
         \newunicodechar{⁹}{\ensuremath{^{9}}}
+        % Marca de las tablas de los notebooks: Times New Roman no la tiene.
+        \newunicodechar{✓}{\ensuremath{\checkmark}}
+
+# Añade «Fuente: …» a los pies de tablas y figuras que no la lleven.
+filters:
+  - _filters/fuente.lua
 
 execute:
   freeze: true

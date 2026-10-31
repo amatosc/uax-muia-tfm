@@ -50,14 +50,16 @@ La puerta de olvido $f_t$ decide qué parte de la memoria se conserva, la de ent
 
 ```{=latex}
 \begin{tikzpicture}[
-  >=Stealth, semithick, font=\small,
-  capa/.style={draw, rectangle, rounded corners=2pt, minimum width=0.9cm, minimum height=0.6cm, fill=gray!20},
-  op/.style={draw, circle, inner sep=0pt, minimum size=0.5cm, fill=white},
-  fun/.style={draw, ellipse, inner sep=1pt, minimum height=0.5cm, fill=white},
-  punto/.style={circle, fill, inner sep=1.2pt}
+  >=Stealth, semithick, font=\small, draw=alexink, text=alexink,
+  every path/.style={draw=alexink},
+  capa/.style={draw=alexmuted, rectangle, rounded corners=2pt, minimum width=0.9cm, minimum height=0.6cm, fill=alexsand},
+  op/.style={draw=alexmuted, circle, inner sep=0pt, minimum size=0.5cm, fill=alexpaperA},
+  fun/.style={draw=alexmuted, ellipse, inner sep=1pt, minimum height=0.5cm, fill=alexpaperA},
+  punto/.style={circle, fill=alexink, draw=none, inner sep=1.2pt},
+  memoria/.style={->, thick, draw=alexfir}
 ]
-  % Celda.
-  \draw[rounded corners=8pt, fill=gray!5] (0,0) rectangle (10,5);
+  % Celda: el panel paper-200 de las figuras del sistema de diseño.
+  \draw[rounded corners=8pt, fill=alexpaperB, draw=alexline] (0,0) rectangle (10,5);
   % Operaciones elemento a elemento y capas de la red.
   \node[op] (mf) at (2,4.2) {$\times$};
   \node[op] (sum) at (5,4.2) {$+$};
@@ -69,9 +71,9 @@ La puerta de olvido $f_t$ decide qué parte de la memoria se conserva, la de ent
   \node[capa] (gc) at (5,2) {$\tanh$};
   \node[capa] (go) at (7,2) {$\sigma$};
   % Memoria de la celda.
-  \draw[->] (-1,4.2) node[left] {$c_{t-1}$} -- (mf);
-  \draw[->] (mf) -- (sum);
-  \draw[->] (sum) -- (11,4.2) node[right] {$c_t$};
+  \draw[memoria] (-1,4.2) node[left] {$c_{t-1}$} -- (mf);
+  \draw[memoria] (mf) -- (sum);
+  \draw[memoria] (sum) -- (11,4.2) node[right] {$c_t$};
   \node[punto] at (8.5,4.2) {};
   \draw[->] (8.5,4.2) -- (tc);
   \draw[->] (tc) -- (mo);
@@ -94,7 +96,8 @@ La puerta de olvido $f_t$ decide qué parte de la memoria se conserva, la de ent
 \end{tikzpicture}
 ```
 
-Celda LSTM de la @eq-lstm. La línea superior es la memoria $c_t$, que solo se modifica mediante productos ($\times$) y sumas ($+$) elemento a elemento; las cajas son capas de la red con su activación, alimentadas por $[h_{t-1}, x_t]$. Las puertas de olvido $f_t$, entrada $i_t$ y salida $o_t$ regulan qué se conserva, qué se incorpora y qué se expone como estado oculto $h_t$.
+Celda LSTM de la @eq-lstm. La línea superior es la memoria $c_t$, que solo se modifica mediante productos ($\times$) y sumas ($+$) elemento a elemento; las cajas son capas de la red con su activación, alimentadas por $[h_{t-1}, x_t]$. Las puertas de olvido $f_t$, entrada $i_t$ y salida $o_t$ regulan qué se conserva, qué se incorpora y qué se expone como estado oculto $h_t$.\
+*Fuente:* elaboración propia.
 
 :::
 
@@ -242,6 +245,7 @@ La revisión confirma el diagnóstico de la introducción. Para cada uno de los 
 | Estabilidad (@sec-mt-drift) | Entrenamiento estático | Adaptación ciega o informada | Interacción con la abstención no estudiada | Ninguno: la adaptación queda como línea futura (OE4) |
 | Evaluación (@sec-mt-evaluacion) | Único periodo de prueba y tasa de acierto | *Walk-forward*, purga y embargo, CPCV, DSR, PBO | Sesgo de selección y costes a menudo ignorados | Protocolo común, semillas, DSR y utilidad neta |
 
-: Problemas identificados, soluciones en la literatura y componente del trabajo que los aborda. {#tbl-sintesis}
+: Problemas identificados, soluciones en la literatura y componente del trabajo que los aborda. \
+*Fuente:* elaboración propia. {#tbl-sintesis}
 
 De la tabla se desprenden dos consecuencias para el diseño experimental. La primera es que los tres primeros componentes incorporan la estructura de costes por caminos distintos —en la etiqueta, en la pérdida y en la decisión de operar—, por lo que es plausible que sus efectos se solapen. Solo un estudio de ablación que los añada y retire de uno en uno puede medir su contribución marginal. La segunda es que, dada la baja relación señal-ruido descrita en la @sec-mt-tarea y la facilidad con que se sobreajusta un *backtest*, cualquier mejora debe demostrarse controlando la capacidad del modelo, la variabilidad entre semillas y el número de configuraciones probadas, y en términos de utilidad económica neta de costes. La @sec-methodology concreta cómo se trasladan estos principios al diseño experimental.
