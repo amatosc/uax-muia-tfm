@@ -335,8 +335,13 @@ NLOK = "GEN"     # NortonLifeLock → Gen Digital (2022)
 [figures]
 # Estilo de las figuras: el sistema de diseño «Alex» (https://claude.ai/artifact/LEnZt7HHAHnrnpuZST3enN), tema Claro,
 # que es el de un PDF. Cada figura es un panel paper-200 con la cuadrícula en line y los ejes en ink-muted; el texto, en
-# la letra del cuerpo del TFM. lib/report.py lo aplica en setup_plots().
-font = "Times New Roman"
+# la familia sans del sistema, la de sus gráficos (Roboto). lib/report.py lo aplica en setup_plots().
+font = "Roboto"
+# Roboto va en el repositorio para que las figuras salgan igual en cualquier máquina: los TTF estáticos de la release
+# v2.138 de googlefonts/roboto (https://github.com/googlefonts/roboto/releases/download/v2.138/roboto-unhinted.zip,
+# licencia Apache 2.0 en assets/fonts/LICENSE). Rutas relativas a experiments/; la figura TikZ de la LSTM usa los mismos.
+font-files = ["../assets/fonts/Roboto-Regular.ttf", "../assets/fonts/Roboto-Italic.ttf", "../assets/fonts/Roboto-Bold.ttf",
+    "../assets/fonts/Roboto-BoldItalic.ttf"]
 # Tokens de color de la interfaz que usan las figuras.
 colors = { paper-100 = "#f5f1e7", paper-200 = "#ebe5d7", line = "#d9d1c1", ink = "#1d1e1a", ink-muted = "#5b5c54", sand = "#dbcdae", clay = "#845a40", fir = "#3d5447" }
 # Paleta categórica chart-1 … chart-6 (abeto, arcilla, pizarra azulada, brezo, ocre, carbón verde), en orden: es el

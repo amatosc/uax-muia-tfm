@@ -2,6 +2,14 @@
 
 <!-- Pendiente: conclusiones de los resultados, cuando se ejecute el experimento. -->
 
-## Líneas de trabajo futuro {#sec-trabajo-futuro}
+## Limitaciones {#sec-limitaciones}
+
+[Pendiente. Qué limita el alcance de los resultados y qué no ha salido como se esperaba.]
+
+## Prospectiva {#sec-trabajo-futuro}
 
 La adaptación a los cambios de régimen (OE4) no se ha abordado (@sec-met-diseno). Todas las configuraciones se reentrenan a intervalos fijos: cada año, con las últimas 750 sesiones. Es la referencia sencilla con que habría que comparar un mecanismo de adaptación. Queda pendiente integrar en la LSTM completa una estrategia de adaptación, ciega o informada (@sec-mt-drift), y medir, con el mismo protocolo, si supera a ese reentrenamiento. También queda pendiente su interacción con la abstención: un modelo que se abstiene más tras un cambio de fase podría cubrir parte de lo que aportaría adaptarse.
+
+## Consideraciones finales {#sec-consideraciones-finales}
+
+[Pendiente. Reflexión final sobre los resultados, las competencias adquiridas y lo aprendido en el máster.]

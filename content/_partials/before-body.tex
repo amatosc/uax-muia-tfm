@@ -1,0 +1,45 @@
+$-- Sustituye al before-body.tex de Quarto (\maketitle y abstract): portada, Resumen y Abstract de la plantilla oficial
+$-- de la UAX (artefacts/24-25 Plantilla TFM MUIA.docx). El resto de la maqueta está en _tex/uax.tex.
+$-- Autor y título del pie, para la cabecera y el pie de _tex/uax.tex: el primer autor es el estudiante.
+\newcommand{\uaxautor}{$for(authors/first)$$it.name.family$, $it.name.given$$endfor$}
+\newcommand{\uaxtitulocorto}{$uax.titulo-corto$}
+
+$-- Portada: el lomo y el marco principal, en las posiciones y tamaños medidos en la plantilla (cm desde la esquina
+$-- superior izquierda), toda en Times como el resto del documento. Cuenta como página 1, sin número.
+\thispagestyle{empty}
+\null
+$-- Sin guiones y a espacio sencillo, como en la plantilla (el texto va a 1,5).
+\begin{tikzpicture}[remember picture, overlay, every node/.style={align=flush center, inner sep=0pt,
+    execute at begin node={\setstretch{1}\hyphenpenalty=10000\exhyphenpenalty=10000}}]
+  \newcommand{\pos}[2]{([xshift=#1cm, yshift=-#2cm]current page.north west)}
+  \draw[uaxblue, line width=1.5pt] \pos{2.14}{2.6} rectangle \pos{5.41}{27.57};
+  \draw[uaxblue, line width=1.5pt] \pos{5.76}{2.6} rectangle \pos{19.63}{27.57};
+  % Lomo.
+  \node[anchor=north, text=uaxblue, font=\fontsize{18}{22}\selectfont\bfseries] at \pos{3.775}{5.19} {UAX};
+  \node[rotate=90, font=\fontsize{14}{17}\selectfont\bfseries] at \pos{3.775}{14.3} {TRABAJO FIN DE MÁSTER};
+  \node[anchor=north, text=uaxblue, font=\fontsize{12}{16}\selectfont\bfseries] at \pos{3.775}{23.67} {MUIA\\$uax.curso$};
+  % Marco principal.
+  \begin{scope}[every node/.append style={anchor=north, text width=12.5cm}]
+    \node[text=uaxblue, font=\fontsize{18}{22}\selectfont\bfseries] at \pos{12.695}{5.07} {UNIVERSIDAD ALFONSO X EL SABIO};
+    \node[font=\fontsize{16}{19}\selectfont\bfseries] at \pos{12.695}{6.5} {Business Tech};
+    \node[font=\fontsize{14}{17}\selectfont\bfseries] at \pos{12.695}{7.77} {Máster Universitario en Inteligencia Artificial};
+    \node at \pos{12.695}{11.3} {\includegraphics[width=12.5cm]{../assets/uax-logo}};
+    \node[font=\fontsize{20}{24}\selectfont\bfseries] at \pos{12.695}{14.84} {TRABAJO DE FIN DE MÁSTER};
+    \node[font=\fontsize{14}{17}\selectfont\bfseries] at \pos{12.695}{16.9} {$title$};
+    \node[font=\fontsize{14}{17}\selectfont\bfseries] at \pos{12.695}{20.37}
+      {\textcolor{uaxblue}{$for(authors/first)$$it.name.literal/uppercase$$endfor$}\\Directora: $for(authors/last)$$it.name.literal$$endfor$};
+    \node[font=\fontsize{14}{17}\selectfont\bfseries] at \pos{12.695}{22.15} {$date$};
+  \end{scope}
+\end{tikzpicture}
+
+$-- Resumen: página en blanco, para redactarlo más adelante con sus palabras clave.
+\section*{Resumen}
+
+$if(abstract)$
+\section*{Abstract}
+$abstract$
+$if(keywords)$
+\subsection*{Keywords}
+$for(keywords)$$keywords$$sep$, $endfor$
+$endif$
+$endif$

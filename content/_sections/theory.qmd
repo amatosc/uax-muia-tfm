@@ -1,6 +1,6 @@
 # Marco teórico {#sec-marco-teorico}
 
-Este capítulo revisa la literatura sobre la que se apoya el trabajo. La primera sección formula la predicción de tendencias como problema de ML y describe el enfoque dominante. La segunda presenta la LSTM, en la que se apoya ese enfoque, y el modelo de control basado en árboles. Las cuatro siguientes tratan, una a una, los problemas identificados en la introducción: el de representación, a través del diseño de la variable objetivo; el de optimización, a través del aprendizaje sensible al coste; el de decisión, a través de la clasificación selectiva; y el de estabilidad, a través de la adaptación a los cambios de régimen. La séptima sección reúne los riesgos metodológicos que impone la dependencia temporal de los datos a la hora de evaluar. El capítulo se cierra con una síntesis que conecta las limitaciones encontradas con los objetivos planteados en la @sec-objetivos.
+Este capítulo revisa la literatura sobre la que se apoya el trabajo. La primera sección formula la predicción de tendencias como problema de ML y describe el enfoque dominante. La segunda presenta la LSTM, en la que se apoya ese enfoque, y el modelo de control basado en árboles. Las cuatro siguientes tratan, una a una, los problemas identificados en la introducción: el de representación, a través del diseño de la variable objetivo; el de optimización, a través del aprendizaje sensible al coste; el de decisión, a través de la clasificación selectiva; y el de estabilidad, a través de la adaptación a los cambios de régimen. La séptima sección reúne los riesgos metodológicos que impone la dependencia temporal de los datos a la hora de evaluar. El capítulo se cierra con una síntesis que conecta las limitaciones encontradas con los objetivos planteados en el Capítulo -@sec-objetivos.
 
 ## Predicción de tendencias de mercado como problema de ML {#sec-mt-tarea}
 
@@ -49,8 +49,11 @@ La puerta de olvido $f_t$ decide qué parte de la memoria se conserva, la de ent
 ::: {#fig-lstm}
 
 ```{=latex}
+% Etiquetas en texto y no en fórmulas, para que salgan en Roboto como las de las gráficas: \lstmvar{c} es c_t y
+% \lstmvar[−1]{c}, c_{t−1}.
+\newcommand*{\lstmvar}[2][]{\textit{#2}\textsubscript{\textit{t}#1}}
 \begin{tikzpicture}[
-  >=Stealth, semithick, font=\small, draw=alexink, text=alexink,
+  >=Stealth, semithick, font=\alexsans\small, draw=alexink, text=alexink,
   every path/.style={draw=alexink},
   capa/.style={draw=alexmuted, rectangle, rounded corners=2pt, minimum width=0.9cm, minimum height=0.6cm, fill=alexsand},
   op/.style={draw=alexmuted, circle, inner sep=0pt, minimum size=0.5cm, fill=alexpaperA},
@@ -61,38 +64,38 @@ La puerta de olvido $f_t$ decide qué parte de la memoria se conserva, la de ent
   % Celda: el panel paper-200 de las figuras del sistema de diseño.
   \draw[rounded corners=8pt, fill=alexpaperB, draw=alexline] (0,0) rectangle (10,5);
   % Operaciones elemento a elemento y capas de la red.
-  \node[op] (mf) at (2,4.2) {$\times$};
-  \node[op] (sum) at (5,4.2) {$+$};
-  \node[op] (mi) at (5,3.2) {$\times$};
-  \node[fun] (tc) at (8.5,3.2) {$\tanh$};
-  \node[op] (mo) at (8.5,2) {$\times$};
-  \node[capa] (gf) at (2,2) {$\sigma$};
-  \node[capa] (gi) at (3.6,2) {$\sigma$};
-  \node[capa] (gc) at (5,2) {$\tanh$};
-  \node[capa] (go) at (7,2) {$\sigma$};
+  \node[op] (mf) at (2,4.2) {×};
+  \node[op] (sum) at (5,4.2) {+};
+  \node[op] (mi) at (5,3.2) {×};
+  \node[fun] (tc) at (8.5,3.2) {tanh};
+  \node[op] (mo) at (8.5,2) {×};
+  \node[capa] (gf) at (2,2) {\textit{σ}};
+  \node[capa] (gi) at (3.6,2) {\textit{σ}};
+  \node[capa] (gc) at (5,2) {tanh};
+  \node[capa] (go) at (7,2) {\textit{σ}};
   % Memoria de la celda.
-  \draw[memoria] (-1,4.2) node[left] {$c_{t-1}$} -- (mf);
+  \draw[memoria] (-1,4.2) node[left] {\lstmvar[−1]{c}} -- (mf);
   \draw[memoria] (mf) -- (sum);
-  \draw[memoria] (sum) -- (11,4.2) node[right] {$c_t$};
+  \draw[memoria] (sum) -- (11,4.2) node[right] {\lstmvar{c}};
   \node[punto] at (8.5,4.2) {};
   \draw[->] (8.5,4.2) -- (tc);
   \draw[->] (tc) -- (mo);
   % Entrada: estado oculto anterior y observación actual.
-  \draw (-1,0.8) node[left] {$h_{t-1}$} -- (7,0.8);
-  \draw (0.6,-0.6) node[below] {$x_t$} -- (0.6,0.8);
+  \draw (-1,0.8) node[left] {\lstmvar[−1]{h}} -- (7,0.8);
+  \draw (0.6,-0.6) node[below] {\lstmvar{x}} -- (0.6,0.8);
   \node[punto] at (0.6,0.8) {};
   \foreach \g/\x in {gf/2, gi/3.6, gc/5, go/7} {
     \node[punto] at (\x,0.8) {};
     \draw[->] (\x,0.8) -- (\g);
   }
   % Puertas.
-  \draw[->] (gf) -- node[right] {$f_t$} (mf);
-  \draw[->] (gi) |- node[pos=0.25, left] {$i_t$} (mi);
+  \draw[->] (gf) -- node[right] {\lstmvar{f}} (mf);
+  \draw[->] (gi) |- node[pos=0.25, left] {\lstmvar{i}} (mi);
   \draw[->] (gc) -- (mi);
   \draw[->] (mi) -- (sum);
-  \draw[->] (go) -- node[above] {$o_t$} (mo);
+  \draw[->] (go) -- node[above] {\lstmvar{o}} (mo);
   % Salida.
-  \draw[->] (mo) -- (11,2) node[right] {$h_t$};
+  \draw[->] (mo) -- (11,2) node[right] {\lstmvar{h}};
 \end{tikzpicture}
 ```
 
@@ -101,7 +104,7 @@ Celda LSTM de la @eq-lstm. La línea superior es la memoria $c_t$, que solo se m
 
 :::
 
-La evidencia empírica en finanzas explica la posición dominante de la LSTM, y el estudio de referencia, del que parte la línea base de este trabajo, es el de @fischer2018deep. Aplicaron una LSTM de una sola capa a los valores del S&P 500 entre 1992 y 2015 para predecir, cada día, cuáles superarían en la sesión siguiente la mediana transversal de rentabilidad, a partir solo de sus 240 rentabilidades diarias anteriores. Con una cartera que compraba los valores con mayor probabilidad y vendía en corto los de menor, la LSTM superó a un *Random Forest*, a una red profunda sin recurrencia y a una regresión logística. Documentaron también que, a partir de 2010, esa ventaja desaparecía y la rentabilidad neta de costes oscilaba en torno a cero, un resultado coherente con la autodestrucción de los patrones descrita en la sección anterior. Este trabajo toma de él el esquema de periodos de estudio, las variables de entrada y la arquitectura (@sec-methodology), de modo que la línea base parte de un diseño publicado. Los datos, en cambio, son propios: el mismo índice, pero con precios descargados para este trabajo y una muestra que llega hasta 2026 (@sec-met-datos).
+La evidencia empírica en finanzas explica la posición dominante de la LSTM, y el estudio de referencia, del que parte la línea base de este trabajo, es el de @fischer2018deep. Aplicaron una LSTM de una sola capa a los valores del S&P 500 entre 1992 y 2015 para predecir, cada día, cuáles superarían en la sesión siguiente la mediana transversal de rentabilidad, a partir solo de sus 240 rentabilidades diarias anteriores. Con una cartera que compraba los valores con mayor probabilidad y vendía en corto los de menor, la LSTM superó a un *Random Forest*, a una red profunda sin recurrencia y a una regresión logística. Documentaron también que, a partir de 2010, esa ventaja desaparecía y la rentabilidad neta de costes oscilaba en torno a cero, un resultado coherente con la autodestrucción de los patrones descrita en la sección anterior. Este trabajo toma de él el esquema de periodos de estudio, las variables de entrada y la arquitectura (Capítulo -@sec-methodology), de modo que la línea base parte de un diseño publicado. Los datos, en cambio, son propios: el mismo índice, pero con precios descargados para este trabajo y una muestra que llega hasta 2026 (@sec-met-datos).
 
 
 No está claro, sin embargo, que la red recurrente sea necesaria: en el S&P 500, @krauss2017deep obtuvieron con *gradient boosting* y *Random Forest* resultados competitivos frente a redes profundas. De ahí las dos decisiones de diseño de este trabajo: mantener una LSTM fija como arquitectura base, por ser la más representativa del enfoque dominante [@khattak2023survey], y añadir un modelo de control basado en *gradient boosting* para descartar que las mejoras procedan de la capacidad del modelo y no de la formulación del problema.
@@ -248,4 +251,4 @@ La revisión confirma el diagnóstico de la introducción. Para cada uno de los 
 : Problemas identificados, soluciones en la literatura y componente del trabajo que los aborda. \
 *Fuente:* elaboración propia. {#tbl-sintesis}
 
-De la tabla se desprenden dos consecuencias para el diseño experimental. La primera es que los tres primeros componentes incorporan la estructura de costes por caminos distintos —en la etiqueta, en la pérdida y en la decisión de operar—, por lo que es plausible que sus efectos se solapen. Solo un estudio de ablación que los añada y retire de uno en uno puede medir su contribución marginal. La segunda es que, dada la baja relación señal-ruido descrita en la @sec-mt-tarea y la facilidad con que se sobreajusta un *backtest*, cualquier mejora debe demostrarse controlando la capacidad del modelo, la variabilidad entre semillas y el número de configuraciones probadas, y en términos de utilidad económica neta de costes. La @sec-methodology concreta cómo se trasladan estos principios al diseño experimental.
+De la tabla se desprenden dos consecuencias para el diseño experimental. La primera es que los tres primeros componentes incorporan la estructura de costes por caminos distintos —en la etiqueta, en la pérdida y en la decisión de operar—, por lo que es plausible que sus efectos se solapen. Solo un estudio de ablación que los añada y retire de uno en uno puede medir su contribución marginal. La segunda es que, dada la baja relación señal-ruido descrita en la @sec-mt-tarea y la facilidad con que se sobreajusta un *backtest*, cualquier mejora debe demostrarse controlando la capacidad del modelo, la variabilidad entre semillas y el número de configuraciones probadas, y en términos de utilidad económica neta de costes. El Capítulo -@sec-methodology concreta cómo se trasladan estos principios al diseño experimental.
