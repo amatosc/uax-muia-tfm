@@ -1,0 +1,66 @@
+% Maqueta de la plantilla oficial del TFM de la UAX (artefacts/24-25 Plantilla TFM MUIA.docx) sobre el formato IEEE de
+% _quarto.yml, todo en Times (también la portada): capítulos y títulos en azul, cada capítulo en página nueva, cabecera y
+% pie, listas y portadilla de anexos.
+% La portada y las páginas de Resumen y Abstract están en _partials/before-body.tex, que también define \uaxautor y
+% \uaxtitulocorto con los datos de index.qmd.
+
+% Colores de la plantilla: el azul de títulos, marcos y listas, y el azul oscuro de la cabecera y el pie.
+\definecolor{uaxblue}{HTML}{2F5496}
+\definecolor{uaxnavy}{HTML}{1F3864}
+
+% Títulos en azul y sin negrita: 20 pt los de nivel 1 y 16 pt los apartados y subapartados, con el aire de la plantilla.
+% En el índice (en negro: toccolor en _quarto.yml), las entradas de nivel 1 en negrita, como en la plantilla.
+\setkomafont{disposition}{\normalfont\color{uaxblue}}
+% Los de nivel 1 son capítulos, como en la plantilla: «Capítulo 1: Introducción», también en el índice. En el índice, los
+% dos puntos van en el sufijo del número (\numberline@postfix), que si no los separa al final de su caja. babel en
+% castellano cambia \@seccntformat para poner un punto tras cada número; se devuelve al de KOMA, que usa \sectionformat
+% y deja los apartados como 1.1 y 1.1.1.
+\makeatletter
+\newcommand*{\uaxcapitulotoc}[1]{\begingroup\def\numberline@postfix{:\hfil}Capítulo~#1\endgroup}
+\AtBeginDocument{\renewcommand*{\@seccntformat}[1]{\csname #1format\endcsname}}
+\makeatother
+\renewcommand*{\sectionformat}{Capítulo~\thesection:\enskip}
+\RedeclareSectionCommand[font=\fontsize{20}{24}\selectfont, beforeskip=36pt, afterskip=24pt,
+  tocentrynumberformat=\uaxcapitulotoc, tocnumwidth=6.5em]{section}
+\RedeclareSectionCommand[font=\fontsize{16}{19}\selectfont, beforeskip=24pt, afterskip=12pt]{subsection}
+\RedeclareSectionCommand[font=\fontsize{16}{19}\selectfont, beforeskip=24pt, afterskip=12pt]{subsubsection}
+\setkomafont{sectionentry}{\normalfont\bfseries}
+
+% Cada sección de nivel 1 (capítulos, Bibliografía) empieza en página nueva.
+\AddToHook{cmd/section/before}{\clearpage}
+
+% Cabecera: el autor a la izquierda y el logo a la derecha, al 60 % para que pese menos que el texto. Pie: el título corto, una barra azul y el número de página.
+% En todas las páginas salvo la portada.
+\usepackage{scrlayer-scrpage}
+\clearpairofpagestyles
+\setkomafont{pageheadfoot}{\normalfont}
+\ihead*{\itshape\color{uaxnavy}\uaxautor}
+\ohead*{\tikz[baseline=(logo.base)]\node[opacity=0.6, inner sep=0pt] (logo) {\includegraphics[width=4.26cm]{../assets/uax-logo}};}
+\ofoot*{{\small\itshape\color{uaxnavy}\uaxtitulocorto}\hspace{0.8em}{\color{uaxblue}\rule[-0.6ex]{1.5pt}{2.8ex}}\hspace{0.8em}\pagemark}
+\pagestyle{scrheadings}
+
+% Listas: viñetas «–» y números en azul y negrita. Se cambia donde \item compone su etiqueta, porque itemize y enumerate
+% definen su propio \makelabel y pandoc fija \labelenumi en cada lista.
+\makeatletter
+\patchcmd{\@item}{\makelabel{#1}}{\makelabel{{\color{uaxblue}\bfseries#1}}}{}
+  {\PackageWarning{uax}{No se han podido poner en azul las etiquetas de las listas}}
+\makeatother
+\AtBeginDocument{\renewcommand*{\labelitemi}{–}}
+
+% Figuras de TikZ en Roboto, la letra de las gráficas del sistema «Alex» (los mismos TTF que experiments/config/settings.toml,
+% en assets/fonts). La ruta se da absoluta: con «../» en Path, LuaTeX no encuentra el fichero al incrustar la fuente en el
+% PDF y la compilación falla.
+\edef\alexfonts{\directlua{tex.sprint(-2, (lfs.currentdir():gsub("/[^/]*$", "")) .. "/assets/fonts/")}}
+\newfontfamily\alexsans{Roboto}[Path=\alexfonts, Extension=.ttf, UprightFont=*-Regular, ItalicFont=*-Italic,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldItalic]
+
+% Portadilla de una parte (\portadilla{Anexos}): el logo de la UAX como marca de agua, casi a todo el ancho de la página y
+% muy tenue, y encima el título centrado a 72 pt.
+\newcommand{\portadilla}[1]{%
+  \clearpage
+  \phantomsection\addcontentsline{toc}{section}{#1}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[opacity=0.05] at (current page.center) {\includegraphics[width=\paperwidth-2cm]{../assets/uax-logo}};
+    \node[text=uaxblue, font=\fontsize{72}{86}\selectfont] at (current page.center) {#1};
+  \end{tikzpicture}%
+  \clearpage}

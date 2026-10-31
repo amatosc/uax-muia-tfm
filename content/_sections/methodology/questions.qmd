@@ -42,4 +42,5 @@ Los objetivos de procedimiento enmarcan estas hipótesis. OE1 proporciona la ref
 | P5 | OE6 | H5: las mejoras se reproducen en el modelo de control | Signo de las contribuciones en ambas escaleras |
 | P6 | OE8 | H6: los órdenes por clasificación y por utilidad divergen | Correlación de rangos entre ambos órdenes |
 
-: Preguntas de investigación, objetivos asociados, hipótesis y comparación que las responde. {#tbl-preguntas}
+: Preguntas de investigación, objetivos asociados, hipótesis y comparación que las responde. \
+*Fuente:* elaboración propia. {#tbl-preguntas}
