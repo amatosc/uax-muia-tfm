@@ -79,7 +79,7 @@ El universo histórico reduce el sesgo de supervivencia, pero no lo elimina, por
 
 {{< embed ../experiments/02_eda.ipynb#tbl-eda-cobertura >}}
 
-Quedan cuatro limitaciones, que se declaran también en las conclusiones:
+Quedan cuatro limitaciones, que se declaran también en las conclusiones (@sec-con-limitaciones):
 
 - **Antiguos miembros sin datos.** Faltan sobre todo las empresas excluidas de cotización por quiebra o absorción, precisamente las que más pesan en el sesgo. Por eso la cobertura de los primeros periodos es baja.
 - **Compradores que se quedaron con el *ticker* del absorbido.** En fusiones como las que dieron lugar a J.P. Morgan, Bank of America o AT&T, la fuente de la composición marca a la empresa absorbida como excluida de cotización y no recoge al comprador antes de la fusión, así que esas empresas faltan en sus primeros años aunque su histórico exista.
