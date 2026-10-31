@@ -1,4 +1,7 @@
-# Anexos {.appendix .unnumbered}
+<!-- Portadilla de los anexos, como en la plantilla de la UAX: \portadilla está en _tex/uax.tex y añade «Anexos» al índice. -->
+```{=latex}
+\portadilla{Anexos}
+```
 
 {{< include _sections/annex/siglas.qmd >}}
 

@@ -1,4 +1,4 @@
-# Resultados {#sec-results}
+# Presentación de análisis, resultados y discusión {#sec-results}
 
 Este capítulo presenta los resultados de las 17 configuraciones en las pruebas y los contrastes de las hipótesis de la @sec-met-preguntas. La primera sección resume el desarrollo del experimento. Las dos siguientes describen las métricas de clasificación y de utilidad económica de cada configuración. La cuarta contrasta las hipótesis y el criterio de éxito, y la quinta corrige los resultados por haber probado muchas configuraciones. La última sección discute qué explica los resultados en conjunto.
 

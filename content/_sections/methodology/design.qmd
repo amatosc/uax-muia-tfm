@@ -64,7 +64,8 @@ Por último, L2 − triple barrera conserva solo la pérdida ponderada, sin abst
 | G3 − pesos | XGBoost | Triple barrera | Estándar | Posterior | El de G1 |
 | G2 − triple barrera | XGBoost | Signo | Ponderada | — | El de G3 − triple barrera |
 
-: Configuraciones del estudio de ablación: modelo, etiqueta, pérdida (estándar o ponderada), abstención y entrenamiento del que salen sus predicciones. {#tbl-configuraciones}
+: Configuraciones del estudio de ablación: modelo, etiqueta, pérdida (estándar o ponderada), abstención y entrenamiento del que salen sus predicciones. \
+*Fuente:* elaboración propia. {#tbl-configuraciones}
 
 Son 17 configuraciones. Las diez de la LSTM salen de siete entrenamientos distintos, y las siete del modelo de control, de cuatro. Cada entrenamiento se repite en los 31 periodos y con tres semillas (véase más abajo). Las 17 configuraciones son todas las que se prueban, así que su número es el que entra en la corrección del ratio de Sharpe por selección (@sec-met-analisis). El ajuste no se cuenta, porque se hace con datos anteriores a todas las pruebas.
 

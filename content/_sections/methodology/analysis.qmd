@@ -65,7 +65,8 @@ donde $R^{X}_t$ es la rentabilidad neta diaria de la configuración $X$ y L2\* e
 | H6 | Orden por MCC frente a orden por Sharpe neto, en las 17 configuraciones | Correlación de rangos | τ de Kendall |
 | Criterio de éxito | L3a y L3b frente a L0; G3 frente a G0 | Rentabilidad neta | Diebold-Mariano |
 
-: Contraste de cada hipótesis: comparación, medida y contraste. Los contrastes de Diebold-Mariano se corrigen juntos por el método de Holm. {#tbl-contrastes}
+: Contraste de cada hipótesis: comparación, medida y contraste. Los contrastes de Diebold-Mariano se corrigen juntos por el método de Holm. \
+*Fuente:* elaboración propia. {#tbl-contrastes}
 
 Los contrastes de Diebold-Mariano de la tabla son 13: dos para H1, dos para H2, dos para H3a, cuatro para H3b y tres para el criterio de éxito. Se hacen al 5 % y se corrigen juntos por el método de Holm, que controla la probabilidad de rechazar alguna hipótesis nula cierta entre todos ellos sin suponer independencia entre los contrastes. El criterio de éxito cuenta con las dos versiones del modelo completo, L3a y L3b, frente a la línea base, y se cumple si alguna la supera. Contrastar solo la que mejor salga sería una selección a la vista de los resultados.
 

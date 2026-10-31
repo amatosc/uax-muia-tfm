@@ -1,20 +1,30 @@
 ---
-title: Predicción de tendencias de mercado bajo ruido extremo
-subtitle: Un estudio de ablación sobre etiquetado, función de pérdida, abstención y adaptación al régimen
+title: "Predicción de tendencias de mercado bajo ruido extremo: Un estudio de ablación sobre etiquetado, función de pérdida, abstención y adaptación al régimen"
+subtitle: Trabajo de fin de Máster
 date: last-modified
 authors:
-  - name: Alejandro Matos Caballero
+  - name:
+      given: Alejandro
+      family: Matos Caballero
     email: alex.matosc@gmail.com, amatocab@myuax.com
     affiliation: Universidad Alfonso X El Sabio
     roles: writing
     corresponding: true
-  - name: Nuria Torrado Robles
+  - name:
+      given: Nuria
+      family: Torrado Robles
     roles: supervision
     affiliation: Universidad Alfonso X El Sabio
 bibliography: references.bib
 csl: apa.csl
 citeproc: true
 license: CC BY-NC-ND
+abstract: |
+  [Abstract en inglés.]
+keywords: ["[Keyword 1]", "[Keyword 2]"]
+uax:
+  curso: "25-26"
+  titulo-corto: "Predicción de tendencias de mercado bajo ruido extremo"
 ---
 
 {{< include _sections/intro.qmd >}}
