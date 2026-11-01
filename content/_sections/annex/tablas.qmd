@@ -15,6 +15,22 @@
 
 Este anexo recoge tablas y figuras que completan las del cuerpo del trabajo, pero que no son necesarias para seguirlo.
 
+{{< embed ../experiments/01_data_validation.ipynb#tbl-val-resumen >}}
+
+{{< embed ../experiments/01_data_validation.ipynb#tbl-val-liquidez >}}
+
+{{< embed ../experiments/01_data_validation.ipynb#tbl-val-calidad >}}
+
+```{=latex}
+\clearpage
+```
+
+{{< embed ../experiments/07_experiment_lstm.ipynb#tbl-exp-lstm-periodos >}}
+
+```{=latex}
+\clearpage
+```
+
 {{< embed ../experiments/02_eda.ipynb#tbl-eda-dispersion-1 >}}
 
 {{< embed ../experiments/02_eda.ipynb#tbl-eda-dispersion-5 >}}
@@ -60,3 +76,15 @@ Este anexo recoge tablas y figuras que completan las del cuerpo del trabajo, per
 {{< embed ../experiments/05_tuning_lstm.ipynb#tbl-tun-datos >}}
 
 {{< embed ../experiments/05_tuning_lstm.ipynb#fig-tun-lstm >}}
+
+```{=latex}
+\clearpage
+```
+
+{{< embed ../experiments/08_evaluation.ipynb#tbl-eva-periodos-lstm >}}
+
+```{=latex}
+\clearpage
+```
+
+{{< embed ../experiments/08_evaluation.ipynb#tbl-eva-periodos-control >}}
