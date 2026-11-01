@@ -26,7 +26,7 @@ Los objetivos específicos de la @sec-objetivos-especificos son de dos tipos. Un
 - *H5*: los componentes que mejoran la LSTM mejoran también el modelo de control, en el mismo sentido.
 - *Comparación*: el signo de la contribución de cada componente en la escalera del *gradient boosting* frente a su signo en la escalera de la LSTM.
 
-**P6. ¿Coincide el orden de las configuraciones por clasificación con su orden por utilidad económica?** (OE8). Desde @leitch1991economic se sabe que la exactitud estadística y el valor económico pueden divergir (@sec-mt-evaluacion).
+**P6. ¿Coincide el orden de las configuraciones por clasificación con su orden por utilidad económica?** (OE8). Desde @leitch1991economic se sabe que la exactitud estadística y el valor económico pueden divergir (@sec-mt-coste).
 
 - *H6*: el orden de las configuraciones según las métricas de clasificación no coincide con su orden según la utilidad económica neta de costes.
 - *Comparación*: la correlación de rangos entre ambos órdenes, calculada sobre todas las configuraciones.
