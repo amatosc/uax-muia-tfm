@@ -30,7 +30,11 @@ Existen soluciones publicadas para cada uno de estos cuatro problemas por separa
 
 ## Justificación del proyecto realizado {#sec-justificacion}
 
-[Pendiente. Por qué se eligió este proyecto y por qué es útil y relevante como trabajo de fin de máster.]
+El proyecto nace del interés por los mercados financieros como inversor particular. Desde esta posición, la pregunta de si la dirección de los precios puede anticiparse no es abstracta: de la respuesta depende que merezca la pena operar siguiendo un modelo o que baste con mantener una cartera amplia de valores. Esa perspectiva explica dos rasgos del trabajo. El primero es que cada modelo se juzga por el beneficio, neto de costes, que obtendría una estrategia basada en sus predicciones, y no solo por cuántas veces acierta. El segundo es que se compara con la alternativa más sencilla al alcance de cualquier inversor: comprar todo el mercado y mantenerlo.
+
+Desde el punto de vista científico, el trabajo responde a la carencia descrita en la sección anterior. Las soluciones a los problemas de representación, optimización y decisión se han propuesto por separado, y no ha sido posible encontrar cuánto aporta cada una cuando se combina con las demás. Algunas, como el etiquetado de triple barrera, se han difundido sobre todo en la práctica profesional, con poca evidencia académica que las compare bajo un mismo protocolo (@sec-mt-etiquetado). Medir su aportación tiene, por tanto, un interés práctico además del académico, y el diseño elegido garantiza este interés con independencia del desenlace: en un estudio de ablación cada componente produce una medición, de modo que tanto una mejora como su ausencia indican dónde reside, o dónde no, el margen de mejora (@sec-criterio-exito).
+
+Como trabajo de fin de máster, el proyecto reúne las dos caras de la IA aplicada. Por un lado, exige construir y entrenar a escala modelos de DL y de *gradient boosting*, con más de mil entrenamientos sobre tres décadas de datos bursátiles. Por otro, exige evaluarlos con un protocolo capaz de separar una mejora real de la variación entre semillas, del sesgo que introduce elegir la mejor de muchas configuraciones y del simple efecto de un mercado que siempre sube. Es esta segunda parte la que da sentido al trabajo, porque, bajo el ruido extremo de los mercados, es la que permite distinguir la señal real del ruido.
 
 ## Presentación del proyecto y sus contenidos
 

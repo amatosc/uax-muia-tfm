@@ -32,8 +32,13 @@ $-- Sin guiones y a espacio sencillo, como en la plantilla (el texto va a 1,5).
   \end{scope}
 \end{tikzpicture}
 
-$-- Resumen: página en blanco, para redactarlo más adelante con sus palabras clave.
+$-- Resumen y palabras clave: uax.resumen y uax.palabras-clave de index.qmd, con el mismo formato que el Abstract.
 \section*{Resumen}
+$uax.resumen$
+$if(uax.palabras-clave)$
+\subsection*{Palabras clave}
+$for(uax.palabras-clave)$$it$$sep$, $endfor$
+$endif$
 
 $if(abstract)$
 \section*{Abstract}
