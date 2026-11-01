@@ -2,6 +2,7 @@
 title: "Predicción de tendencias de mercado bajo ruido extremo: Un estudio de ablación sobre etiquetado, función de pérdida y abstención"
 subtitle: Trabajo de fin de Máster
 date: last-modified
+output-file: AlejandroMatosCaballero
 authors:
   - name:
       given: Alejandro
