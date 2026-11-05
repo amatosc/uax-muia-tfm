@@ -5,5 +5,5 @@ export default {
   useGitignore: true,
   ignorePaths: ["uv.lock", "research/**", "data/**", ".git/**", "artefacts/**"],
   ignoreWords: ["venv", "LSTM"],
-  words: ["matos", "renderizar", "autocorrelación", "econométricos", "hiperparámetros", "estacionariedad"],
+  words: ["matos", "renderizar", "autocorrelación", "econométricos", "hiperparámetros", "estacionariedad", "deslistaron"],
 };
