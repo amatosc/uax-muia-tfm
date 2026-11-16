@@ -88,3 +88,19 @@ Este anexo recoge tablas y figuras que completan las del cuerpo del trabajo, per
 ```
 
 {{< embed ../experiments/08_evaluation.ipynb#tbl-eva-periodos-control >}}
+
+```{=latex}
+\clearpage
+```
+
+{{< embed ../experiments/09_analysis.ipynb#tbl-ana-robustez-economica >}}
+
+{{< embed ../experiments/09_analysis.ipynb#tbl-ana-robustez-regimenes >}}
+
+```{=latex}
+\clearpage
+```
+
+{{< embed ../experiments/09_analysis.ipynb#tbl-ana-robustez-contrastes >}}
+
+{{< embed ../experiments/09_analysis.ipynb#tbl-ana-robustez-referencia >}}

@@ -17,3 +17,4 @@
 - **RNN**: Recurrent Neural Networks
 - **GARCH**: Generalized AutoRegressive Conditional Heteroskedasticity
 - **AURC**: Área bajo la curva riesgo-cobertura (Area Under the Risk-Coverage Curve)
+- **IC**: Intervalo de confianza
