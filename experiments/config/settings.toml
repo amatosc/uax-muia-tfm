@@ -358,7 +358,7 @@ PEAK = "DOC"     # Healthpeak (2024)
 SYMC = "GEN"     # Symantec → NortonLifeLock (NLOK, 2019) → Gen Digital (2022)
 NLOK = "GEN"     # NortonLifeLock → Gen Digital (2022)
 [figures]
-# Estilo de las figuras: el sistema de diseño «Alex» (https://claude.ai/artifact/LEnZt7HHAHnrnpuZST3enN), tema Claro,
+# Estilo de las figuras: el sistema de diseño «Alex» v0.12 (https://claude.ai/artifact/LEnZt7HHAHnrnpuZST3enN), tema Claro,
 # que es el de un PDF. Cada figura es un panel paper-200 con la cuadrícula en line y los ejes en ink-muted; el texto, en
 # la familia sans del sistema, la de sus gráficos (Roboto). lib/report.py lo aplica en setup_plots().
 font = "Roboto"
@@ -368,7 +368,7 @@ font = "Roboto"
 font-files = ["../assets/fonts/Roboto-Regular.ttf", "../assets/fonts/Roboto-Italic.ttf", "../assets/fonts/Roboto-Bold.ttf",
     "../assets/fonts/Roboto-BoldItalic.ttf"]
 # Tokens de color de la interfaz que usan las figuras.
-colors = { paper-100 = "#f5f1e7", paper-200 = "#ebe5d7", line = "#d9d1c1", ink = "#1d1e1a", ink-muted = "#5b5c54", sand = "#dbcdae", clay = "#845a40", fir = "#3d5447" }
+colors = { paper-100 = "#f5f2ed", paper-200 = "#ebe8e3", line = "#d9d6d0", ink = "#1d1e1a", ink-muted = "#5b5c54", sand = "#e0d7c8", clay = "#845a40", fir = "#3d5447" }
 # Paleta categórica chart-1 … chart-6 (abeto, arcilla, pizarra azulada, brezo, ocre, carbón verde), en orden: es el
 # ciclo de color, así que «C0» es chart-1, la serie protagonista. chart-5 (ocre) no llega a 3:1 sobre paper-200: solo
 # con cinco o más series.
