@@ -9,6 +9,7 @@ Repositorio de código con los experimentos y contenidos generados (vía Quarto)
 ## Estructura
 
 - `content`: prosa del trabajo, un proyecto de Quarto. El formato del PDF está en `_quarto.yml`, y la maqueta de la plantilla de la UAX, en `_partials/before-body.tex` y `_tex/uax.tex`.
+  - `presentation`: diapositivas de la defensa, un proyecto de Quarto aparte con dos salidas desde `presentation.qmd`: revealjs para iterar y pptx para la versión final. Las figuras se incrustan de los notebooks, como en el PDF; `pptx.lua` las adapta a PowerPoint, `slides.lua` dibuja antetítulos e iconos y `theme.scss` aplica el sistema de diseño «Alex».
 - `experiments`: todo el código.
   - Notebooks, numerados por orden de ejecución: `00_universe` (universo y descarga de datos), `01_data_validation` (calidad de las series; escribe `config/sample.json`), `02_eda`, `03_data_split` (periodos, purga y regímenes), `04_labels` (etiquetas de triple barrera), `05_tuning_*` (ajuste de hiperparámetros), `06_pilot` (coste y variación entre semillas de la LSTM), `07_experiment_*` (experimento completo), `08_evaluation` (métricas de las 17 configuraciones en las pruebas) y `09_analysis` (contrastes de las hipótesis). `08` y `09` tardan minutos y necesitan los dos experimentos completos.
   - Los notebooks con el mismo número son independientes: uno es de la LSTM y otro de XGBoost, y pueden ejecutarse en máquinas distintas. Los de la LSTM tardan horas (el experimento, días); los de XGBoost, minutos. Con `TRIAL = True`, los notebooks de modelos y los de evaluación y análisis hacen una prueba rápida.
@@ -33,6 +34,14 @@ uv sync
 # Renderizar el PDF en content/.render/index.pdf
 cd content
 quarto render
+```
+
+La presentación de la defensa se genera aparte, en `content/presentation/.render/`:
+
+```sh
+cd content/presentation
+quarto preview presentation.qmd               # revealjs en el navegador, se recarga al guardar
+quarto render presentation.qmd --to pptx      # versión final en PowerPoint
 ```
 
 El PDF se compila con LuaLaTeX (por ejemplo, con TinyTeX: `quarto install tinytex`) y usa Times New Roman y STIX Two Math, que trae macOS. Las tablas y figuras salen de las salidas guardadas de los notebooks (`freeze`): si cambia cómo se calcula o se dibuja una, hay que volver a ejecutar su notebook. Si cambia el logo: `rsvg-convert -f pdf -o assets/uax-logo.pdf assets/uax-logo.svg` (`brew install librsvg`).

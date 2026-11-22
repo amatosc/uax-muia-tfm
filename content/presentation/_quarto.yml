@@ -1,0 +1,43 @@
+# Presentación de la defensa: proyecto propio, separado del manuscript de content/ (que solo renderiza index.qmd).
+# Para iterar: `quarto preview presentation.qmd` (revealjs, en el navegador).
+# Versión final: `quarto render presentation.qmd --to pptx`.
+project:
+  output-dir: .render
+
+lang: es
+date-format: "MMMM [de] YYYY"
+
+format:
+  revealjs:
+    theme: [default, theme.scss]
+    slide-number: true
+    logo: ../../assets/uax-logo.svg
+    # Sin el botón del menú, que ocupa la esquina inferior izquierda del logo (la vista general sigue con la tecla O).
+    menu: false
+    width: 1280
+    height: 720
+    margin: 0.06
+    center: false
+    transition: none
+    # Un único HTML autocontenido (figuras, logo y estilos), que se puede compartir tal cual.
+    embed-resources: true
+    # Las figuras de los notebooks, a la altura disponible de la diapositiva.
+    fig-responsive: true
+    # Sin el enlace al notebook bajo cada figura incrustada.
+    notebook-links: false
+    # Antetítulos e iconos de las tarjetas (ver slides.lua).
+    filters:
+      - slides.lua
+  pptx:
+    # Plantilla de PowerPoint con la marca de la UAX: se añadirá al cerrar el contenido.
+    # reference-doc: uax-reference.pptx
+    slide-level: 2
+    # Figuras de los notebooks sin su envoltorio de celda (ver pptx.lua).
+    filters:
+      - path: pptx.lua
+        at: pre-ast
+      - slides.lua
+    notebook-links: false
+
+execute:
+  freeze: true
