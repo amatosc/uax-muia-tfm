@@ -41,7 +41,8 @@ La presentación de la defensa se genera aparte, en `content/presentation/.rende
 ```sh
 cd content/presentation
 quarto preview presentation.qmd               # revealjs en el navegador, se recarga al guardar
-quarto render presentation.qmd --to pptx      # versión final en PowerPoint
+sh export-pdf.sh                              # PDF con el mismo diseño que la web (necesita Chrome)
+quarto render presentation.qmd --to pptx      # PowerPoint editable, sin el diseño de la web
 ```
 
 El PDF se compila con LuaLaTeX (por ejemplo, con TinyTeX: `quarto install tinytex`) y usa Times New Roman y STIX Two Math, que trae macOS. Las tablas y figuras salen de las salidas guardadas de los notebooks (`freeze`): si cambia cómo se calcula o se dibuja una, hay que volver a ejecutar su notebook. Si cambia el logo: `rsvg-convert -f pdf -o assets/uax-logo.pdf assets/uax-logo.svg` (`brew install librsvg`).

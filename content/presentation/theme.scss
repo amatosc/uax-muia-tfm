@@ -86,26 +86,28 @@ $presentation-h2-font-size: 1.3em;
   background: transparent;
 }
 // Portada y cierre, sin número; el logo, en claro sobre fondo oscuro.
-.reveal:has(#title-slide.present) .slide-number,
-.reveal:has(section.end.present) .slide-number { display: none !important; }
+html:not(.reveal-print) .reveal:has(#title-slide.present) .slide-number,
+html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display: none !important; }
 .reveal.has-dark-background .slide-logo { filter: brightness(0) invert(1); opacity: 0.7; }
 .reveal.has-dark-background .slide-number { color: $sand; }
 
 // ── Portada: bloque de tinta a la derecha, tesela de acento y título en Fraunces ───────────────────────────────────
 
 #title-slide { text-align: left; height: 100%; box-sizing: border-box; padding: 250px 330px 0 0 !important; }
-#title-slide::before {
+// Las formas van en el fondo de la diapositiva, que ocupa la pantalla (o la página, al exportar a PDF) entera.
+.slide-background.quarto-title-block::before {
   content: "";
   position: absolute;
-  top: -50px; bottom: -50px; right: -80px;
-  width: 300px;
+  top: 0; bottom: 0; right: 0;
+  width: 23.5%;
   background: $ink;
 }
-#title-slide::after {
+.slide-background.quarto-title-block::after {
   content: "";
   position: absolute;
-  right: 220px; bottom: -50px;
-  width: 110px; height: 110px;
+  right: 23.5%; bottom: 0;
+  width: 8.6%;
+  aspect-ratio: 1;
   background: $fir;
 }
 #title-slide .title {
@@ -321,3 +323,13 @@ $presentation-h2-font-size: 1.3em;
 
 .reveal figcaption, .reveal .figure-caption, .reveal caption, .reveal .table-caption { display: none; }
 .reveal .cell-output-display img { max-height: 450px; width: auto; border-radius: $radius-md; }
+
+// ── Exportación a PDF ───────────────────────────────────────────────────────────────────────────────────────────────
+
+.reveal .pdf-page { position: relative; }
+.reveal .pdf-page .slide-logo-pdf { position: absolute !important; display: block !important; }
+.reveal .pdf-page .slide-logo-pdf.on-dark { filter: brightness(0) invert(1); opacity: 0.7; }
+.reveal .pdf-page .slide-number-pdf { @include label; display: block !important; position: absolute !important; top: auto !important; left: auto !important; bottom: 9px !important; right: 40px !important; font-size: 11px; color: $ink-muted; background: transparent; }
+.reveal .pdf-page:has(section.has-dark-background) .slide-number-pdf { color: $sand; }
+.reveal .pdf-page:has(#title-slide) .slide-number-pdf,
+.reveal .pdf-page:has(section.end) .slide-number-pdf { display: none !important; }

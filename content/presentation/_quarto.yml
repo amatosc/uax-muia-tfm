@@ -25,6 +25,8 @@ format:
     fig-responsive: true
     # Sin el enlace al notebook bajo cada figura incrustada.
     notebook-links: false
+    # Logo en cada página al exportar a PDF (ver print.html).
+    include-after-body: print.html
     # Antetítulos e iconos de las tarjetas (ver slides.lua).
     filters:
       - slides.lua
