@@ -246,7 +246,7 @@ La revisión confirma el diagnóstico de la introducción. Para cada uno de los 
 | Optimización (@sec-mt-coste) | Entropía cruzada estándar | Matrices de coste, ponderación por ejemplo | Posible solapamiento con un etiquetado que ya incorpora costes | Pérdida ponderada por magnitud |
 | Decisión (@sec-mt-abstencion) | Predicción obligatoria en todo instante | Umbral de confianza posterior, *SelectiveNet* | Sin comparación en finanzas; relación con la clase lateral solo estudiada con etiquetas a horizonte fijo | Abstención posterior e integrada |
 | Estabilidad (@sec-mt-drift) | Entrenamiento estático | Adaptación ciega o informada | Interacción con la abstención no estudiada | Ninguno: la adaptación queda como línea futura (OE4) |
-| Evaluación (@sec-mt-evaluacion) | Único periodo de prueba y tasa de acierto | *Walk-forward*, purga y embargo, CPCV, DSR, PBO | Sesgo de selección y costes a menudo ignorados | Protocolo común, semillas, DSR y utilidad neta |
+| Evaluación (@sec-mt-evaluacion) | Único periodo de prueba y tasa de acierto | *Walk-forward*, purga y embargo, CPCV, DSR, PBO | Sesgo de selección y costes a menudo ignorados | *Walk-forward* purgado, semillas, Diebold-Mariano, DSR, PBO y utilidad neta |
 
 : Problemas identificados, soluciones en la literatura y componente del trabajo que los aborda. \
 *Fuente:* elaboración propia. {#tbl-sintesis}
