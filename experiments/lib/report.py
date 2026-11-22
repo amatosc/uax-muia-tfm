@@ -82,9 +82,11 @@ def setup_plots():
 
 
 def num(x, decimals=2):
-    """Número con punto de miles, coma decimal y signo menos tipográfico."""
+    """Número con punto de miles, coma decimal y signo menos tipográfico. Un valor que redondea a cero sale sin signo
+    («0,000» y no «−0,000»)."""
     if pd.isna(x):
         return "—"
+    x = round(float(x), decimals) + 0.0  # + 0.0 convierte el −0.0 del redondeo en 0.0
     return f"{x:,.{decimals}f}".replace(",", "_").replace(".", ",").replace("_", ".").replace("-", "−")
 
 

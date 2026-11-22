@@ -243,6 +243,12 @@ primary_classification = "mcc"
 # 2026-10-25, antes de ver resultados de prueba). Lo lee 08_evaluation.ipynb.
 selective_classification = "accepted"
 primary_economic = "sharpe"
+# Comprobación descriptiva añadida tras ver los resultados, a raíz de la revisión del trabajo (decisión del autor,
+# 2026-11-21): AUC-ROC de la puntuación direccional (P(sube) con el signo; P(+1) − P(−1) con la triple barrera) frente al
+# signo de la rentabilidad a `labels.sign_horizon` sesiones, en las observaciones aceptadas (`selective_classification`).
+# No depende del umbral de decisión ni de las proporciones de clases, y es común a las dos etiquetas. La calcula
+# 08_evaluation.ipynb y 09_analysis.ipynb la usa como comprobación de H6; no entra en los contrastes, el DSR ni la PBO.
+ranking = "auc_direction"
 
 [regime]
 # Régimen de mercado de cada sesión de prueba, para comprobar que una mejora no se limita a un tipo de mercado: alcista o
@@ -291,6 +297,32 @@ pbo_partitions = 16
 # propio del de la inversa sin triple barrera (sin aplicarle el umbral). Con ella y su equivalente de XGBoost hay 17
 # configuraciones, el número de ensayos del DSR.
 dsr_trials = 17
+# Comprobaciones añadidas tras ver los resultados, a raíz de la revisión del trabajo (decisión del autor, 2026-11-11).
+# No cambian el veredicto de ninguna hipótesis: si contradicen el resultado principal, se informa como limitación.
+# Intervalos de las diferencias: simultáneos de Bonferroni, con α dividido entre el número de contrastes de cada familia,
+# para que concuerden con la corrección de Holm (excluyen el cero solo si el contraste es significativo tras Holm). No
+# rechazar no es demostrar equivalencia: el intervalo acota qué diferencias son compatibles con los datos.
+interval = "bonferroni"
+# Referencia de mercado (la regla de trading con todas las observaciones compradas): cada configuración se contrasta con
+# ella con Diebold-Mariano sobre la rentabilidad neta diaria, en una familia aparte de las hipótesis, corregida por Holm
+# por separado y con las mismas condiciones de semillas y regímenes.
+reference_contrasts = "net_return"
+# Sesgo de supervivencia residual: los contrastes y las métricas económicas se repiten con las pruebas que empiezan en
+# esta fecha o después (periodos 17 a 31), con una cobertura de los miembros del índice en el corte del 68,8 % al 98,0 %,
+# frente al 36,1 % del primer periodo; la primera prueba empieza el 18-11-2011. El grupo de régimen más pequeño, el
+# bajista, conserva 590 sesiones, muy por encima de las 52 del cruce descartado, de modo que se mantiene `regime_agreement`.
+high_coverage_start = 2011-01-01
+# Momento de la ejecución ([trading]): la cartera de t se forma al cierre de t, con entradas que incluyen ese cierre, de
+# modo que se supone que la orden se ejecuta al cierre con precios de poco antes, como una orden al cierre. Como
+# comprobación, las mismas señales se ejecutan `execution_lag` sesiones después (al cierre de t+1), sin reentrenar y con
+# los mismos costes. Va aquí y no en [trading], que forma parte de la configuración de la que dependen el ajuste y los
+# experimentos. Lo lee 08_evaluation.ipynb, que lo guarda en su salida para que 09_analysis.ipynb lo compruebe.
+execution_lag = 1
+# H6: además de la τ de Kendall preinscrita (MCC con la etiqueta propia frente a Sharpe neto, en las 17 configuraciones),
+# la τ con el acierto direccional, común a todas, la τ con el AUC-ROC direccional (`metrics.ranking`), también común y
+# sin umbral, y la τ con el MCC dentro de cada etiqueta (signo y triple barrera).
+# Intervalo de confianza por bootstrap de las configuraciones, con `tau_bootstrap` remuestreos y la semilla 0.
+tau_bootstrap = 10000
 
 [universe]
 # Universo: todas las empresas que han pertenecido al S&P 500 desde 1996 (composición histórica de fja05680/sp500),
@@ -333,7 +365,7 @@ PEAK = "DOC"     # Healthpeak (2024)
 SYMC = "GEN"     # Symantec → NortonLifeLock (NLOK, 2019) → Gen Digital (2022)
 NLOK = "GEN"     # NortonLifeLock → Gen Digital (2022)
 [figures]
-# Estilo de las figuras: el sistema de diseño «Alex» (https://claude.ai/artifact/LEnZt7HHAHnrnpuZST3enN), tema Claro,
+# Estilo de las figuras: el sistema de diseño «Alex» v0.12 (https://claude.ai/artifact/LEnZt7HHAHnrnpuZST3enN), tema Claro,
 # que es el de un PDF. Cada figura es un panel paper-200 con la cuadrícula en line y los ejes en ink-muted; el texto, en
 # la familia sans del sistema, la de sus gráficos (Roboto). lib/report.py lo aplica en setup_plots().
 font = "Roboto"
@@ -343,7 +375,7 @@ font = "Roboto"
 font-files = ["../assets/fonts/Roboto-Regular.ttf", "../assets/fonts/Roboto-Italic.ttf", "../assets/fonts/Roboto-Bold.ttf",
     "../assets/fonts/Roboto-BoldItalic.ttf"]
 # Tokens de color de la interfaz que usan las figuras.
-colors = { paper-100 = "#f5f1e7", paper-200 = "#ebe5d7", line = "#d9d1c1", ink = "#1d1e1a", ink-muted = "#5b5c54", sand = "#dbcdae", clay = "#845a40", fir = "#3d5447" }
+colors = { paper-100 = "#f5f2ed", paper-200 = "#ebe8e3", line = "#d9d6d0", ink = "#1d1e1a", ink-muted = "#5b5c54", sand = "#e0d7c8", clay = "#845a40", fir = "#3d5447" }
 # Paleta categórica chart-1 … chart-6 (abeto, arcilla, pizarra azulada, brezo, ocre, carbón verde), en orden: es el
 # ciclo de color, así que «C0» es chart-1, la serie protagonista. chart-5 (ocre) no llega a 3:1 sobre paper-200: solo
 # con cinco o más series.

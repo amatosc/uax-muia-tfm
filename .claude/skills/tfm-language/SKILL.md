@@ -33,6 +33,11 @@ palabras por frase — es una heurística cualitativa: si una frase acumula
 varias subordinadas y el lector tiene que releerla para entender qué se
 afirma, hay que simplificarla o partirla en dos. Una frase larga bien
 construida no es un problema; una frase larga que oscurece la idea, sí.
+La lista de comprobación de `references/claridad.md` concreta esta regla
+con diez puntos y ejemplos reales del trabajo (explicar el porqué, definir
+los términos al usarlos, una idea por frase, orden lógico, ambigüedades,
+cifras exactas, repeticiones, muletillas, nombres omitidos y formato de
+código): consúltala al revisar o redactar un párrafo.
 
 ### 3. Cursiva para conceptos de origen inglés
 

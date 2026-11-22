@@ -55,13 +55,13 @@ format:
           \AtBeginEnvironment{tabular}{\small\setstretch{1}}
           % Notas al pie en 8 pt.
           \addtokomafont{footnote}{\fontsize{8}{9.6}\selectfont}
-          % Colores del sistema de diseño «Alex» (tema Claro), los mismos que [figures] de experiments/config/settings.toml.
-          \definecolor{alexpaperA}{HTML}{F5F1E7}
-          \definecolor{alexpaperB}{HTML}{EBE5D7}
-          \definecolor{alexline}{HTML}{D9D1C1}
+          % Colores del sistema de diseño «Alex» v0.12 (tema Claro), los mismos que [figures] de experiments/config/settings.toml.
+          \definecolor{alexpaperA}{HTML}{F5F2ED}
+          \definecolor{alexpaperB}{HTML}{EBE8E3}
+          \definecolor{alexline}{HTML}{D9D6D0}
           \definecolor{alexink}{HTML}{1D1E1A}
           \definecolor{alexmuted}{HTML}{5B5C54}
-          \definecolor{alexsand}{HTML}{DBCDAE}
+          \definecolor{alexsand}{HTML}{E0D7C8}
           \definecolor{alexfir}{HTML}{3D5447}
           % Diagramas (figura de la celda LSTM).
           \usepackage{tikz}

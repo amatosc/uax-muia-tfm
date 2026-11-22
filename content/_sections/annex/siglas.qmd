@@ -1,19 +1,20 @@
 ## Anexo A. Siglas {.unnumbered}
 
-- **TFM**: Trabajo Fin de Máster
 - **ML**: Machine Learning
 - **DL**: Deep Learning
-- **IA**: Inteligencia Artificial
-- **HME**: Hipótesis de los Mercados Eficientes
+- **IA**: Inteligencia artificial
+- **HME**: Hipótesis de los mercados eficientes
+- **RN**: Redes neuronales
 - **LSTM**: Long Short-Term Memory
-- **RN**: Redes Neuronales
+- **TFM**: Trabajo Fin de Máster
 - **MSE**: Mean Squared Error
 - **MAE**: Mean Absolute Error
+- **AUC-ROC**: Área bajo la curva ROC (Area Under the Receiver Operating Characteristic Curve)
+- **RNN**: Recurrent Neural Networks
+- **GARCH**: Generalized AutoRegressive Conditional Heteroskedasticity
 - **CPCV**: Combinatorial Purged Cross-Validation
 - **PBO**: Probabilidad de sobreajuste del backtest (Probability of Backtest Overfitting)
 - **DSR**: Deflated Sharpe Ratio
 - **MCC**: Coeficiente de correlación de Matthews (Matthews Correlation Coefficient)
-- **AUC-ROC**: Área bajo la curva ROC (Area Under the Receiver Operating Characteristic Curve)
-- **RNN**: Recurrent Neural Networks
-- **GARCH**: Generalized AutoRegressive Conditional Heteroskedasticity
 - **AURC**: Área bajo la curva riesgo-cobertura (Area Under the Risk-Coverage Curve)
+- **IC**: Intervalo de confianza
