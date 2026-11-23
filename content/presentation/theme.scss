@@ -70,7 +70,7 @@ $presentation-h2-font-size: 1.3em;
 .reveal .slide-logo {
   left: 40px !important;
   right: auto !important;
-  bottom: 10px !important;
+  bottom: 8px !important;
   height: 15px !important;
   max-height: 15px !important;
   width: auto !important;
@@ -79,7 +79,7 @@ $presentation-h2-font-size: 1.3em;
 .reveal .slide-number {
   @include label;
   top: auto !important;
-  bottom: 9px !important;
+  bottom: 8px !important;
   right: 40px !important;
   font-size: 11px;
   color: $ink-muted;
@@ -89,7 +89,7 @@ $presentation-h2-font-size: 1.3em;
 html:not(.reveal-print) .reveal:has(#title-slide.present) .slide-number,
 html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display: none !important; }
 .reveal.has-dark-background .slide-logo { filter: brightness(0) invert(1); opacity: 0.7; }
-.reveal.has-dark-background .slide-number { color: $sand; }
+.reveal.has-dark-background .slide-number { color: $paper-100; }
 
 // ── Portada: bloque de tinta a la derecha, tesela de acento y título en Fraunces ───────────────────────────────────
 
@@ -124,6 +124,13 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 #title-slide .quarto-title-affiliation, #title-slide .institute { font-size: 0.55em; color: $ink-muted; }
 #title-slide .date { font-size: 0.55em; color: $ink-muted; margin-top: 0.3em; }
 
+// ── Resumen ejecutivo: cuatro bloques en rejilla de 2 × 2, separados por filetes ──────────────────────────────────
+
+.reveal .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 64px; margin-top: 0.4em; }
+.reveal .summary .block { border-top: 1px solid $line; padding-top: 16px; font-size: 0.8em; line-height: 1.45; }
+.reveal .summary .block p { margin: 0; }
+.reveal .summary .label { @include label; display: block; font-size: 0.7em; color: $ink-muted; margin-bottom: 8px; }
+
 // ── Índice ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 .reveal section.toc ol { list-style: none; counter-reset: i; margin: 0.8em 0 0; padding: 0; width: 70%; }
@@ -135,7 +142,7 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
   border-top: 1px solid $line;
   padding: 0.45em 0;
 }
-.reveal section.toc ol li::before { content: "0" counter(i); @include label; font-size: 0.55em; color: $fir; width: 1.6em; }
+.reveal section.toc ol li::before { content: "0" counter(i); @include label; font-size: 0.55em; color: $ink-muted; width: 1.6em; }
 
 // ── Separador de sección: fondo `fir`, número y nombre en Fraunces ──────────────────────────────────────────────────
 
@@ -165,9 +172,9 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal .verdict {
   display: grid;
   grid-template-columns: 32px 1fr;
-  column-gap: 18px;
+  column-gap: 16px;
   align-items: start;
-  padding: 18px 0;
+  padding: 16px 0;
   border-top: 1px solid $line;
   font-size: 0.74em;
   line-height: 1.4;
@@ -180,7 +187,7 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 
 // ── Cita: fondo de tinta, texto en Fraunces ─────────────────────────────────────────────────────────────────────────
 
-.reveal section.quote h2 .kicker { color: $sand; }
+.reveal section.quote h2 .kicker { color: $paper-100; }
 .reveal section.quote blockquote {
   @include display;
   width: 85%;
@@ -223,17 +230,22 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal .card {
   background: $paper-200;
   border-radius: $radius-md;
-  padding: 20px 20px 22px;
+  padding: 16px;
   font-size: 0.72em;
   line-height: 1.4;
   color: $ink-muted;
 }
-.reveal .card p { margin: 0 0 6px; }
+.reveal .card p { margin: 0 0 4px; }
 .reveal .card strong { color: $ink; font-size: 1.1em; }
-.reveal .card .num { @include display; display: block; font-size: 2em; line-height: 1; color: $fir; margin-bottom: 14px; }
-.reveal .card .icon { width: 30px; height: 30px; color: $fir; margin-bottom: 14px; display: block; }
+.reveal .card .num { @include display; display: block; font-size: 2em; line-height: 1; color: $ink; margin-bottom: 16px; }
+.reveal .card .icon { width: 30px; height: 30px; color: $ink-muted; margin-bottom: 16px; display: block; }
+.reveal .card .tag { @include label; display: block; font-size: 0.68em; color: $ink-muted; margin-bottom: 4px; }
+// Reflexión al pie: una frase con filete `fir`, más ligera que el recuadro de las conclusiones.
+.reveal .reflection { border-left: 3px solid $fir; padding: 0 0 0 16px; margin-top: 32px; font-size: 0.8em; line-height: 1.4; color: $ink; }
+.reveal .reflection p { margin: 0; }
+.reveal .reflection strong { color: $ink; }
 .reveal .card.dim { background: transparent; border: 1px dashed $line-strong; }
-.reveal .cards.compact .card { padding: 18px 18px 20px; font-size: 0.7em; }
+.reveal .cards.compact .card { padding: 16px; font-size: 0.7em; }
 .reveal .cards.compact .card .icon { width: 24px; height: 24px; margin-bottom: 8px; }
 
 // ── Pasos: línea con hitos, el último (el modelo completo) en `fir` ────────────────────────────────────────────────
@@ -256,7 +268,7 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
   height: 1px;
   background: $line-strong;
 }
-.reveal .step { position: relative; padding-top: 34px; }
+.reveal .step { position: relative; padding-top: 32px; }
 .reveal .step::before {
   content: "";
   position: absolute;
@@ -264,10 +276,11 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
   width: 20px; height: 20px;
   box-sizing: border-box;
   border-radius: 999px;
-  background: $fir;
-  border: 1px solid $fir;
+  background: $paper-100;
+  border: 1px solid $line-strong;
 }
-.reveal .step:last-child::before { box-shadow: 0 0 0 5px $paper-100, 0 0 0 6px $fir; }
+// Solo el último paso (el modelo completo) en `fir`.
+.reveal .step:last-child::before { background: $fir; border-color: $fir; box-shadow: 0 0 0 4px $paper-100, 0 0 0 5px $fir; }
 .reveal .step p { margin: 0 0 4px; }
 .reveal .step strong { color: $ink; font-size: 1.1em; }
 
@@ -277,22 +290,30 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal .note {
   display: grid;
   grid-template-columns: 26px 1fr;
-  column-gap: 12px;
+  column-gap: 8px;
   align-items: start;
-  padding-top: 14px;
+  padding-top: 16px;
   border-top: 1px solid $line;
   font-size: 0.66em;
   line-height: 1.4;
   color: $ink-muted;
 }
-.reveal .note .icon { width: 22px; height: 22px; color: $fir; }
+.reveal .note .icon { width: 22px; height: 22px; color: $ink-muted; }
 .reveal .note p { margin: 0; }
 .reveal .note strong { color: $ink; }
+
+// ── Hechos en fila: etiqueta y texto corto, separados por filetes ─────────────────────────────────────────────────
+
+.reveal .rule-label { @include label; display: block; font-size: 0.45em; color: $ink-muted; margin: 0.4em 0 0.6em; }
+.reveal .facts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 32px; }
+.reveal .fact { border-top: 1px solid $line-strong; padding-top: 8px; font-size: 0.62em; line-height: 1.4; color: $ink-muted; }
+.reveal .fact p { margin: 0; }
+.reveal .fact .label { @include label; display: block; font-size: 0.8em; color: $ink; margin-bottom: 4px; }
 
 // ── Cifras con su texto ─────────────────────────────────────────────────────────────────────────────────────────────
 
 .reveal .stat { margin-bottom: 0.9em; font-size: 0.7em; line-height: 1.4; color: $ink-muted; }
-.reveal .stat .num { @include display; display: block; font-size: 2.6em; line-height: 1; color: $fir; margin-bottom: 0.1em; }
+.reveal .stat .num { @include display; display: block; font-size: 2.6em; line-height: 1; color: $ink; margin-bottom: 0.1em; }
 
 // ── Mensaje destacado: bloque de papel 200 ──────────────────────────────────────────────────────────────────────────
 
@@ -301,13 +322,14 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal .takeaway strong { color: $fir; }
 // El mensaje que más importa de la diapositiva (el criterio de éxito): sobre `fir`, para que se separe de las tarjetas.
 .reveal .takeaway.accent { background: $fir; color: $paper-100; }
-.reveal .takeaway.accent strong { color: $sand; }
-// El criterio de éxito que no se cumple: sobre `clay` (arcilla), el par cálido de `fir`.
-.reveal .takeaway.clay { background: $clay; color: $paper-100; }
-.reveal .takeaway.clay strong { color: $sand; }
+.reveal .takeaway.accent strong { color: $paper-100; }
+// El criterio de éxito que no se cumple: filete y negrita en `clay` (arcilla) sobre `paper-100`, el único fondo en el
+// que el sistema admite `clay` como texto.
+.reveal .takeaway.clay { background: transparent; border: 1px solid $clay; }
+.reveal .takeaway.clay strong { color: $clay; }
 // Conclusión bajo una fila de tarjetas: sobre `ink`, para que no se lea como una tarjeta más.
 .reveal .takeaway.ink { background: $ink; color: $paper-100; }
-.reveal .takeaway.ink strong { color: $sand; }
+.reveal .takeaway.ink strong { color: $paper-100; }
 
 // ── Tablas ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -316,6 +338,8 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal table th:first-child, .reveal table td:first-child { padding-left: 0; }
 .reveal table th { @include label; font-size: 0.75em; color: $ink-muted; border-bottom: 1px solid $line-strong; padding-bottom: 0.8em; }
 .reveal table td { border-bottom: 1px solid $line; }
+// Tabla a todo el ancho, alineada con el título (la de siglas).
+.reveal .full table { width: 100%; margin-left: 0; }
 .reveal .slides section.smaller table { font-size: 0.55em; }
 .reveal .slides section.smaller table th, .reveal .slides section.smaller table td { padding: 0.35em 0.8em; }
 
@@ -329,7 +353,7 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal .pdf-page { position: relative; }
 .reveal .pdf-page .slide-logo-pdf { position: absolute !important; display: block !important; }
 .reveal .pdf-page .slide-logo-pdf.on-dark { filter: brightness(0) invert(1); opacity: 0.7; }
-.reveal .pdf-page .slide-number-pdf { @include label; display: block !important; position: absolute !important; top: auto !important; left: auto !important; bottom: 9px !important; right: 40px !important; font-size: 11px; color: $ink-muted; background: transparent; }
-.reveal .pdf-page:has(section.has-dark-background) .slide-number-pdf { color: $sand; }
+.reveal .pdf-page .slide-number-pdf { @include label; display: block !important; position: absolute !important; top: auto !important; left: auto !important; bottom: 8px !important; right: 40px !important; font-size: 11px; color: $ink-muted; background: transparent; }
+.reveal .pdf-page:has(section.has-dark-background) .slide-number-pdf { color: $paper-100; }
 .reveal .pdf-page:has(#title-slide) .slide-number-pdf,
 .reveal .pdf-page:has(section.end) .slide-number-pdf { display: none !important; }

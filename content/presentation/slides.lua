@@ -37,7 +37,7 @@ function Div(div)
   if not name then return end
   div.attributes.icon = nil
   if is_reveal and ICONS[name] then
-    local svg = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    local svg = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" '
       .. 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' .. ICONS[name] .. '</svg>'
     div.content:insert(1, pandoc.RawBlock("html", svg))
   end

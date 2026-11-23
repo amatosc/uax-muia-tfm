@@ -30,16 +30,6 @@ format:
     # Antetítulos e iconos de las tarjetas (ver slides.lua).
     filters:
       - slides.lua
-  pptx:
-    # Plantilla de PowerPoint con la marca de la UAX: se añadirá al cerrar el contenido.
-    # reference-doc: uax-reference.pptx
-    slide-level: 2
-    # Figuras de los notebooks sin su envoltorio de celda (ver pptx.lua).
-    filters:
-      - path: pptx.lua
-        at: pre-ast
-      - slides.lua
-    notebook-links: false
 
 execute:
   freeze: true
