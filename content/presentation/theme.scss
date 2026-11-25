@@ -62,7 +62,8 @@ $presentation-h2-font-size: 1.3em;
 .reveal ul li::marker, .reveal ol li::marker { color: $fir; }
 .reveal strong { font-weight: 600; }
 .reveal .muted { color: $ink-muted; }
-.reveal .small { font-size: 0.6em; }
+// En bloque propio, para que el interlineado sea el de su tamaño y no el del párrafo.
+.reveal .small { font-size: 0.6em; display: inline-block; line-height: 1.45; }
 .reveal .lead p { font-size: 0.95em; line-height: 1.45; margin: 0 0 0.9em; max-width: 34em; }
 
 // ── Pie: logo a la izquierda y número a la derecha ──────────────────────────────────────────────────────────────────
@@ -240,10 +241,6 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal .card .num { @include display; display: block; font-size: 2em; line-height: 1; color: $ink; margin-bottom: 16px; }
 .reveal .card .icon { width: 30px; height: 30px; color: $ink-muted; margin-bottom: 16px; display: block; }
 .reveal .card .tag { @include label; display: block; font-size: 0.68em; color: $ink-muted; margin-bottom: 4px; }
-// Reflexión al pie: una frase con filete `fir`, más ligera que el recuadro de las conclusiones.
-.reveal .reflection { border-left: 3px solid $fir; padding: 0 0 0 16px; margin-top: 32px; font-size: 0.8em; line-height: 1.4; color: $ink; }
-.reveal .reflection p { margin: 0; }
-.reveal .reflection strong { color: $ink; }
 .reveal .card.dim { background: transparent; border: 1px dashed $line-strong; }
 .reveal .cards.compact .card { padding: 16px; font-size: 0.7em; }
 .reveal .cards.compact .card .icon { width: 24px; height: 24px; margin-bottom: 8px; }
@@ -284,9 +281,35 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal .step p { margin: 0 0 4px; }
 .reveal .step strong { color: $ink; font-size: 1.1em; }
 
+// ── Comparación: línea base frente al componente, con el componente marcado en `fir` ───────────────────────────────
+
+.reveal .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 16px 0 8px; }
+.reveal .compare.stacked { grid-template-columns: 1fr; gap: 16px; margin-top: 0; }
+.reveal .compare .side { display: flex; flex-direction: column; border-top: 3px solid $line; padding-top: 16px; font-size: 0.8em; line-height: 1.4; color: $ink-muted; }
+.reveal .compare .side p { margin: 0; }
+.reveal .compare .side .label { @include label; display: block; font-size: 0.7em; color: $ink-muted; margin-bottom: 8px; }
+.reveal .compare .side.is-new { border-top-color: $fir; color: $ink; }
+.reveal .compare .side.is-new .label { color: $fir; }
+
+// Esquemas dentro de la comparación (barras y cuadros en SVG).
+// Al pie de cada lado, para que los dos esquemas queden alineados aunque el texto ocupe distinto.
+.reveal .compare .mini { display: block; width: 100%; height: auto; margin-top: auto; padding-top: 16px; }
+.reveal .mini .axis { stroke: $line-strong; stroke-width: 1; }
+.reveal .mini .w-eq { fill: $ink-muted; opacity: 0.55; }
+.reveal .mini .w-lo { fill: $fir; opacity: 0.2; }
+.reveal .mini .w-mid { fill: $fir; opacity: 0.5; }
+.reveal .mini .w-hi { fill: $fir; }
+.reveal .mini .op { fill: $ink-muted; opacity: 0.55; }
+.reveal .mini .op.new { fill: $fir; opacity: 1; }
+.reveal .mini .skip { fill: none; stroke: $line-strong; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.reveal .mini-caption { display: block; font-size: 0.5em; color: $ink-muted; margin-top: 0; }
+
 // ── Referencia bibliográfica bajo un párrafo, y nota con icono ─────────────────────────────────────────────────────
 
 .reveal .cite { display: block; margin-top: 0.25em; font-size: 0.72em; color: $ink-muted; }
+// Cita en un párrafo propio (no dentro de una tarjeta o de un texto): al tamaño de las de las tarjetas.
+.reveal p:has(> .cite:only-child) { margin: 16px 0 0; line-height: 1; }
+.reveal p > .cite:only-child { font-size: 0.5em; }
 .reveal .note {
   display: grid;
   grid-template-columns: 26px 1fr;
@@ -304,10 +327,14 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 
 // ── Hechos en fila: etiqueta y texto corto, separados por filetes ─────────────────────────────────────────────────
 
-.reveal .rule-label { @include label; display: block; font-size: 0.45em; color: $ink-muted; margin: 0.4em 0 0.6em; }
+.reveal .rule-label { @include label; display: block; font-size: 0.45em; color: $ink-muted; margin: 32px 0 8px; }
 .reveal .facts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 32px; }
 .reveal .fact { border-top: 1px solid $line-strong; padding-top: 8px; font-size: 0.62em; line-height: 1.4; color: $ink-muted; }
 .reveal .fact p { margin: 0; }
+// En columna, junto a una figura.
+.reveal .facts.stacked { grid-auto-flow: row; gap: 8px; }
+.reveal .facts.stacked .fact { display: grid; grid-template-columns: 6em 1fr; column-gap: 16px; align-items: baseline; }
+.reveal .facts.stacked .fact .label { margin-bottom: 0; }
 .reveal .fact .label { @include label; display: block; font-size: 0.8em; color: $ink; margin-bottom: 4px; }
 
 // ── Cifras con su texto ─────────────────────────────────────────────────────────────────────────────────────────────
