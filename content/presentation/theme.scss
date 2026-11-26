@@ -32,7 +32,7 @@ $presentation-h2-font-size: 1.3em;
 
 /*-- scss:rules --*/
 
-@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:opsz,wght,SOFT@9..144,300..600,0..100&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Fraunces:opsz,wght,SOFT@9..144,300..600,0..100&display=swap");
 
 @mixin display {
   font-family: $serif;
@@ -304,12 +304,24 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal .mini .skip { fill: none; stroke: $line-strong; stroke-width: 1.5; stroke-dasharray: 4 3; }
 .reveal .mini-caption { display: block; font-size: 0.5em; color: $ink-muted; margin-top: 0; }
 
+// ── Panel «cómo funciona»: sobre `paper-200`, para que se lea como un bloque aparte de la comparación ────────────
+
+.reveal .how { background: $paper-200; border-radius: $radius-md; padding: 16px; margin-top: 16px; }
+.reveal .how .rule-label { margin-top: 0; }
+.reveal .how .fact { border-top-color: $line; }
+.reveal .how-text p { font-size: 0.62em; line-height: 1.45; color: $ink-muted; margin: 0 0 8px; }
+.reveal .how-text p:last-child { margin-bottom: 0; }
+// Viñetas junto a una figura: un paso por debajo del cuerpo.
+.reveal .side-points ul { font-size: 0.66em; line-height: 1.4; margin: 16px 0 0; }
+.reveal .side-points li { margin-bottom: 8px; }
+.reveal .lead-small p { font-size: 0.72em; line-height: 1.45; margin: 0; }
+
 // ── Referencia bibliográfica bajo un párrafo, y nota con icono ─────────────────────────────────────────────────────
 
 .reveal .cite { display: block; margin-top: 0.25em; font-size: 0.72em; color: $ink-muted; }
-// Cita en un párrafo propio (no dentro de una tarjeta o de un texto): al tamaño de las de las tarjetas.
-.reveal p:has(> .cite:only-child) { margin: 16px 0 0; line-height: 1; }
-.reveal p > .cite:only-child { font-size: 0.5em; }
+// Cita en una línea propia (`.cite-line`), no dentro de una tarjeta o de un texto: al tamaño de las de las tarjetas.
+.reveal p:has(> .cite-line) { margin: 16px 0 0; line-height: 1; }
+.reveal .cite.cite-line { font-size: 0.5em; }
 .reveal .note {
   display: grid;
   grid-template-columns: 26px 1fr;
@@ -333,7 +345,7 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal .fact p { margin: 0; }
 // En columna, junto a una figura.
 .reveal .facts.stacked { grid-auto-flow: row; gap: 8px; }
-.reveal .facts.stacked .fact { display: grid; grid-template-columns: 6em 1fr; column-gap: 16px; align-items: baseline; }
+.reveal .facts.stacked .fact { display: grid; grid-template-columns: 7em 1fr; column-gap: 16px; align-items: baseline; }
 .reveal .facts.stacked .fact .label { margin-bottom: 0; }
 .reveal .fact .label { @include label; display: block; font-size: 0.8em; color: $ink; margin-bottom: 4px; }
 
@@ -357,6 +369,10 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 // Conclusión bajo una fila de tarjetas: sobre `ink`, para que no se lea como una tarjeta más.
 .reveal .takeaway.ink { background: $ink; color: $paper-100; }
 .reveal .takeaway.ink strong { color: $paper-100; }
+
+// Notas al pie de una diapositiva: pequeñas y en gris, como las citas.
+.reveal .slides ol.aside-footnotes { font-size: 14px !important; color: $ink-muted; margin: 0; padding-left: 0; list-style-position: inside; }
+.reveal .slides ol.aside-footnotes li p { display: inline; }
 
 // ── Tablas ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
