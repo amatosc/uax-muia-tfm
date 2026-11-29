@@ -312,6 +312,8 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
 .reveal .how-text p { font-size: 0.62em; line-height: 1.45; color: $ink-muted; margin: 0 0 8px; }
 .reveal .how-text p:last-child { margin-bottom: 0; }
 // Viñetas junto a una figura: un paso por debajo del cuerpo.
+// Separación entre las dos columnas, para que las viñetas de la derecha no se monten sobre la izquierda.
+.reveal .columns > .column + .column { padding-left: 32px; box-sizing: border-box; }
 .reveal .side-points ul { font-size: 0.66em; line-height: 1.4; margin: 16px 0 0; }
 .reveal .side-points li { margin-bottom: 8px; }
 .reveal .lead-small p { font-size: 0.72em; line-height: 1.45; margin: 0; }
