@@ -15,7 +15,7 @@ date: last-modified
 ::: {.block}
 [Problema]{.label}
 
-Predecir tendencias de mercado no es solo elegir un modelo. Plantea al menos cuatro problemas: **qué predecir**, **cómo penalizar los errores**, **cuándo operar** y *cómo adaptarse a los cambios de mercado*[^out_scope].
+Predecir tendencias de mercado no es solo elegir un modelo. Plantea al menos cuatro problemas: **qué predecir**, **cómo penalizar los errores**, **cuándo operar** y *cómo adaptarse a los cambios de régimen*[^out_scope].
 :::
 
 ::: {.block}
@@ -41,13 +41,9 @@ Si el modelo solo ve rentabilidades pasadas y paga costes por operar, el margen 
 ::::::
 
 ::: notes
-Antes de entrar en detalle, el trabajo en un minuto. 
+El trabajo en un minuto. Predecir tendencias plantea al menos cuatro problemas, y este trabajo aborda tres con un estudio de ablación sobre una red *Long Short-Term Memory* (LSTM): a una línea base se le añade una solución por problema, sola y combinada.
 
-Predecir tendencias plantea al menos cuatro problemas: qué predecir, cómo penalizar los errores, cuándo operar y cómo adaptarse al mercado. Este trabajo aborda los tres primeros con un estudio de ablación sobre una red *Long Short-Term Memory* (LSTM): a una línea base se le añade una solución por problema, sola y combinada, y todo se repite con un modelo de control de otra familia.
-
-El resultado: ningún componente mejora la línea base, y ningún modelo predice la dirección de forma apreciable.
-
-La conclusión: si el modelo solo ve rentabilidades pasadas y paga costes, el margen no está en estos componentes, sino en la información que recibe y en cómo se convierten sus predicciones en operaciones.
+El resultado: ningún componente la mejora, y ningún modelo predice la dirección de forma apreciable. Con estas entradas y costes, el margen no está en estos componentes, sino en la información que recibe el modelo y en cómo se usan sus predicciones.
 :::
 
 ## De qué vamos a hablar {.toc kicker="Índice"}
@@ -59,7 +55,7 @@ La conclusión: si el modelo solo ve rentabilidades pasadas y paga costes, el ma
 5. Conclusiones
 
 ::: notes
-La presentación sigue el orden del trabajo: por qué este problema y qué hueco deja la literatura, la propuesta para abordarlo, el experimento con que se mide, los resultados y lo que significan.
+La presentación sigue el orden del trabajo.
 :::
 
 # Introducción {.sec kicker="01" background-color="#3d5447"}
@@ -103,10 +99,9 @@ Con tan poca señal, lo decisivo no es tanto la capacidad del modelo como qué s
 :::
 
 ::: notes
-El trabajo nace de mi interés por los mercados como inversor particular. La pregunta es práctica: ¿merece la pena operar siguiendo un modelo? 
-Tiene, además, una ventaja poco habitual en inteligencia artificial (IA): el resultado se mide en dinero. Por eso cada modelo se juzga por lo que ganaría (neto), y no solo por cuántas veces acierta.
+El trabajo nace de mi interés por los mercados como inversor particular. Además, tiene una ventaja poco habitual en inteligencia artificial: el resultado se mide en dinero. Por eso cada modelo se evalúa por lo que ganaría después de costes, y no solo por cuántas veces acierta.
 
-A la vez, es un problema difícil. Las series no son estacionarias y, a escala diaria, las rentabilidades apenas muestran correlación. Con tan poca señal, es fácil confundir una mejora real con el azar de haber probado muchas configuraciones. Por eso, lo decisivo no es tanto el modelo como qué se le pide predecir y cómo se usan sus predicciones.
+A la vez, es un problema difícil: las series no son estacionarias y apenas tienen señal. Con tan poca, es fácil confundir una mejora real con el azar de haber probado muchas configuraciones. Por eso, lo decisivo no es tanto el modelo como qué se le pide predecir y cómo se usan sus predicciones.
 
 **Si preguntan**
 
@@ -148,7 +143,7 @@ Solución: abstención
 ::: {.card .dim icon="wave"}
 [Problema 4 · Estabilidad]{.tag}
 
-**¿Cómo adaptarse al régimen?**
+**¿Cómo adaptarse a los cambios de régimen?**
 
 Opcional: trabajo futuro
 :::
@@ -156,15 +151,13 @@ Opcional: trabajo futuro
 ::::::
 
 ::: {.takeaway .accent}
-**Criterio de éxito:** tras costes, el modelo completo rinde significativamente mejor que la línea base, y la mejora se reproduce en un modelo de control. Con independencia del resultado, la ablación mide lo que aporta cada componente.
+**Criterio de éxito:** tras costes, el modelo completo (con los tres componentes) rinde significativamente mejor que la línea base, y la mejora se reproduce en un modelo de control. En cualquier caso, la ablación mide cada componente.
 :::
 
 ::: notes
-En la predicción de tendencias con *Machine Learning*, la literatura ha competido sobre todo en arquitecturas. Sin embargo, hay cuatro problemas distintos: qué se predice, cómo se penalizan los errores, cuándo operar y cómo adaptarse cuando el mercado cambia.
+La investigación ha competido sobre todo en arquitecturas. Sin embargo, hay cuatro problemas distintos: qué se predice, cómo se penalizan los errores, cuándo operar y cómo adaptarse a los cambios de régimen. Cada uno tiene soluciones propuestas, pero no se han evaluado juntas ni con un mismo protocolo. Por eso el trabajo fija la LSTM y le añade las soluciones de los tres primeros; el cuarto era opcional.
 
-Cada uno tiene soluciones propuestas, pero no se han evaluado juntas ni con un mismo protocolo. Por eso el trabajo toma la LSTM como arquitectura fija y le añade las soluciones de los tres primeros problemas. El cuarto era opcional y no se aborda.
-
-El criterio de éxito tiene dos condiciones: mejorar a la línea base tras costes, con una diferencia significativa, y que la mejora se repita en un modelo de control de otra familia. Y, salga como salga, la ablación da una medición de cada componente: saber que uno no aporta también es un resultado.
+El criterio de éxito: que el modelo completo, con los tres componentes, rinda significativamente mejor que la línea base tras costes, y que la mejora se repita en un modelo de control de otra familia (XSBoost). Salga como salga, la ablación mide lo que aporta cada componente.
 
 **Si preguntan**
 
@@ -174,7 +167,7 @@ El criterio de éxito tiene dos condiciones: mejorar a la línea base tras coste
 
 # Propuesta {.sec kicker="02" background-color="#3d5447"}
 
-## Triple barrera: qué se predice {kicker="02 · Propuesta · Problema 1"}
+## Triple barrera: qué se predice {kicker="02 · Propuesta · Problema 1: Representación"}
 
 :::: {.columns}
 
@@ -184,7 +177,7 @@ El criterio de éxito tiene dos condiciones: mejorar a la línea base tras coste
 
 ::: {.column width="45%"}
 ::: {.lead-small}
-Alrededor del precio de cada sesión se colocan tres barreras: dos horizontales, arriba y abajo, y una vertical al final del horizonte. La primera que se toca decide la etiqueta: alcista, bajista o, si se llega al horizonte, lateral.
+Alrededor del precio de cada observación, un valor en una sesión, se colocan tres barreras: dos horizontales, arriba y abajo, y una vertical al final del horizonte. La primera que se toca decide la etiqueta: alcista, bajista o, si se llega al horizonte, lateral.
 :::
 
 ::::::: {.how}
@@ -201,7 +194,7 @@ A la etiqueta de la línea base, el signo de la rentabilidad
 ::: {.fact}
 [Anchura]{.label}
 
-Sigue la volatilidad de cada valor. Con 0,7 volatilidades, la barrera típica mide al menos un 2 %, el doble del coste de abrir y cerrar una posición
+Sigue la volatilidad de cada valor. Con 0,7 volatilidades, la barrera típica mide al menos un 2 %, el doble del 1 % que cuesta abrir y cerrar una posición
 :::
 
 ::: {.fact}
@@ -225,7 +218,7 @@ Alcista compra, bajista vende en corto y lateral no opera
 ::::
 
 ::: notes
-La línea base predice el signo de la rentabilidad a cinco sesiones. Así, una subida de unas décimas cuenta igual que una grande. La triple barrera sustituye esa etiqueta por tres clases: si el precio se mueve lo bastante, la etiqueta es alcista o bajista; si no, es lateral. En la figura, cada caja son las barreras de una observación: es más alta cuanto más volátil es el valor y termina a las cinco sesiones. La barrera típica mide al menos un 2 %, el doble de lo que cuesta abrir y cerrar una posición.
+La línea base predice el signo de la rentabilidad a cinco sesiones. Así, una subida de unas décimas cuenta igual que una grande. La triple barrera sustituye esa etiqueta por tres clases: si el precio se mueve lo bastante, la etiqueta es alcista o bajista; si no, es lateral. En la figura, cada caja son las barreras de una observación, es decir, de un valor en una sesión: es más alta cuanto más volátil es el valor y termina a las cinco sesiones. La barrera típica mide al menos un 2 %, el doble del 1 % que cuesta abrir y cerrar una posición.
 
 **Si preguntan**
 
@@ -234,7 +227,7 @@ La línea base predice el signo de la rentabilidad a cinco sesiones. Así, una s
 - ¿Y si el precio toca una barrera antes de cinco sesiones? La barrera decide la etiqueta, pero la posición dura igualmente cinco sesiones, para que la regla de *trading* sea la misma en todas las configuraciones.
 :::
 
-## Pérdida ponderada: cómo se penalizan los errores {kicker="02 · Propuesta · Problema 2"}
+## Pérdida ponderada: cómo se penalizan los errores {kicker="02 · Propuesta · Problema 2: Optimización"}
 
 ::: {.lead}
 Para un inversor, no todos los errores cuestan lo mismo: fallar en un movimiento grande cuesta más que en uno pequeño.
@@ -280,7 +273,7 @@ El tamaño de la rentabilidad de cada observación, sin su signo
 ::: {.fact}
 [Escala]{.label}
 
-Los pesos se normalizan: la pérdida mide lo mismo que sin ponderar
+Los pesos se normalizan: la pérdida conserva la escala que tiene sin ponderar
 :::
 
 ::: {.fact}
@@ -295,7 +288,7 @@ Las observaciones laterales, de movimientos pequeños, pesan menos
 [López de Prado (2018)]{.cite .cite-line}
 
 ::: notes
-La segunda solución actúa sobre la función de pérdida. La línea base usa la entropía cruzada, en la que todos los errores pesan igual. La pérdida ponderada multiplica cada observación por la magnitud de su movimiento. Así, el modelo aprende sobre todo de los movimientos que importan en dinero y presta menos atención a los que son casi ruido.
+La segunda solución actúa sobre la función de pérdida. La línea base usa la entropía cruzada, en la que todos los errores pesan igual. La pérdida ponderada multiplica la pérdida de cada observación por la magnitud de su movimiento. Así, el modelo aprende sobre todo de los movimientos que importan en dinero y presta menos atención a los que son casi ruido.
 
 **Si preguntan**
 
@@ -304,7 +297,7 @@ La segunda solución actúa sobre la función de pérdida. La línea base usa la
 - ¿Por qué se esperaba que se solapara con la triple barrera? Las dos restan importancia a los movimientos pequeños: las observaciones laterales tienen rentabilidades pequeñas y, con la pérdida ponderada, pesan menos. Es lo que mide el diseño 2 × 2.
 :::
 
-## Abstención: cuándo operar {kicker="02 · Propuesta · Problema 3"}
+## Abstención: cuándo operar {kicker="02 · Propuesta · Problema 3: Decision"}
 
 ::: {.lead}
 Con tan poca señal, quizá convenga no operar cuando el modelo duda y quedarse solo con sus predicciones más seguras.
@@ -325,7 +318,7 @@ Opera siempre, en todas las observaciones
 ::: {.side .is-new}
 [Abstención]{.label}
 
-Opera solo en el 70 % de los casos, los de más confianza[^cobertura]
+Opera solo en el 70 % de los casos, los de más confianza: es la cobertura[^cobertura]
 
 ```{=html}
 <svg class="mini" viewBox="0 0 470 60" aria-hidden="true"><rect class="op new" x="8" y="26" width="30" height="30" rx="2"/><rect class="skip" x="54" y="26" width="30" height="30" rx="2"/><rect class="op new" x="100" y="26" width="30" height="30" rx="2"/><rect class="op new" x="146" y="26" width="30" height="30" rx="2"/><rect class="skip" x="192" y="26" width="30" height="30" rx="2"/><rect class="op new" x="238" y="26" width="30" height="30" rx="2"/><rect class="op new" x="284" y="26" width="30" height="30" rx="2"/><rect class="skip" x="330" y="26" width="30" height="30" rx="2"/><rect class="op new" x="376" y="26" width="30" height="30" rx="2"/><rect class="op new" x="422" y="26" width="30" height="30" rx="2"/></svg>
@@ -358,10 +351,10 @@ Una segunda salida de la red aprende, durante el entrenamiento, cuándo abstener
 [Chow (1970) · *SelectiveNet*: Geifman y El-Yaniv (2019)]{.cite .cite-line}
 :::::::
 
-[^cobertura]: El 70 % se eligió una sola vez, antes de la primera prueba: es la cobertura con mayor Sharpe bruto en la validación del ajuste.
+[^cobertura]: El 70 % se fijó una sola vez, con datos anteriores a la primera prueba: es la cobertura con más rentabilidad por unidad de riesgo antes de costes.
 
 ::: notes
-La tercera solución permite no operar cuando el modelo duda. Hay dos vías: un umbral de confianza aplicado después del entrenamiento, o *SelectiveNet*, que aprende a rechazar dentro de la propia red. En las dos, el modelo opera en el 70 % de los casos, los de más confianza. Esa cobertura se fijó una sola vez, antes de ver ningún dato de prueba. Para que la abstención funcione, la confianza del modelo tiene que separar los aciertos de los errores.
+La tercera solución permite no operar cuando el modelo duda. Hay dos vías: un umbral de confianza aplicado después del entrenamiento, o *SelectiveNet*, que aprende a rechazar dentro de la propia red. En las dos, el modelo opera en el 70 % de los casos, los de más confianza; esa fracción es la cobertura, y se fijó una sola vez, antes de ver ningún dato de prueba. Para que la abstención funcione, la confianza del modelo tiene que separar los aciertos de los errores.
 
 **Si preguntan**
 
@@ -379,7 +372,7 @@ La tercera solución permite no operar cuando el modelo duda. Hay dos vías: un 
 
 ::: {.column width="40%"}
 ::: {.stat}
-[621]{.num} valores del S&P\ 500 con su composición histórica, contra el sesgo de supervivencia
+[621]{.num} valores del S&P\ 500 con su composición histórica (el universo), contra el sesgo de supervivencia
 :::
 
 ::: {.stat}
@@ -391,7 +384,7 @@ La tercera solución permite no operar cuando el modelo duda. Hay dos vías: un 
 :::
 
 ::: {.note icon="shield"}
-***Walk-forward* purgado:** se retiran del entrenamiento las etiquetas que llegan a la prueba.
+***Walk-forward* purgado:** se retiran del entrenamiento las observaciones cuya etiqueta llega a la prueba.
 :::
 :::
 
@@ -402,13 +395,11 @@ La tercera solución permite no operar cuando el modelo duda. Hay dos vías: un 
 ::::
 
 ::: notes
-El universo son todos los valores que han estado en el índice desde 1996, no solo los actuales. Con la composición de hoy, el modelo se entrenaría solo con supervivientes.
-
-En cada periodo, el modelo se entrena con las 750 sesiones anteriores, unos tres años, y se prueba en las 250 siguientes. Como cada etiqueta mira hasta cinco sesiones hacia delante, se retiran del entrenamiento las observaciones cuya etiqueta llega a la prueba.
-
-La normalización, los hiperparámetros, la etiqueta y la cobertura se fijan sin datos de prueba. Las entradas son solo rentabilidades pasadas, como en Fischer y Krauss (2018), de quienes se toma la línea base, para que las diferencias se deban a los componentes.
+El universo son todos los valores que han pasado por el índice desde 1996, no solo los actuales, que serían solo supervivientes. En cada periodo, el modelo se entrena con las 750 sesiones anteriores, unos tres años, y se prueba en las 250 siguientes. Se retiran del entrenamiento las observaciones cuya etiqueta llega a la prueba, y todas las decisiones se toman sin datos de prueba. Las entradas son solo rentabilidades pasadas, como en Fischer y Krauss (2018), de quienes se toma la línea base.
 
 **Si preguntan**
+
+- ¿Qué se fija sin datos de prueba? La normalización, los hiperparámetros, los parámetros de la etiqueta y la cobertura.
 
 - ¿Por qué 621 valores si el índice tiene 500? Son los que han pasado por el índice desde 1996 y tienen datos: 498 miembros actuales y 123 antiguos. De las 1.229 empresas del universo histórico, solo 630 tienen un histórico de precios obtenible, y la validación descarta 9.
 - ¿Queda sesgo de supervivencia? Sí: faltan antiguos miembros, sobre todo empresas que quebraron o fueron absorbidas. La muestra cubre el 41,7 % de los miembros del índice en 1996–2000 y el 95,1 % en 2021–2026. Afecta poco a las diferencias entre configuraciones, porque todas eligen entre los mismos valores, y con los periodos desde 2011 las conclusiones no cambian.
@@ -419,7 +410,7 @@ La normalización, los hiperparámetros, la etiqueta y la cobertura se fijan sin
 ## Diseño: 17 configuraciones en dos familias {kicker="03 · Experimento"}
 
 ::: {.lead}
-La misma LSTM en todas: una capa sobre las últimas 240 rentabilidades, como Fischer y Krauss (2018).
+La misma red en todas las configuraciones LSTM: una capa sobre las últimas 240 rentabilidades, como Fischer y Krauss (2018).
 :::
 
 :::::: {.steps}
@@ -445,7 +436,7 @@ Pesos por la magnitud del movimiento
 ::: {.step}
 **L3a / L3b · + abstención**
 
-Umbral posterior o *SelectiveNet*
+Modelo completo, con umbral posterior o *SelectiveNet*
 :::
 
 ::::::
@@ -461,7 +452,7 @@ Retirar un solo componente del modelo completo
 ::: {.card icon="grid"}
 **Diseño 2 × 2**
 
-Etiqueta × pérdida, para medir si se solapan
+Añade el signo con pérdida ponderada: etiqueta × pérdida, para medir si se solapan
 :::
 
 ::: {.card icon="tree"}
@@ -475,13 +466,11 @@ La misma escalera con XGBoost (G0–G3)
 [7 entrenamientos distintos × 31 periodos × 3 semillas = 651 entrenamientos de la LSTM, 754,8 horas de cálculo]{.small .muted}
 
 ::: notes
-La escalera de la LSTM añade un componente en cada peldaño, desde la línea base hasta las dos versiones del modelo completo, que solo se diferencian en la vía de abstención. Las ablaciones inversas retiran un solo componente del modelo completo para ver si alguno sobra. Una variante con solo la pérdida ponderada completa un diseño 2 × 2 de etiqueta y pérdida. Mide si sus efectos se suman o se solapan; esa diferencia es la interacción.
-
-Por último, la misma escalera se repite con el modelo de control, XGBoost. Si los efectos aparecen en las dos familias, se deben al planteamiento del problema y no a la red. En total son 17 configuraciones.
+La escalera de la LSTM añade un componente en cada peldaño, hasta las dos versiones del modelo completo, que solo se diferencian en la vía de abstención. Las ablaciones inversas retiran un solo componente del modelo completo, para ver si alguno sobra. Una variante con solo la pérdida ponderada completa un diseño 2 × 2, que mide si los efectos de la etiqueta y la pérdida se suman: lo que se aparta de la suma es la interacción. Por último, la misma escalera se repite con XGBoost como modelo de control. En total, 17 configuraciones.
 
 **Si preguntan**
 
-- ¿Qué es un diseño 2 × 2? Cruza dos factores con dos opciones cada uno, aquí la etiqueta (signo o triple barrera) y la pérdida (normal o ponderada), y entrena las cuatro combinaciones. Sirve para ver si dos cambios se suman. Por ejemplo, si la triple barrera sola sube el beneficio 2 puntos y la pérdida ponderada sola 3, juntas deberían subirlo 5; si lo suben 3, se solapan, y si lo suben 7, se refuerzan.
+- ¿Qué es un diseño 2 × 2? Cruza dos factores con dos opciones cada uno, aquí la etiqueta (signo o triple barrera) y la pérdida (normal o ponderada), y entrena las cuatro combinaciones. Sirve para ver si dos cambios se suman. Por ejemplo, si la triple barrera sola sube la rentabilidad 2 puntos y la pérdida ponderada sola 3, juntas deberían subirlo 5; si lo suben 3, se solapan, y si lo suben 7, se refuerzan.
 - ¿Por qué esta LSTM? Es la arquitectura de Fischer y Krauss (2018), referencia del enfoque dominante sobre el S&P\ 500. Se mantiene fija para que las diferencias se deban a los componentes.
 - ¿Por qué XGBoost como control? Es de otra familia, *gradient boosting*, y parte de la configuración de Krauss et al. (2017) para el S&P\ 500. Recibe 31 rentabilidades acumuladas en lugar de la secuencia. No admite *SelectiveNet*, así que su escalera solo tiene la abstención por umbral.
 - ¿Por qué tres semillas? Lo fijó un experimento piloto: con tres, el error típico del Sharpe neto es de 0,298, frente a una desviación de 1,644 entre configuraciones. Con cinco solo bajaría a 0,231, con un 67 % más de cálculo.
@@ -491,7 +480,7 @@ Por último, la misma escalera se repite con el modelo de control, XGBoost. Si l
 ## Evaluación: un protocolo exigente {kicker="03 · Experimento"}
 
 ::: {.lead}
-Cada configuración se mide en clasificación y en rendimiento, y frente a una referencia muy simple: comprar todo el universo.
+Cada configuración se mide en clasificación y en utilidad económica, y frente a una referencia muy simple: comprar todo el universo.
 :::
 
 :::::: {.cards}
@@ -505,7 +494,7 @@ MCC, acierto direccional y AUC-ROC
 ::: {.card icon="coins"}
 **Utilidad económica**
 
-Rentabilidad y ratio de Sharpe netos, con un coste del 0,5 % por cambio de posición
+Rentabilidad y ratio de Sharpe netos de costes
 :::
 
 ::: {.card icon="shield"}
@@ -547,23 +536,21 @@ Igual peso por valor; cada posición dura 5 sesiones, el horizonte de la etiquet
 ::::::
 
 ::: notes
-Cada configuración se evalúa en clasificación, con el coeficiente de correlación de Matthews (MCC), el acierto direccional y el área bajo la curva ROC (AUC-ROC). También se evalúa en rentabilidad y en ratio de Sharpe, la rentabilidad por unidad de riesgo, con la misma regla de *trading* para todas. En ella, la clase lateral y la abstención dejan el valor fuera del mercado, y cada cambio de posición paga un 0,5 %.
+Cada configuración se evalúa en clasificación, con el coeficiente de correlación de Matthews (MCC), el acierto direccional y el área bajo la curva ROC (AUC-ROC), y en rentabilidad y ratio de Sharpe, la rentabilidad por unidad de riesgo. Todas usan la misma regla de *trading*, con un coste del 0,5 % por cambio de posición.
 
-Una diferencia solo se da por confirmada si es significativa tras corregir por comparaciones múltiples, si mantiene el signo en la mayoría de semillas y si no depende de un único régimen de mercado. Y, como se prueban 17 configuraciones sobre los mismos datos, el Sharpe de la mejor se compara con el que cabría esperar por azar.
-
-Todas se comparan, además, con una referencia muy simple: comprar todo el universo. Paso ahora a los resultados.
+Una diferencia se da por confirmada si es significativa tras corregir por comparaciones múltiples y mantiene el signo en la mayoría de semillas y de regímenes. Además, el Sharpe de la mejor se compara con el que cabría esperar por azar entre 17. Y todas se comparan con una referencia muy simple: comprar todo el universo.
 
 **Si preguntan**
 
+- ¿Qué es el MCC y por qué es la métrica principal de clasificación? El coeficiente de correlación de Matthews resume toda la matriz de confusión. A diferencia de la tasa de acierto, no premia predecir siempre la clase mayoritaria, que es un riesgo con la triple barrera.
+- ¿Qué es el acierto direccional? Entre las observaciones en que el modelo abre posición, la fracción en que la dirección coincide con el signo de la rentabilidad a cinco sesiones. Es la medida común a las dos etiquetas: los contrastes de clasificación la usan porque, con etiquetas distintas, el MCC mide problemas distintos.
 - ¿Qué es el ratio de Sharpe? La rentabilidad media dividida por su volatilidad, anualizada. El neto se calcula después de costes y es la métrica principal.
+- ¿Por qué un coste del 0,5 %? Es un supuesto conservador, que recoge comisión y *slippage*. Por eso se acompaña de un análisis de sensibilidad con el 0 %, el 0,1 %, el 0,25 % y el 1 %.
 - ¿Qué hace el contraste de Diebold-Mariano? Compara dos modelos día a día: resta sus pérdidas diarias y mira si la media de esa diferencia es distinta de cero. Tiene en cuenta que días próximos se parecen, porque cada posición dura cinco sesiones.
 - ¿Para qué la corrección de Holm? Evita encontrar diferencias por azar al hacer muchos contrastes, aquí 13. Ordena los p-valores de menor a mayor y exige al primero 0,05/13, al segundo 0,05/12, y así sucesivamente, hasta el primero que no pasa.
-- ¿Qué es el Sharpe deflactado (DSR)? La probabilidad de que el Sharpe de una configuración supere el máximo que daría el azar entre 17 configuraciones sin capacidad predictiva; tiene en cuenta cuántas se prueban, la longitud de la serie y sus colas. 
-- ¿Qué es la probabilidad de sobreajuste (PBO)? Se parte la serie de prueba en 16 bloques y la reparte de todas las formas posibles en dos mitades; en cada reparto, elige la mejor configuración en una mitad y mira si en la otra cae por debajo de la mediana. La PBO es la fracción de repartos en que eso ocurre: cerca del 50 %, elegir la mejor no sirve de nada.
 - ¿Qué cuenta como régimen? Cada sesión se clasifica por tendencia, según el S&P\ 500 esté por encima o por debajo de su media de 200 sesiones, y por volatilidad, baja, media o alta. Son cinco grupos, y se exige el mismo signo en al menos cuatro. En semillas, en al menos dos de las tres.
-- ¿Qué es el MCC y por qué es la métrica principal de clasificación? El coeficiente de correlación de Matthews resume toda la matriz de confusión. A diferencia de la tasa de acierto, no premia predecir siempre la clase mayoritaria, que es un riesgo con la triple barrera.
-- ¿Qué es el acierto direccional? Entre las observaciones en que el modelo abre posición, la fracción en que la dirección coincide con el signo de la rentabilidad a cinco sesiones. Es la medida común a las dos etiquetas; el MCC solo se compara entre configuraciones con la misma etiqueta.
-- ¿Por qué un coste del 0,5 %? Es un supuesto conservador, que recoge comisión y *slippage*. Por eso se acompaña de un análisis de sensibilidad con el 0 %, el 0,1 %, el 0,25 % y el 1 %.
+- ¿Qué es el Sharpe deflactado (DSR)? La probabilidad de que el Sharpe de una configuración supere el máximo que daría el azar entre 17 configuraciones sin capacidad predictiva; tiene en cuenta cuántas se prueban, la longitud de la serie y sus colas.
+- ¿Qué es la probabilidad de sobreajuste (PBO)? Se parte la serie de prueba en 16 bloques y se reparte de todas las formas posibles en dos mitades; en cada reparto, se elige la mejor configuración en una mitad y se mira si en la otra cae por debajo de la mediana. La PBO es la fracción de repartos en que eso ocurre: cerca del 50 %, elegir la mejor no sirve de nada.
 - ¿Se decidió de antemano la referencia de mercado? No: se añadió durante el análisis, para separar la exposición del acierto. Por eso sus 17 contrastes forman una familia aparte, con su propia corrección de Holm, y no alteran los de las hipótesis.
 :::
 
@@ -582,7 +569,7 @@ Mejora a la línea base, que predice el signo de la rentabilidad, en clasificaci
 ::: {.side .is-new}
 [Resultado]{.label}
 
-La empeora: la rentabilidad anual baja del 6,2\ % al −1,7\ %, y su mejora del acierto no es significativa
+La empeora: la rentabilidad anual baja del 6,2\ % al −1,7\ %, y su mejora del acierto direccional no es significativa
 :::
 
 ::::::
@@ -606,6 +593,7 @@ Empiezo por la triple barrera. Se esperaba que mejorara a la línea base, en cla
 **Si preguntan**
 
 - ¿Qué es la rentabilidad neta? La de la regla de *trading* después de pagar un 0,5 % por cada cambio de posición. La métrica principal es el Sharpe neto.
+- ¿Por qué se muestra la rentabilidad y no el Sharpe? Los contrastes de Diebold-Mariano se hacen sobre la rentabilidad neta diaria, y la anual se entiende mejor. El Sharpe sirve para ordenar las configuraciones y para la corrección por selección.
 - ¿Cuánto es la diferencia? −8,88 puntos al año. No coincide con restar las rentabilidades anuales porque es la media de las diferencias diarias, que es lo que se contrasta, multiplicada por 252. Las rentabilidades anuales, en cambio, son compuestas.
 - ¿Y en el acierto? Mejora 0,34 puntos, pero no es significativo tras la corrección de Holm.
 - ¿Por qué tanta clase lateral, si en las pruebas las etiquetas laterales son entre el 36,2 % y el 39,4 %? Con tan poca señal, los modelos concentran sus predicciones en una sola clase; sin pesos, la lateral.
@@ -643,9 +631,7 @@ Se compensan: con la pérdida ponderada, la triple barrera resta mucho menos. Au
 [Sin la pérdida ponderada, la triple barrera baja la rentabilidad del 6,2 % al −1,7 %; con ella, solo del 1,9 % al −1,0 %. La diferencia entre los dos efectos (la interacción) es significativa tras la corrección de Holm.]{.small .muted}
 
 ::: notes
-Se esperaba que la pérdida ponderada se solapara con la triple barrera, porque las dos restan peso a los movimientos pequeños. No se solapan: se compensan. La pérdida ponderada da poco peso a las observaciones laterales, así que el modelo casi deja de predecir esa clase y vuelve a comprar el 79 %.
-
-En una muestra alcista, volver a comprar recupera rentabilidad: sin la pérdida ponderada, la triple barrera baja la rentabilidad del 6,2 % al −1,7 %; con ella, solo del 1,9 % al −1,0 %. Aun así, ninguna combinación llega a la línea base, y sin la triple barrera la pérdida ponderada también la empeora.
+Se esperaba que la pérdida ponderada se solapara con la triple barrera, porque las dos restan peso a los movimientos pequeños. No se solapan: se compensan. Con ella, el modelo casi deja de predecir la clase lateral y vuelve a comprar el 79 %. Por eso la triple barrera ya no baja la rentabilidad del 6,2 % al −1,7 %, sino solo del 1,9 % al −1,0 %. Aun así, ninguna combinación llega a la línea base.
 
 **Si preguntan**
 
@@ -673,7 +659,7 @@ La abstención solo funciona si la confianza separa aciertos de errores, y con l
 [Cómo se lee]{.rule-label}
 
 ::: {.how-text}
-Cada curva es el error (riesgo) cuando el modelo solo opera en sus casos más seguros (cobertura). Si la confianza sirve, el error baja hacia la izquierda.
+Cada curva es el error (riesgo) según la fracción de casos en que opera el modelo, los más seguros (cobertura). Si la confianza sirve, el error baja hacia la izquierda.
 
 «−»: sin ese componente · continua: umbral · discontinua: *SelectiveNet* · punto: el 70 % elegido
 :::
@@ -681,7 +667,7 @@ Cada curva es el error (riesgo) cuando el modelo solo opera en sus casos más se
 
 ::: {.side-points}
 - **Riesgo:** en el modelo completo, el error solo baja del 68\ % al 64\ %, aun operando en el 10\ % de los casos. Sin la pérdida ponderada, del 60\ % al 48\ %.
-- **Rentabilidad:** baja del −1,0\ % sin abstención al −3,2\ % con el umbral y al −2,6\ % con *SelectiveNet*.
+- **Rentabilidad:** baja del −1,0\ % sin abstención (L2) al −3,2\ % con el umbral y al −2,6\ % con *SelectiveNet*.
 - **Umbral frente a *SelectiveNet*:** no se distinguen; el umbral es más sencillo.
 :::
 :::
@@ -689,7 +675,7 @@ Cada curva es el error (riesgo) cuando el modelo solo opera en sus casos más se
 ::::
 
 ::: notes
-La curva riesgo-cobertura muestra el error del modelo cuando solo se queda con sus predicciones más confiadas. En el modelo completo, el error baja del 68 % al 64 % aun absteniéndose en el 90 % de los casos: la confianza apenas informa. Solo sin la pérdida ponderada baja con fuerza, del 60 % al 48 %: es la variante con algo de señal. La abstención solo puede aprovechar una confianza que separe aciertos de errores, y estos modelos casi no la tienen. Además, empeora la rentabilidad: del −1,0 % anual sin abstención al −3,2 % con el umbral y al −2,6 % con *SelectiveNet*. Las dos vías no se distinguen entre sí.
+La curva riesgo-cobertura muestra el error del modelo cuando solo opera en las predicciones en que más confía. En el modelo completo, el error baja del 68 % al 64 % aun operando solo en el 10 % de los casos: la confianza apenas separa aciertos de errores. Solo sin la pérdida ponderada baja con fuerza, del 60 % al 48 %. Además, la abstención empeora la rentabilidad, del −1,0 % al −3,2 % con el umbral y al −2,6 % con *SelectiveNet*, y las dos vías no se distinguen entre sí.
 
 **Si preguntan**
 
@@ -711,13 +697,11 @@ La curva riesgo-cobertura muestra el error del modelo cuando solo se queda con s
 [Rentabilidad anual, neta de costes. Las tres diferencias con la línea base son significativas tras la corrección de Holm y estables entre semillas y regímenes.]{.small .muted}
 
 ::: {.takeaway}
-Lo que sí se reproduce es el patrón: cada componente empuja en el mismo sentido en las dos familias (13 de 14 signos, en Sharpe neto y en acierto).
+Lo que sí se reproduce es el patrón: cada componente empuja en el mismo sentido en las dos familias (13 de 14 signos, en Sharpe neto y en acierto direccional).
 :::
 
 ::: notes
-Con esto, el criterio de éxito. La primera condición no se cumple: el modelo completo no mejora a la línea base, sino que pierde dinero, en torno a un −3 % anual frente al 6,2 %, con cualquiera de las dos vías de abstención. La segunda tampoco, porque no hay mejora que reproducir: en el modelo de control, el modelo completo también empeora, del 0,3 % al −5,5 %.
-
-Lo que sí se reproduce es el patrón: 13 de los 14 efectos tienen el mismo signo en las dos familias, así que dependen del planteamiento y no de la red. Y la ablación cumple su función: mide cuánto aporta cada componente, y saber dónde no está el margen de mejora también es un resultado.
+Con esto, el criterio de éxito no se cumple. El modelo completo no mejora a la línea base: pierde en torno a un 3 % anual, frente al 6,2 % que gana ella, con cualquiera de las dos vías de abstención. Y no hay mejora que reproducir: en el modelo de control también empeora, del 0,3 % al −5,5 %. Lo que sí se reproduce es el patrón: 13 de los 14 efectos tienen el mismo signo en las dos familias, así que dependen del planteamiento y no de la red.
 
 **Si preguntan**
 
@@ -753,7 +737,7 @@ Verde: LSTM · marrón: modelo de control
 :::::::
 
 ::: {.side-points}
-- **Sin relación:** el orden por MCC y el orden por Sharpe casi no se parecen (τ de Kendall = −0,088).
+- **Sin relación apreciable:** el orden por MCC y el orden por Sharpe casi no se parecen (τ de Kendall = −0,088).
 - **A la derecha,** las que mejor clasifican, con triple barrera sin pesos: ganan con un coste del 0,25 %, pero no con el 0,5 %.
 - **Arriba,** la línea base (L0): apenas clasifica, pero gana porque casi siempre compra.
 :::
@@ -779,26 +763,26 @@ Verde: LSTM · marrón: modelo de control
 ::: {.column width="58%"}
 {{< embed ../../experiments/08_evaluation.ipynb#fig-eva-capital >}}
 
-[Capital acumulado, en escala logarítmica · discontinua: la referencia, comprar todo el universo]{.mini-caption}
+[Capital acumulado, en escala logarítmica · en gris discontinuo: la referencia, comprar todo el universo]{.mini-caption}
 :::
 
 ::: {.column width="42%"}
 - Ningún modelo predice la dirección de forma apreciable: AUC-ROC entre 0,495 y 0,509, y 0,5 es el azar.
-- Lo que pesa es la posición neta (compras − ventas): la línea base (L0) compra el 92,4 % de las observaciones y gana porque casi replica al mercado.
+- Lo que pesa es la posición neta (compras − ventas): la línea base (L0) compra el 92,4 % de las observaciones y gana porque casi replica la referencia.
 - Todas rinden significativamente menos que la referencia (13,3 % anual).
 :::
 
 ::::
 
 ::: notes
-Los modelos apenas clasifican las observaciones por su dirección mejor que el azar. Su resultado económico depende de cuánto compran más de lo que venden, es decir, de su posición neta. En una muestra que sube, comprar casi siempre es lo que más rinde, y por eso la línea base es la mejor. En la figura, la línea base es la única curva que acaba subiendo: hasta 2012 va con las demás y, desde entonces, crece casi al ritmo de la referencia, la curva de arriba. Aun así, en el conjunto de la muestra rinde mucho menos que ella. Los componentes empeoran el resultado porque reducen esa posición larga y aumentan la rotación, es decir, cuánto se compra y se vende, y con ella los costes. Es la causa común de todo lo que hemos visto.
+Los modelos apenas clasifican las observaciones por su dirección mejor que el azar. Su resultado depende de su posición neta, de cuánto compran más de lo que venden. En una muestra que sube, comprar casi siempre es lo que más rinde, y por eso la línea base es la mejor. En la figura, es la única curva que acaba subiendo: hasta 2012 va con las demás y, desde entonces, crece casi al ritmo de la referencia, la curva de arriba. Aun así, en el conjunto de la muestra rinde mucho menos que ella. Los componentes reducen esa posición neta y aumentan la rotación, lo que se compra y se vende, y con ella los costes: es la causa común de todo lo que hemos visto.
 
 **Si preguntan**
 
 - ¿Por qué la línea base compra el 92,4 % si solo sube el 53,7 % de las etiquetas? Con tan poca señal, los modelos tienden a predecir casi siempre la misma clase; en L0, comprar.
 - ¿Qué indica un AUC-ROC de 0,5? Que el modelo no ordena las observaciones por su dirección mejor que el azar. No depende de ningún umbral de decisión; se añadió como comprobación después de ver los resultados.
 - ¿Cuánto rinde cada una? La línea base, un 6,2 % anual con un Sharpe neto de 0,44; la referencia, un 13,3 % con 0,73. Solo cuatro configuraciones tienen un Sharpe neto positivo o nulo.
-- ¿Qué muestra la figura? El capital acumulado, en escala logarítmica. La referencia lo multiplica por unas 45 y L0, por unas 6. Hasta 2012, aproximadamente, L0 evoluciona como las demás; desde entonces sube de forma sostenida.
+- ¿Qué muestra la figura? El capital acumulado, en escala logarítmica: la referencia lo multiplica por unas 45 y L0, por unas 6.
 :::
 
 ## ¿Son fiables estos resultados? {kicker="04 · Resultados"}
@@ -810,7 +794,7 @@ Los modelos apenas clasifican las observaciones por su dirección mejor que el a
 
 **Diebold-Mariano con Holm**
 
-Contrastes significativos, todos con el mismo signo en las 3 semillas y en 4 de 5 regímenes
+Contrastes significativos, todos con el mismo signo en las 3 semillas y en 4 de 5 regímenes (falla el bajista)
 :::
 
 ::: {.card}
@@ -818,13 +802,13 @@ Contrastes significativos, todos con el mismo signo en las 3 semillas y en 4 de 
 
 **Corrección por selección**
 
-El Sharpe de la línea base no supera el máximo esperable por azar (DSR = 0,436); la PBO nula solo indica un orden estable
+El Sharpe de la línea base no supera el máximo esperable por azar: la probabilidad de superarlo (DSR) es de 0,436. Una PBO nula solo indica que el orden de las configuraciones es estable
 :::
 
 ::: {.card}
 [Desde 2011]{.num}
 
-**Mayor cobertura del índice**
+**Más miembros del índice**
 
 Se confirman los mismos cinco contrastes; la línea base rinde casi como la referencia (14,2 % frente a 14,4 %)
 :::
@@ -844,9 +828,7 @@ Las diferencias confirmadas son reales y robustas, pero ninguna es una mejora so
 :::
 
 ::: notes
-Antes de las conclusiones, ¿son fiables estos resultados? De los 13 contrastes, cinco son significativos, ninguno a favor, y todos mantienen el signo en las tres semillas y en cuatro de los cinco grupos de régimen. El que falla es siempre el de las sesiones bajistas. La corrección por selección no deja ninguna mejora: el Sharpe de la mejor, la línea base, no supera el que cabría esperar por azar entre 17.
-
-Además, hay dos comprobaciones de robustez: usar solo los periodos desde 2011, con más miembros del índice, y comprar un día después de la señal. Las conclusiones no cambian. Solo cambia una cosa: desde 2011, la diferencia de la línea base con la referencia deja de ser significativa.
+¿Son fiables estos resultados? Las hipótesis y el criterio de éxito suman 13 contrastes: cinco son significativos, ninguno a favor de un componente, y todos mantienen el signo en las tres semillas y en cuatro de los cinco regímenes; falla siempre el bajista. El Sharpe de la mejor, la línea base, no supera el que cabría esperar por azar entre 17. Y las conclusiones no cambian con los periodos desde 2011, con más miembros del índice, ni comprando un día después de la señal. Solo cambia una cosa: desde 2011, la línea base ya no se distingue de la referencia.
 
 **Si preguntan**
 
@@ -861,7 +843,7 @@ Además, hay dos comprobaciones de robustez: usar solo los periodos desde 2011, 
 ## Conclusiones {kicker="05 · Conclusiones"}
 
 ::: {.lead}
-Ningún componente mejora la línea base: la triple barrera y la pérdida ponderada se compensan, y la abstención apenas aporta.
+Ningún componente mejora la línea base: la triple barrera y la pérdida ponderada se compensan, y la abstención apenas reduce el riesgo.
 :::
 
 :::::: {.cards}
@@ -875,7 +857,7 @@ Ningún modelo predice la dirección de forma apreciable: el resultado depende d
 ::: {.card icon="shield"}
 **Por qué se sabe**
 
-Sin referencia de mercado, costes, semillas y modelo de control, la línea base parecería predecir y la triple barrera, mejorar
+Sin la referencia de mercado, la línea base parecería predecir; sin costes, la triple barrera sin pesos parecería una mejora
 :::
 
 ::: {.card icon="arrows"}
@@ -893,11 +875,9 @@ Saber dónde no está el margen de mejora no es el resultado que se esperaba, pe
 [**Limitaciones:** solo rentabilidades pasadas · un mercado, una frecuencia y un horizonte · coste fijo del 0,5 % · sesgo de supervivencia residual.]{.small .muted}
 
 ::: notes
-El criterio de éxito no se cumple: ningún componente mejora la línea base, en ninguna de las dos familias. La triple barrera y la pérdida ponderada se compensan, y la abstención apenas aporta.
+Ningún componente mejora la línea base, en ninguna de las dos familias: la triple barrera y la pérdida ponderada se compensan, y la abstención apenas reduce el riesgo. La razón de fondo es que ningún modelo predice la dirección de forma apreciable, y los costes absorben la poca señal.
 
-La razón de fondo es que ningún modelo predice la dirección de forma apreciable: el resultado depende de cuánto compra en una muestra que sube, y los costes absorben la poca señal.
-
-Es el protocolo lo que permite saberlo: sin la referencia, la línea base parecería predecir, y sin los costes, la triple barrera sin pesos parecería una mejora. Por eso, con estas entradas y costes, el margen hay que buscarlo en la información que recibe el modelo y en cómo se convierten sus predicciones en operaciones. No es el resultado que se esperaba, pero acota dónde buscar.
+El protocolo es lo que permite saberlo: sin la referencia, la línea base parecería predecir, y sin costes, la triple barrera sin pesos parecería una mejora. Con estas entradas y costes, el margen hay que buscarlo en la información que recibe el modelo y en cómo se convierten sus predicciones en operaciones.
 
 **Si preguntan**
 
@@ -962,7 +942,7 @@ Un segundo modelo decide si conviene actuar sobre cada predicción
 ::::::
 
 ::: notes
-Las líneas futuras salen de lo que el estudio deja abierto. La primera es el objetivo pendiente, la adaptación al régimen, sobre todo en las sesiones bajistas, donde pierden todas. La segunda aprovecha la señal débil de la triple barrera sin pesos, que pierde con un coste del 0,5 % pero gana con la mitad. Se trata de operar menos sin cambiar el modelo, porque lo que cuesta no es mantener una predicción, sino que cambie. Hay tres vías, que se ven abajo. La tercera línea es dar al modelo entradas más informativas y comprobar si entonces los componentes aportan.
+La primera línea es el objetivo pendiente, la adaptación a los cambios de régimen, sobre todo en las sesiones bajistas, donde pierden todas. La segunda aprovecha la señal débil de la triple barrera sin pesos, que gana con la mitad del coste: operar menos sin cambiar el modelo, porque lo que cuesta no es mantener una predicción, sino que cambie. La tercera es dar al modelo entradas más informativas y comprobar si entonces los componentes aportan.
 
 **Si preguntan**
 
