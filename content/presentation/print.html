@@ -1,0 +1,15 @@
+<!-- Exportación a PDF (modo impresión de revealjs, ?print-pdf o tecla E): el logo es un elemento fijo que se repite
+     igual en todas las páginas, así que se sustituye por una copia en cada página, en claro sobre fondo oscuro. -->
+<script>
+  Reveal.on('pdf-ready', function () {
+    var logo = document.querySelector('.slide-logo');
+    if (!logo) return;
+    document.querySelectorAll('.pdf-page').forEach(function (page) {
+      var copy = logo.cloneNode(true);
+      copy.classList.add('slide-logo-pdf');
+      if (page.querySelector('section.has-dark-background')) copy.classList.add('on-dark');
+      page.appendChild(copy);
+    });
+    logo.style.display = 'none';
+  });
+</script>

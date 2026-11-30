@@ -51,6 +51,7 @@ Los notebooks están en `experiments/`, se ejecutan desde esa carpeta y van nume
 ## Estructura
 
 - `content`: prosa del trabajo, un proyecto de Quarto. El formato del PDF está en `_quarto.yml`, y la maqueta de la plantilla de la UAX, en `_partials/before-body.tex` y `_tex/uax.tex`.
+  - `presentation`: diapositivas de la defensa, un proyecto de Quarto aparte: `presentation.qmd` se renderiza en revealjs y `export-pdf.sh` lo exporta a PDF con el mismo diseño. Las figuras se incrustan de los notebooks, como en el PDF de la memoria; `slides.lua` dibuja antetítulos e iconos, `theme.scss` aplica el sistema de diseño «Alex» y `print.html` ajusta la exportación a PDF.
 - `experiments`: todo el código.
   - Notebooks `00_*` a `09_*`: ver [Orden de ejecución](#orden-de-ejecución-de-los-notebooks).
   - `config/settings.toml`: decisiones de diseño cerradas y comunes a todos los notebooks. El resto de `config/` se genera y no se edita a mano: `universe.json`, `sample.json`, `tuning_lstm.json` y `tuning_xgboost.json`.
@@ -77,6 +78,14 @@ quarto render
 ```
 
 TinyTeX se instala con `quarto install tinytex`, y Times New Roman y STIX Two Math vienen con macOS. Las tablas y figuras salen de las salidas guardadas de los notebooks (`freeze`): si cambia cómo se calcula o se dibuja una, hay que volver a ejecutar su notebook. Si cambia el logo: `rsvg-convert -f pdf -o assets/uax-logo.pdf assets/uax-logo.svg` (`brew install librsvg`).
+
+La presentación de la defensa se genera aparte, en `content/presentation/.render/`:
+
+```sh
+cd content/presentation
+quarto preview presentation.qmd               # revealjs en el navegador, se recarga al guardar
+sh export-pdf.sh                              # PDF con el mismo diseño que la web (necesita Chrome)
+```
 
 ### macOS: OpenMP de PyTorch y XGBoost
 
