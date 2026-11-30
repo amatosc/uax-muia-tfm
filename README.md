@@ -1,18 +1,59 @@
-# UAX: Máster Universitario en Inteligencia Artificial
+# Predicción de tendencias de mercado bajo ruido extremo
 
-## TFM: Predicción de tendencias de mercado bajo ruido extremo
+Título: Predicción de tendencias de mercado bajo ruido extremo: Un estudio de ablación sobre etiquetado, función de pérdida y abstención  
+Author: Alejandro Matos Caballero  
+Supervisor: Nuria Torrado Robles  
+Master's Degree: Artificial Intelligence  
+University: Universidad Alfonso X el Sabio (UAX)  
+Defense: December 2026  
+Supervised Master's Theses Portfolio: <https://github.com/NTR-MathAI/Supervised-Master-Theses>  
+Keywords: Machine Learning, LSTM, XGBoost, Triple-Barrier Labelling, SelectiveNet, Ablation Study, Financial Time Series.
 
-**Autor:** Alejandro Matos Caballero
+## Descripción
 
-Repositorio de código con los experimentos y contenidos generados (vía Quarto) para el TFM.
+La investigación en predicción de tendencias de mercado con *Machine Learning* se ha centrado en los modelos, pero predecir tendencias requiere además otras decisiones: qué predecir, cómo penalizar los errores y cuándo no operar. Este trabajo mide, mediante un estudio de ablación, cuánto aportan a una red *Long Short-Term Memory* (LSTM) tres soluciones a esas decisiones: el etiquetado de triple barrera, una pérdida ponderada por la magnitud del movimiento y la abstención, por un umbral de confianza o con *SelectiveNet*. Un modelo de *gradient boosting* (XGBoost) sirve de control.
+
+Los datos son los valores del S&P 500 según su composición histórica, para reducir el sesgo de supervivencia, con periodos de prueba de 1996 a 2026. Diecisiete configuraciones se evalúan en 31 periodos anuales con tres semillas, en clasificación y en rentabilidad neta de un coste del 0,5 % por transacción, y las diferencias se contrastan con el test de Diebold-Mariano y la corrección de Holm. Ningún componente mejora a la línea base: con estas entradas y costes, los resultados apuntan a la información que recibe el modelo y a cómo se convierten sus predicciones en operaciones.
+
+Este repositorio contiene el código de los experimentos y la memoria del trabajo, escrita con Quarto.
+
+## Dependencias
+
+- **Python 3.13** o superior y [uv](https://docs.astral.sh/uv/), que instala las versiones fijadas en `pyproject.toml` y `uv.lock`. Las principales son PyTorch y Keras 3 (LSTM y *SelectiveNet*), XGBoost, pandas, scikit-learn, SciPy, statsmodels, arch, yfinance y matplotlib; pytest, en el grupo `dev`.
+- **GPU (opcional):** la LSTM usa una GPU NVIDIA con CUDA 13.0 o superior si la hay (ver [RunPod](#servidor-remoto-con-gpu-runpod)); también funciona con MPS o CPU, más despacio.
+- **macOS:** `libomp` de Homebrew para XGBoost (ver [OpenMP](#macos-openmp-de-pytorch-y-xgboost)).
+- **Memoria en PDF:** [Quarto](https://quarto.org/), LuaLaTeX (por ejemplo, TinyTeX) y las fuentes Times New Roman y STIX Two Math.
+
+## Orden de ejecución de los notebooks
+
+Los notebooks están en `experiments/`, se ejecutan desde esa carpeta y van numerados por orden:
+
+| Notebook | Qué hace | Genera | Duración |
+|---|---|---|---|
+| `00_universe` | Universo (empresas del S&P 500 desde 1996) y descarga de datos | `config/universe.json`, `data/raw/`, `data/index/` | Minutos |
+| `01_data_validation` | Calidad de las series y elección de la muestra | `config/sample.json` | Minutos |
+| `02_eda` | Análisis exploratorio de la población y la muestra | — | Minutos |
+| `03_data_split` | Periodos de estudio, ajuste, purga y regímenes | — | Minutos |
+| `04_labels` | Elección de los parámetros de la triple barrera | — | Minutos |
+| `05_tuning_lstm` | Hiperparámetros de la LSTM y cobertura de la abstención | `config/tuning_lstm.json` | Horas |
+| `05_tuning_xgboost` | Hiperparámetros de XGBoost | `config/tuning_xgboost.json` | Minutos |
+| `06_pilot` | Coste y variación entre semillas de la LSTM | `results/` | Horas |
+| `07_experiment_lstm` | Experimento completo de la LSTM (31 periodos × semillas) | `results/` | Días |
+| `07_experiment_xgboost` | Experimento completo de XGBoost | `results/` | Minutos |
+| `08_evaluation` | Métricas de las 17 configuraciones en las pruebas | `results/` | Minutos |
+| `09_analysis` | Contrastes de las hipótesis | — | Minutos |
+
+- Los notebooks con el mismo número son independientes (uno de la LSTM y otro de XGBoost) y pueden ejecutarse en máquinas distintas.
+- `08_evaluation` y `09_analysis` necesitan los dos `07_*` completos.
+- Con `TRIAL = True`, los notebooks de modelos y los de evaluación y análisis hacen una prueba rápida.
+- `02` a `04` no guardan nada: las decisiones que justifican están fijadas en `config/settings.toml`.
 
 ## Estructura
 
 - `content`: prosa del trabajo, un proyecto de Quarto. El formato del PDF está en `_quarto.yml`, y la maqueta de la plantilla de la UAX, en `_partials/before-body.tex` y `_tex/uax.tex`.
   - `presentation`: diapositivas de la defensa, un proyecto de Quarto aparte: `presentation.qmd` se renderiza en revealjs y `export-pdf.sh` lo exporta a PDF con el mismo diseño. Las figuras se incrustan de los notebooks, como en el PDF de la memoria; `slides.lua` dibuja antetítulos e iconos, `theme.scss` aplica el sistema de diseño «Alex» y `print.html` ajusta la exportación a PDF.
 - `experiments`: todo el código.
-  - Notebooks, numerados por orden de ejecución: `00_universe` (universo y descarga de datos), `01_data_validation` (calidad de las series; escribe `config/sample.json`), `02_eda`, `03_data_split` (periodos, purga y regímenes), `04_labels` (etiquetas de triple barrera), `05_tuning_*` (ajuste de hiperparámetros), `06_pilot` (coste y variación entre semillas de la LSTM), `07_experiment_*` (experimento completo), `08_evaluation` (métricas de las 17 configuraciones en las pruebas) y `09_analysis` (contrastes de las hipótesis). `08` y `09` tardan minutos y necesitan los dos experimentos completos.
-  - Los notebooks con el mismo número son independientes: uno es de la LSTM y otro de XGBoost, y pueden ejecutarse en máquinas distintas. Los de la LSTM tardan horas (el experimento, días); los de XGBoost, minutos. Con `TRIAL = True`, los notebooks de modelos y los de evaluación y análisis hacen una prueba rápida.
+  - Notebooks `00_*` a `09_*`: ver [Orden de ejecución](#orden-de-ejecución-de-los-notebooks).
   - `config/settings.toml`: decisiones de diseño cerradas y comunes a todos los notebooks. El resto de `config/` se genera y no se edita a mano: `universe.json`, `sample.json`, `tuning_lstm.json` y `tuning_xgboost.json`.
   - `lib/`: código común a varios notebooks (datos, periodos, etiquetas, variables, *backtest*, modelos e informes).
   - `tests/`: pruebas de `lib/` con series sintéticas.
@@ -25,7 +66,7 @@ Repositorio de código con los experimentos y contenidos generados (vía Quarto)
 
 ## Reproducción
 
-Las dependencias se gestionan con [uv](https://docs.astral.sh/uv/) y el contenido, con [Quarto](https://quarto.org/).
+Con las [dependencias](#dependencias) instaladas:
 
 ```sh
 # Crear el entorno virtual (.venv) con las dependencias fijadas
@@ -36,6 +77,8 @@ cd content
 quarto render
 ```
 
+TinyTeX se instala con `quarto install tinytex`, y Times New Roman y STIX Two Math vienen con macOS. Las tablas y figuras salen de las salidas guardadas de los notebooks (`freeze`): si cambia cómo se calcula o se dibuja una, hay que volver a ejecutar su notebook. Si cambia el logo: `rsvg-convert -f pdf -o assets/uax-logo.pdf assets/uax-logo.svg` (`brew install librsvg`).
+
 La presentación de la defensa se genera aparte, en `content/presentation/.render/`:
 
 ```sh
@@ -43,8 +86,6 @@ cd content/presentation
 quarto preview presentation.qmd               # revealjs en el navegador, se recarga al guardar
 sh export-pdf.sh                              # PDF con el mismo diseño que la web (necesita Chrome)
 ```
-
-El PDF se compila con LuaLaTeX (por ejemplo, con TinyTeX: `quarto install tinytex`) y usa Times New Roman y STIX Two Math, que trae macOS. Las tablas y figuras salen de las salidas guardadas de los notebooks (`freeze`): si cambia cómo se calcula o se dibuja una, hay que volver a ejecutar su notebook. Si cambia el logo: `rsvg-convert -f pdf -o assets/uax-logo.pdf assets/uax-logo.svg` (`brew install librsvg`).
 
 ### macOS: OpenMP de PyTorch y XGBoost
 
