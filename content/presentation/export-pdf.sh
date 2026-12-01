@@ -5,6 +5,8 @@
 set -e
 cd "$(dirname "$0")"
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
-"$CHROME" --headless=new --disable-gpu --virtual-time-budget=15000 --no-pdf-header-footer \
+# Sin sincronía vertical: el Chrome sin ventana de macOS no dibuja fotogramas sin ella, reveal.js no llega a maquetar las
+# páginas de impresión (espera a requestAnimationFrame) y el PDF sale con una sola página en blanco.
+"$CHROME" --headless=new --disable-gpu --disable-gpu-vsync --disable-frame-rate-limit --virtual-time-budget=15000 --no-pdf-header-footer \
   --print-to-pdf="$PWD/.render/presentation.pdf" "file://$PWD/.render/presentation.html?print-pdf"
 echo "PDF: $PWD/.render/presentation.pdf"
