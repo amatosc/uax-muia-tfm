@@ -23,7 +23,7 @@ max_jumps = 2
 max_zero_volume_share = 0.05
 # Comprobación de seguridad: una serie con volumen mediano negociado por debajo de este umbral (dólares por sesión,
 # dentro de sus ventanas de pertenencia) se señala por si fuera de otra entidad. Los miembros actuales nunca bajan de
-# unos 11,7 M$; el umbral queda muy por debajo porque los precios ajustados por dividendos rebajan el volumen antiguo.
+# unos 11,6 M$; el umbral queda muy por debajo porque los precios ajustados por dividendos rebajan el volumen antiguo.
 dollar_volume_threshold = 2_000_000
 
 [model]
@@ -151,9 +151,10 @@ seed_options = [3, 5, 10]
 
 [experiment]
 # Semillas de cada entrenamiento (0, 1, …), en la LSTM y en XGBoost (decisión del autor tras el piloto, 2026-10-17). En
-# el piloto, la desviación típica del Sharpe neto entre semillas fue un tercio de la que hay entre configuraciones: con
-# 3 semillas, el error típico de la media en un periodo es 0,24, frente a 0,18 con 5, que cuestan un 66 % más (unos
-# 18 días de la LSTM en lugar de 11 en la máquina del piloto). Con 3, la mayoría de semillas de `analysis` es 2 de 3.
+# el piloto, la desviación típica del Sharpe neto entre semillas fue un tercio de la que hay entre configuraciones. Con
+# las cifras del piloto que recoge la memoria (tbl-pil-error y tbl-pil-coste), con 3 semillas el error típico de la media
+# en un periodo es 0,298, frente a 0,231 con 5, que cuestan un 67 % más (6,5 días de la LSTM en lugar de 3,9, con 8
+# entrenamientos a la vez). Con 3, la mayoría de semillas de `analysis` es 2 de 3.
 # Lo leen los dos notebooks del experimento, independientes: 07_experiment_lstm.ipynb (LSTM y SelectiveNet) y
 # 07_experiment_xgboost.ipynb (modelo de control).
 seeds = 3
