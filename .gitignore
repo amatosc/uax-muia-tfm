@@ -185,6 +185,7 @@ __marimo__/
 
 **/research/**
 **/artefacts/**
+!**/artefacts/AlejandroMatosCaballero.pdf
 
 # La regla genérica "lib/" de este .gitignore también capturaría experiments/lib/
 !experiments/lib/
