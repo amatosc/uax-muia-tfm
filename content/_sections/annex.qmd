@@ -6,3 +6,5 @@
 {{< include _sections/annex/siglas.qmd >}}
 
 {{< include _sections/annex/tablas.qmd >}}
+
+{{< include _sections/annex/ia.qmd >}}

@@ -1,6 +1,9 @@
+% Títulos en minúsculas de frase (APA 7). Los nombres de revistas, con mayúsculas.
+% El número de artículo va en pages («Artículo N»), porque el lector de BibLaTeX de Pandoc no pasa eid a APA.
+
 @article{khattak2023survey,
-  author  = {Khattak, Bilal Hassan Ahmed and Shafi, Imran and Khan, Asim Sami and Flores, Evenio Soriano and Lara, Ram{\'o}n Garc{\'i}a and Samad, Muhammad Abul and Ashraf, Imran},
-  title   = {A Systematic Survey of AI Models in Financial Market Forecasting for Profitability Analysis},
+  author  = {Khattak, Bilal Hassan Ahmed and Shafi, Imran and Khan, Abdul Saboor and Flores, Emmanuel Soriano and Lara, Roberto García and Samad, Md. Abdus and Ashraf, Imran},
+  title   = {A systematic survey of {AI} models in financial market forecasting for profitability analysis},
   journal = {IEEE Access},
   volume  = {11},
   pages   = {125359--125380},
@@ -10,7 +13,7 @@
 
 @article{goyal2008comprehensive,
   author  = {Welch, Ivo and Goyal, Amit},
-  title   = {A Comprehensive Look at the Empirical Performance of Equity Premium Prediction},
+  title   = {A comprehensive look at the empirical performance of equity premium prediction},
   journal = {The Review of Financial Studies},
   volume  = {21},
   number  = {4},
@@ -21,7 +24,7 @@
 
 @article{gu2020empirical,
   author  = {Gu, Shihao and Kelly, Bryan and Xiu, Dacheng},
-  title   = {Empirical Asset Pricing via Machine Learning},
+  title   = {Empirical asset pricing via machine learning},
   journal = {The Review of Financial Studies},
   volume  = {33},
   number  = {5},
@@ -30,41 +33,51 @@
   doi     = {10.1093/rfs/hhaa009}
 }
 
-@article{kang2025stockprice,
-  author  = {Kang, Sungwoo},
-  title   = {Stock Price Prediction Using Triple Barrier Labeling and Raw OHLCV Data: Evidence from Korean Markets},
-  journal = {arXiv preprint arXiv:2504.02249},
-  year    = {2025}
+@misc{kang2025stockprice,
+  author    = {Kang, Sungwoo and Kim, Jong-Kook},
+  title     = {Stock price prediction using triple barrier labeling and raw {OHLCV} data: {Evidence} from {Korean} markets},
+  publisher = {arXiv},
+  version   = {2},
+  year      = {2025},
+  doi       = {10.48550/arXiv.2504.02249}
 }
 
 @inproceedings{geifman2017selective,
-  author        = {Geifman, Yonatan and El-Yaniv, Ran},
-  title         = {Selective Classification for Deep Neural Networks},
-  booktitle     = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year          = {2017},
-  eprint        = {1705.08500},
-  archivePrefix = {arXiv}
+  author    = {Geifman, Yonatan and El-Yaniv, Ran},
+  title     = {Selective classification for deep neural networks},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {30},
+  publisher = {Curran Associates},
+  year      = {2017},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html}
 }
 
 @inproceedings{geifman2019selectivenet,
-  author        = {Geifman, Yonatan and El-Yaniv, Ran},
-  title         = {SelectiveNet: A Deep Neural Network with an Integrated Reject Option},
-  booktitle     = {Proceedings of the 36th International Conference on Machine Learning (ICML)},
-  year          = {2019},
-  eprint        = {1901.09192},
-  archivePrefix = {arXiv}
+  author    = {Geifman, Yonatan and El-Yaniv, Ran},
+  title     = {{SelectiveNet}: {A} deep neural network with an integrated reject option},
+  booktitle = {Proceedings of the 36th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {97},
+  pages     = {2151--2159},
+  publisher = {PMLR},
+  year      = {2019},
+  url       = {https://proceedings.mlr.press/v97/geifman19a.html}
 }
 
-@article{chalkidis2021trading,
-  author  = {Chalkidis, Nikolas and Savani, Rahul},
-  title   = {Trading via Selective Classification},
-  journal = {arXiv preprint arXiv:2110.14914},
-  year    = {2021}
+@inproceedings{chalkidis2021trading,
+  author    = {Chalkidis, Nestoras and Savani, Rahul},
+  title     = {Trading via selective classification},
+  booktitle = {Proceedings of the Second ACM International Conference on AI in Finance},
+  series    = {ICAIF '21},
+  pages     = {1--9},
+  publisher = {ACM},
+  year      = {2021},
+  doi       = {10.1145/3490354.3494379}
 }
 
 @article{bailey2014deflated,
-  author  = {Bailey, David H. and L{\'o}pez de Prado, Marcos},
-  title   = {The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality},
+  author  = {Bailey, David H. and López de Prado, Marcos},
+  title   = {The deflated {Sharpe} ratio: {Correcting} for selection bias, backtest overfitting, and non-normality},
   journal = {The Journal of Portfolio Management},
   volume  = {40},
   number  = {5},
@@ -73,245 +86,276 @@
   doi     = {10.3905/jpm.2014.40.5.094}
 }
 
-% ---- Capítulo 3: Marco teórico (referencias añadidas) ----
-
 @article{bailey2017probability,
-  title = {The probability of backtest overfitting},
-  issn = {1460-1559},
-  doi = {10.21314/jcf.2016.322},
+  author  = {Bailey, David H. and Borwein, Jonathan M. and López de Prado, Marcos and Zhu, Qiji Jim},
+  title   = {The probability of backtest overfitting},
   journal = {The Journal of Computational Finance},
-  publisher = {Infopro Digital Services Limited},
-  author = {Bailey, David H. and Borwein, Jonathan M. and López de Prado, Marcos and Zhu, Qiji Jim},
-  year = {2016} 
+  volume  = {20},
+  number  = {4},
+  pages   = {39--69},
+  year    = {2017},
+  doi     = {10.21314/JCF.2016.322}
 }
 
 @inproceedings{bouthillier2021accounting,
-  author = {Bouthillier, Xavier and Delaunay, Pierre and Bronzi, Mirko and Trofimov, Assya and Nichyporuk, Brennan and Szeto, Justin and Sepah, Naz and Raff, Edward and Madan, Kanika and Voleti, Vikram and Kahou, Samira Ebrahimi and Michalski, Vincent and Serdyuk, Dmitriy and Arbel, Tal and Pal, Chris and Varoquaux, Gaël and Vincent, Pascal},
-  title = {Accounting for Variance in Machine Learning Benchmarks},
-  booktitle = {Proceedings of Machine Learning and Systems 3 (MLSys)},
-  year = {2021},
-  eprint = {2103.03098},
-  archiveprefix = {arXiv},
-  url = {https://arxiv.org/abs/2103.03098}
+  author    = {Bouthillier, Xavier and Delaunay, Pierre and Bronzi, Mirko and Trofimov, Assya and Nichyporuk, Brennan and Szeto, Justin and Sepah, Naz and Raff, Edward and Madan, Kanika and Voleti, Vikram and Kahou, Samira Ebrahimi and Michalski, Vincent and Serdyuk, Dmitriy and Arbel, Tal and Pal, Chris and Varoquaux, Gaël and Vincent, Pascal},
+  title     = {Accounting for variance in machine learning benchmarks},
+  booktitle = {Proceedings of Machine Learning and Systems},
+  volume    = {3},
+  year      = {2021},
+  url       = {https://proceedings.mlsys.org/paper_files/paper/2021/hash/0184b0cd3cfb185989f858a1d9f5c1eb-Abstract.html}
 }
 
 @article{campbell2008predicting,
-  title = {Predicting Excess Stock Returns Out of Sample: Can Anything Beat the Historical Average?},
-  volume = {21},
-  issn = {1465-7368},
-  doi = {10.1093/rfs/hhm055},
-  number = {4},
-  journal = {Review of Financial Studies},
-  publisher = {Oxford University Press (OUP)},
-  author = {Campbell, John Y. and Thompson, Samuel B.},
-  year = {2007},
-  pages = {1509–1531} 
+  author  = {Campbell, John Y. and Thompson, Samuel B.},
+  title   = {Predicting excess stock returns out of sample: {Can} anything beat the historical average?},
+  journal = {The Review of Financial Studies},
+  volume  = {21},
+  number  = {4},
+  pages   = {1509--1531},
+  year    = {2008},
+  doi     = {10.1093/rfs/hhm055}
 }
 
 @article{cerqueira2020evaluating,
-  title = {Evaluating time series forecasting models: an empirical study on performance estimation methods},
-  volume = {109},
-  issn = {1573-0565},
-  doi = {10.1007/s10994-020-05910-7},
-  number = {11},
+  author  = {Cerqueira, Vitor and Torgo, Luis and Mozetič, Igor},
+  title   = {Evaluating time series forecasting models: {An} empirical study on performance estimation methods},
   journal = {Machine Learning},
-  publisher = {Springer Science and Business Media LLC},
-  author = {Cerqueira, Vitor and Torgo, Luis and Mozetič, Igor},
-  year = {2020},
-  pages = {1997–2028} 
+  volume  = {109},
+  number  = {11},
+  pages   = {1997--2028},
+  year    = {2020},
+  doi     = {10.1007/s10994-020-05910-7}
 }
 
 @inproceedings{chen2016xgboost,
-  series = {KDD ’16},
-  title = {XGBoost: A Scalable Tree Boosting System},
-  doi = {10.1145/2939672.2939785},
+  author    = {Chen, Tianqi and Guestrin, Carlos},
+  title     = {{XGBoost}: {A} scalable tree boosting system},
   booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  series    = {KDD '16},
+  pages     = {785--794},
   publisher = {ACM},
-  author = {Chen, Tianqi and Guestrin, Carlos},
-  year = {2016},
-  pages = {785–794},
-  collection = {KDD ’16} 
+  year      = {2016},
+  doi       = {10.1145/2939672.2939785}
 }
 
 @article{chicco2020advantages,
-  title = {The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy in binary classification evaluation},
-  volume = {21},
-  issn = {1471-2164},
-  doi = {10.1186/s12864-019-6413-7},
-  number = {1},
+  author  = {Chicco, Davide and Jurman, Giuseppe},
+  title   = {The advantages of the {Matthews} correlation coefficient ({MCC}) over {F1} score and accuracy in binary classification evaluation},
   journal = {BMC Genomics},
-  publisher = {Springer Science and Business Media LLC},
-  author = {Chicco, Davide and Jurman, Giuseppe},
-  year = {2020} 
+  volume  = {21},
+  number  = {1},
+  pages   = {Artículo 6},
+  year    = {2020},
+  doi     = {10.1186/s12864-019-6413-7}
 }
 
 @article{chow1970optimum,
-  title = {On optimum recognition error and reject tradeoff},
-  volume = {16},
-  issn = {1557-9654},
-  doi = {10.1109/tit.1970.1054406},
-  number = {1},
+  author  = {Chow, C.},
+  title   = {On optimum recognition error and reject tradeoff},
   journal = {IEEE Transactions on Information Theory},
-  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},
-  author = {Chow, C.},
-  year = {1970},
-  pages = {41–46} 
+  volume  = {16},
+  number  = {1},
+  pages   = {41--46},
+  year    = {1970},
+  doi     = {10.1109/TIT.1970.1054406}
 }
 
 @article{christoffersen2006financial,
-  title = {Financial Asset Returns, Direction-of-Change Forecasting, and Volatility Dynamics},
-  volume = {52},
-  issn = {1526-5501},
-  doi = {10.1287/mnsc.1060.0520},
-  number = {8},
+  author  = {Christoffersen, Peter F. and Diebold, Francis X.},
+  title   = {Financial asset returns, direction-of-change forecasting, and volatility dynamics},
   journal = {Management Science},
-  publisher = {Institute for Operations Research and the Management Sciences (INFORMS)},
-  author = {Christoffersen, Peter F. and Diebold, Francis X.},
-  year = {2006},
-  pages = {1273–1287} 
+  volume  = {52},
+  number  = {8},
+  pages   = {1273--1287},
+  year    = {2006},
+  doi     = {10.1287/mnsc.1060.0520}
 }
 
 @article{dessain2022machine,
-  title = {Machine learning models predicting returns: Why most popular performance metrics are misleading and proposal for an efficient metric},
-  volume = {199},
-  issn = {0957-4174},
-  doi = {10.1016/j.eswa.2022.116970},
+  author  = {Dessain, Jean},
+  title   = {Machine learning models predicting returns: {Why} most popular performance metrics are misleading and proposal for an efficient metric},
   journal = {Expert Systems with Applications},
-  publisher = {Elsevier BV},
-  author = {Dessain, Jean},
-  year = {2022},
-  pages = {116970} 
+  volume  = {199},
+  pages   = {Artículo 116970},
+  year    = {2022},
+  doi     = {10.1016/j.eswa.2022.116970}
 }
 
 @article{diebold1995comparing,
-  title = {Comparing Predictive Accuracy},
-  volume = {13},
-  issn = {1537-2707},
-  doi = {10.1080/07350015.1995.10524599},
-  number = {3},
+  author  = {Diebold, Francis X. and Mariano, Roberto S.},
+  title   = {Comparing predictive accuracy},
   journal = {Journal of Business \& Economic Statistics},
-  publisher = {Informa UK Limited},
-  author = {Diebold, Francis X. and Mariano, Roberto S.},
-  year = {1995},
-  pages = {253–263} 
+  volume  = {13},
+  number  = {3},
+  pages   = {253--263},
+  year    = {1995},
+  doi     = {10.1080/07350015.1995.10524599}
+}
+
+@article{dunn1961multiple,
+  author  = {Dunn, Olive Jean},
+  title   = {Multiple comparisons among means},
+  journal = {Journal of the American Statistical Association},
+  volume  = {56},
+  number  = {293},
+  pages   = {52--64},
+  year    = {1961},
+  doi     = {10.1080/01621459.1961.10482090}
 }
 
 @article{fischer2018deep,
-  title = {Deep learning with long short-term memory networks for financial market predictions},
-  volume = {270},
-  issn = {0377-2217},
-  doi = {10.1016/j.ejor.2017.11.054},
-  number = {2},
+  author  = {Fischer, Thomas and Krauss, Christopher},
+  title   = {Deep learning with long short-term memory networks for financial market predictions},
   journal = {European Journal of Operational Research},
-  publisher = {Elsevier BV},
-  author = {Fischer, Thomas and Krauss, Christopher},
-  year = {2018},
-  pages = {654–669} 
+  volume  = {270},
+  number  = {2},
+  pages   = {654--669},
+  year    = {2018},
+  doi     = {10.1016/j.ejor.2017.11.054}
 }
 
 @inproceedings{guo2017calibration,
-  author = {Guo, Chuan and Pleiss, Geoff and Sun, Yu and Weinberger, Kilian Q.},
-  title = {On Calibration of Modern Neural Networks},
-  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
-  year = {2017},
-  eprint = {1706.04599},
-  archiveprefix = {arXiv},
-  url = {https://arxiv.org/abs/1706.04599}
+  author    = {Guo, Chuan and Pleiss, Geoff and Sun, Yu and Weinberger, Kilian Q.},
+  title     = {On calibration of modern neural networks},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {70},
+  pages     = {1321--1330},
+  publisher = {PMLR},
+  year      = {2017},
+  url       = {https://proceedings.mlr.press/v70/guo17a.html}
 }
 
 @article{hochreiter1997long,
-  title = {Long Short-Term Memory},
-  volume = {9},
-  issn = {1530-888X},
-  doi = {10.1162/neco.1997.9.8.1735},
-  number = {8},
+  author  = {Hochreiter, Sepp and Schmidhuber, Jürgen},
+  title   = {Long short-term memory},
   journal = {Neural Computation},
-  publisher = {MIT Press},
-  author = {Hochreiter, Sepp and Schmidhuber, Jürgen},
-  year = {1997},
-  pages = {1735–1780} 
+  volume  = {9},
+  number  = {8},
+  pages   = {1735--1780},
+  year    = {1997},
+  doi     = {10.1162/neco.1997.9.8.1735}
+}
+
+@article{holm1979simple,
+  author  = {Holm, Sture},
+  title   = {A simple sequentially rejective multiple test procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume  = {6},
+  number  = {2},
+  pages   = {65--70},
+  year    = {1979}
 }
 
 @article{hu2025fintsb,
-  title = {A comprehensive and practical benchmark for financial time series forecasting},
-  volume = {20},
-  issn = {2095-2236},
-  doi = {10.1007/s11704-026-51064-5},
-  number = {10},
+  author  = {Hu, Yifan and Li, Yuante and Liu, Peiyuan and Zhu, Yuxia and Li, Naiqi and Dai, Tao and Xia, Shutao and Cheng, Dawei and Jiang, Changjun},
+  title   = {{FinTSB}: {A} comprehensive and practical benchmark for financial time series forecasting},
   journal = {Frontiers of Computer Science},
-  publisher = {Springer Science and Business Media LLC},
-  author = {Hu, Yifan and Li, Yuante and Liu, Peiyuan and Zhu, Yuxia and Li, Naiqi and Dai, Tao and Xia, Shutao and Cheng, Dawei and Jiang, Changjun},
-  year = {2026} 
+  volume  = {20},
+  number  = {10},
+  pages   = {Artículo 2010629},
+  year    = {2026},
+  doi     = {10.1007/s11704-026-51064-5}
+}
+
+@report{jpmorgan1996riskmetrics,
+  author      = {{J.P. Morgan} and {Reuters}},
+  title       = {{RiskMetrics}: {Technical} document},
+  edition     = {4},
+  institution = {Morgan Guaranty Trust Company},
+  location    = {New York},
+  year        = {1996}
+}
+
+@article{kendall1938new,
+  author  = {Kendall, M. G.},
+  title   = {A new measure of rank correlation},
+  journal = {Biometrika},
+  volume  = {30},
+  number  = {1-2},
+  pages   = {81--93},
+  year    = {1938},
+  doi     = {10.1093/biomet/30.1-2.81}
 }
 
 @article{krauss2017deep,
-  title = {Deep neural networks, gradient-boosted trees, random forests: Statistical arbitrage on the S\&P 500},
-  volume = {259},
-  issn = {0377-2217},
-  doi = {10.1016/j.ejor.2016.10.031},
-  number = {2},
+  author  = {Krauss, Christopher and Do, Xuan Anh and Huck, Nicolas},
+  title   = {Deep neural networks, gradient-boosted trees, random forests: {Statistical} arbitrage on the {S\&P} 500},
   journal = {European Journal of Operational Research},
-  publisher = {Elsevier BV},
-  author = {Krauss, Christopher and Do, Xuan Anh and Huck, Nicolas},
-  year = {2017},
-  pages = {689–702} 
+  volume  = {259},
+  number  = {2},
+  pages   = {689--702},
+  year    = {2017},
+  doi     = {10.1016/j.ejor.2016.10.031}
 }
 
 @article{leitch1991economic,
-  author = {Leitch, Gordon and Tanner, J. Ernest},
-  title = {Economic Forecast Evaluation: Profits Versus the Conventional Error Measures},
+  author  = {Leitch, Gordon and Tanner, J. Ernest},
+  title   = {Economic forecast evaluation: {Profits} versus the conventional error measures},
   journal = {The American Economic Review},
-  volume = {81},
-  number = {3},
-  pages = {580--590},
-  year = {1991}
+  volume  = {81},
+  number  = {3},
+  pages   = {580--590},
+  year    = {1991}
 }
 
 @book{lopezdeprado2018advances,
-  author = {L{\'o}pez de Prado, Marcos},
-  title = {Advances in Financial Machine Learning},
+  author    = {López de Prado, Marcos},
+  title     = {Advances in financial machine learning},
   publisher = {John Wiley \& Sons},
-  address = {Hoboken, NJ},
-  year = {2018},
-  isbn = {978-1-119-48208-6}
+  year      = {2018},
+  isbn      = {978-1-119-48208-6}
+}
+
+@report{mckinsey2026state,
+  author      = {{McKinsey \& Company}},
+  title       = {The state of {AI} in 2026: {On} the road to {ROI}},
+  type        = {McKinsey Global Survey},
+  year        = {2026},
+  url         = {https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai}
+}
+
+@article{newey1987simple,
+  author  = {Newey, Whitney K. and West, Kenneth D.},
+  title   = {A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix},
+  journal = {Econometrica},
+  volume  = {55},
+  number  = {3},
+  pages   = {703--708},
+  year    = {1987},
+  doi     = {10.2307/1913610}
 }
 
 @article{novymarx2016taxonomy,
-  title = {A Taxonomy of Anomalies and Their Trading Costs},
-  volume = {29},
-  issn = {1465-7368},
-  doi = {10.1093/rfs/hhv063},
-  number = {1},
-  journal = {Review of Financial Studies},
-  publisher = {Oxford University Press (OUP)},
-  author = {Novy-Marx, Robert and Velikov, Mihail},
-  year = {2015},
-  pages = {104–147} 
+  author  = {Novy-Marx, Robert and Velikov, Mihail},
+  title   = {A taxonomy of anomalies and their trading costs},
+  journal = {The Review of Financial Studies},
+  volume  = {29},
+  number  = {1},
+  pages   = {104--147},
+  year    = {2016},
+  doi     = {10.1093/rfs/hhv063}
 }
 
 @article{sharpe1994sharpe,
-  title = {The Sharpe Ratio},
-  volume = {21},
-  issn = {2168-8656},
-  doi = {10.3905/jpm.1994.409501},
-  number = {1},
+  author  = {Sharpe, William F.},
+  title   = {The {Sharpe} ratio},
   journal = {The Journal of Portfolio Management},
-  publisher = {With Intelligence LLC},
-  author = {Sharpe, William F.},
-  year = {1994},
-  pages = {49–58} 
+  volume  = {21},
+  number  = {1},
+  pages   = {49--58},
+  year    = {1994},
+  doi     = {10.3905/jpm.1994.409501}
 }
 
 @article{timmermann2004efficient,
-  title = {Efficient market hypothesis and forecasting},
-  volume = {20},
-  issn = {0169-2070},
-  doi = {10.1016/s0169-2070(03)00012-8},
-  number = {1},
+  author  = {Timmermann, Allan and Granger, Clive W. J.},
+  title   = {Efficient market hypothesis and forecasting},
   journal = {International Journal of Forecasting},
-  publisher = {Elsevier BV},
-  author = {Timmermann, Allan and Granger, Clive W.J.},
-  year = {2004},
-  pages = {15–27} 
+  volume  = {20},
+  number  = {1},
+  pages   = {15--27},
+  year    = {2004},
+  doi     = {10.1016/S0169-2070(03)00012-8}
 }
-
