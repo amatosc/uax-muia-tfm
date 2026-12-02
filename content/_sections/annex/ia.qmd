@@ -1,0 +1,17 @@
+```{=latex}
+\clearpage
+```
+
+## Anexo C. Declaración de uso de inteligencia artificial {.unnumbered}
+
+Como exige el protocolo de la universidad para el TFM, declaro las herramientas de IA que he usado en este trabajo, con su versión, su finalidad y la fase en que las he empleado.
+
+| Herramienta | Versión | Finalidad | Fase |
+|---|---|---|---|
+| GitHub Copilot | Autocompletado en Visual Studio Code | Autocompletado de código | Programación de los notebooks y de la biblioteca común |
+| Claude | Modelos Sonnet / Opus, versiones 4.x a 5.5 | Apoyo en la programación y documentación del código | Implementación de los experimentos |
+| Claude | Ídem | Búsqueda y verificación de fuentes | Revisión de la literatura y verificación de la bibliografía |
+| Claude | Ídem | Revisión de la coherencia entre la prosa, las salidas de los notebooks y las referencias cruzadas | Revisión de la memoria |
+| Claude | Ídem | Corrección gramatical y de estilo | Revisión final de la memoria |
+
+**Declaración de autoría y responsabilidad.** Declaro que este trabajo es original e inédito, y que son míos el planteamiento, las decisiones de diseño, el análisis e interpretación de los resultados y las conclusiones. He usado las herramientas anteriores solo como apoyo, en las funciones indicadas. He revisado todo lo que han producido y asumo la responsabilidad íntegra del contenido.
