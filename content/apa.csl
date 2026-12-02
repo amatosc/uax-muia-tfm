@@ -71,6 +71,7 @@
   <locale xml:lang="es">
     <terms>
       <term name="from">de</term>
+      <term name="page-range-delimiter">–</term>
     </terms>
   </locale>
   <locale xml:lang="fr">
