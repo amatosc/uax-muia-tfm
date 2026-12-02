@@ -99,11 +99,11 @@ Con 17 configuraciones, sin embargo, el IC de la τ es amplio, de −0,48 a 0,28
 
 {{< embed ../experiments/09_analysis.ipynb#tbl-ana-dsr >}}
 
-Ninguna configuración alcanza el Sharpe que cabría esperar por azar. Con 17 configuraciones sin capacidad predictiva, el máximo Sharpe neto esperable es de 0,47 anual, y la mejor, L0, se queda en 0,44 (@tbl-ana-dsr). Su DSR es de 0,436, de modo que no puede descartarse que su Sharpe sea simplemente el de la mejor de 17 configuraciones sin capacidad predictiva. Los DSR de las demás no pasan de 0,065.
+Ninguna configuración supera el umbral del DSR. Ese umbral, el máximo Sharpe neto esperado por azar entre 17 configuraciones sin capacidad predictiva, es de 0,47 anual, y la mejor, L0, se queda en 0,44 (@tbl-ana-dsr). Su DSR es de 0,436, y los de las demás no pasan de 0,065. El umbral, sin embargo, se apoya en dos supuestos que aquí no se cumplen. Sale de la varianza de los Sharpe entre configuraciones, y esa dispersión se debe sobre todo a que cada una compra en una proporción distinta (@tbl-eva-senales), no al azar. Además, el DSR contrasta frente a un Sharpe nulo, y una estrategia que compra casi siempre en un mercado alcista logra un Sharpe positivo sin predecir nada. Por eso, no superar el umbral no equivale a no distinguirse del azar. La falta de capacidad predictiva la sostienen, en cambio, el AUC-ROC cercano a 0,5 (@sec-res-clasificacion) y la comparación con la referencia de mercado (@sec-res-robustez).
 
 {{< embed ../experiments/09_analysis.ipynb#fig-ana-pbo >}}
 
-La PBO es nula: en las 12.870 particiones, la configuración elegida en una mitad queda por encima de la mediana en la otra, y en la mayoría es también la mejor (@fig-ana-pbo). Este resultado, sin embargo, no indica capacidad de predicción. La PBO mide si la elección de la mejor configuración se sostiene fuera de la mitad en la que se hace, y aquí se sostiene porque el orden de las configuraciones es estable entre mitades. Aun así, la mejor configuración, L0, no supera ni el Sharpe esperado por azar ni a la referencia de mercado.
+La PBO es nula: en las 12.870 particiones, la configuración elegida en una mitad queda por encima de la mediana en la otra, y en la mayoría es también la mejor (@fig-ana-pbo). Este resultado, sin embargo, no indica capacidad de predicción. La PBO mide si la elección de la mejor configuración se sostiene fuera de la mitad en la que se hace, y aquí se sostiene porque el orden de las configuraciones es estable entre mitades. Aun así, la mejor configuración, L0, no supera ni el umbral del DSR ni a la referencia de mercado.
 
 ## Robustez de los resultados {#sec-res-robustez}
 
