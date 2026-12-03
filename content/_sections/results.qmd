@@ -4,7 +4,7 @@ Este capítulo presenta y analiza los resultados de las 17 configuraciones en lo
 
 ## Desarrollo del experimento {#sec-res-desarrollo}
 
-El experimento se ha ejecutado completo, con el protocolo de la @sec-met-analisis: los 31 periodos, las tres semillas y los once entrenamientos distintos, siete de la LSTM y cuatro del modelo de control. Los periodos de prueba forman una única serie de 7.706 sesiones, del 3 de enero de 1996 al 18 de agosto de 2026, con 2.590.158 observaciones de valor y sesión (@tbl-exp-lstm-periodos, en el anexo B).
+El experimento se ha ejecutado completo, con el protocolo de la @sec-met-analisis: los 31 periodos, las tres semillas y los once entrenamientos distintos, siete de la LSTM y cuatro del modelo de control. Los periodos de prueba forman una única serie de 7.706 sesiones, del 3 de enero de 1996 al 18 de agosto de 2026, con 2.590.158 observaciones de valor y sesión (@tbl-exp-lstm-periodos, en el anexo C).
 
 {{< embed ../experiments/07_experiment_lstm.ipynb#tbl-exp-lstm-entrenamientos >}}
 
@@ -52,7 +52,7 @@ El resultado depende mucho del nivel de costes (@tbl-eva-sensibilidad). Con un c
 
 {{< embed ../experiments/08_evaluation.ipynb#fig-eva-periodos >}}
 
-Ninguna configuración gana en todos los periodos de prueba (@fig-eva-periodos); la más regular, L0, gana en 23 de los 31 (tablas [-@tbl-eva-periodos-lstm] y [-@tbl-eva-periodos-control], en el anexo B). Hay además periodos desfavorables para todas: en los que empiezan en diciembre de 2007, noviembre de 2009 y octubre de 2021, las 17 configuraciones pierden. El que más las separa es el periodo que empieza en octubre de 2020, en el que solo ganan cuatro: L0 y G0, con un Sharpe neto de 2,93 y 2,02, L3a − pérdida ponderada (1,03) y L1 (0,51). Las demás pierden, y L3b − triple barrera llega a −9,87.
+Ninguna configuración gana en todos los periodos de prueba (@fig-eva-periodos); la más regular, L0, gana en 23 de los 31 (tablas [-@tbl-eva-periodos-lstm] y [-@tbl-eva-periodos-control], en el anexo C). Hay además periodos desfavorables para todas: en los que empiezan en diciembre de 2007, noviembre de 2009 y octubre de 2021, las 17 configuraciones pierden. El que más las separa es el periodo que empieza en octubre de 2020, en el que solo ganan cuatro: L0 y G0, con un Sharpe neto de 2,93 y 2,02, L3a − pérdida ponderada (1,03) y L1 (0,51). Las demás pierden, y L3b − triple barrera llega a −9,87.
 
 {{< embed ../experiments/08_evaluation.ipynb#tbl-eva-regimenes >}}
 
@@ -113,7 +113,7 @@ Esta sección comprueba si los resultados se mantienen en tres aspectos que los 
 
 Todas las configuraciones rinden menos que la referencia de mercado (@tbl-ana-referencia). Las diferencias van de −7,02 puntos porcentuales al año en L0 a −19,55 en G3, y las 17 son significativas tras la corrección de Holm y se confirman con las semillas y los regímenes. Como la referencia tiene invertido todo el capital, buena parte de estas diferencias se debe a la exposición: L0, la configuración con mayor posición neta, es también la más cercana a la referencia.
 
-Para comprobar que las conclusiones no se deben a los primeros periodos, en los que faltan más miembros del índice (@tbl-eda-cobertura), los contrastes se repiten solo con los periodos de prueba desde 2011 (@tbl-ana-robustez-contrastes, en el anexo B). Las conclusiones no cambian: los cinco contrastes confirmados en la muestra completa, los de H1, H2 y el criterio de éxito, siguen confirmados y con el mismo signo, y ninguno de los demás pasa a ser significativo. Lo que sí cambia es el tamaño de las diferencias: la triple barrera resta a la línea base 15,89 puntos de rentabilidad al año, frente a 8,88 en la muestra completa.
+Para comprobar que las conclusiones no se deben a los primeros periodos, en los que faltan más miembros del índice (@tbl-eda-cobertura), los contrastes se repiten solo con los periodos de prueba desde 2011 (@tbl-ana-robustez-contrastes, en el anexo C). Las conclusiones no cambian: los cinco contrastes confirmados en la muestra completa, los de H1, H2 y el criterio de éxito, siguen confirmados y con el mismo signo, y ninguno de los demás pasa a ser significativo. Lo que sí cambia es el tamaño de las diferencias: la triple barrera resta a la línea base 15,89 puntos de rentabilidad al año, frente a 8,88 en la muestra completa.
 
 También cambian los resultados económicos de cada configuración (@tbl-ana-robustez-economica). En estos años, L0 gana un 14,2 % anual con un Sharpe neto de 0,86. La referencia gana un 14,4 % con el mismo Sharpe, de modo que L0 se comporta casi como ella, y su diferencia con la referencia deja de ser significativa. Las otras 16 configuraciones siguen por debajo de la referencia de forma significativa (@tbl-ana-robustez-referencia).
 

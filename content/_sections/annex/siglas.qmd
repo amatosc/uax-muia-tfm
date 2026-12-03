@@ -1,4 +1,8 @@
-## Anexo A. Siglas {.unnumbered}
+```{=latex}
+\clearpage
+```
+
+## Anexo B. Siglas {.unnumbered}
 
 - **ML**: Machine Learning
 - **DL**: Deep Learning

@@ -85,7 +85,10 @@ La presentación de la defensa se genera aparte, en `content/presentation/.rende
 cd content/presentation
 quarto preview presentation.qmd               # revealjs en el navegador, se recarga al guardar
 sh export-pdf.sh                              # PDF con el mismo diseño que la web (necesita Chrome)
+sh publish-web.sh                             # versión web, copiada a www/index.html
 ```
+
+La versión web se publica en <https://amatosc.github.io/uax-muia-tfm/>: al llegar a `main` un cambio en `www/`, el workflow `.github/workflows/pages.yml` sube esa carpeta a GitHub Pages tal cual (en Settings › Pages, la fuente debe ser «GitHub Actions»).
 
 ### macOS: OpenMP de PyTorch y XGBoost
 

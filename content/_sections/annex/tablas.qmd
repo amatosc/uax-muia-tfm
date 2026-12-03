@@ -2,15 +2,15 @@
 \clearpage
 ```
 
-## Anexo B. Tablas y figuras complementarias {.unnumbered}
+## Anexo C. Tablas y figuras complementarias {.unnumbered}
 
 ```{=latex}
 \setcounter{table}{0}
-\renewcommand{\thetable}{B.\arabic{table}}
-\renewcommand{\theHtable}{B.\arabic{table}}
+\renewcommand{\thetable}{C.\arabic{table}}
+\renewcommand{\theHtable}{C.\arabic{table}}
 \setcounter{figure}{0}
-\renewcommand{\thefigure}{B.\arabic{figure}}
-\renewcommand{\theHfigure}{B.\arabic{figure}}
+\renewcommand{\thefigure}{C.\arabic{figure}}
+\renewcommand{\theHfigure}{C.\arabic{figure}}
 ```
 
 Este anexo recoge tablas y figuras que completan las del cuerpo del trabajo, pero que no son necesarias para seguirlo.

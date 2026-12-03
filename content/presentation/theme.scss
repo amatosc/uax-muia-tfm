@@ -214,9 +214,10 @@ html:not(.reveal-print) .reveal:has(section.end.present) .slide-number { display
   border-radius: 999px;
   background: $fir;
 }
-.reveal section.end h2 { @include display; font-size: 3.4em; line-height: 0.95; margin: 3.2em 0 0.3em; }
+.reveal section.end h2 { @include display; font-size: 3.4em; line-height: 0.95; margin: 2.6em 0 0.3em; }
 .reveal section.end p { color: $ink-muted; font-size: 0.75em; }
 .reveal section.end .repo-label { @include label; display: block; font-size: 0.6em; margin: 2.2em 0 0.4em; }
+.reveal section.end .repo-label.next { margin-top: 1.2em; }
 .reveal section.end .repo { color: $fir; font-weight: 500; font-size: 1.15em; text-decoration: underline; text-underline-offset: 0.2em; }
 
 // ── Tarjetas con icono, en columnas iguales: papel 200, sin borde ni sombra ─────────────────────────────────────────
