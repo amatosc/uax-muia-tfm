@@ -2,7 +2,7 @@
 \clearpage
 ```
 
-## Anexo C. Declaración de uso de inteligencia artificial {.unnumbered}
+## Anexo D. Declaración de uso de inteligencia artificial {.unnumbered}
 
 Como exige el protocolo de la universidad para el TFM, declaro las herramientas de IA que he usado en este trabajo, con su versión, su finalidad y la fase en que las he empleado.
 

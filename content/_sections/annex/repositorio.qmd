@@ -1,0 +1,7 @@
+## Anexo A. Repositorio del trabajo {.unnumbered}
+
+El código, los datos y los resultados de este trabajo están en un repositorio público de GitHub:
+
+<https://github.com/amatosc/uax-muia-tfm>
+
+El repositorio contiene los notebooks de los experimentos y la biblioteca común que usan, los datos de precios y de composición del índice, las salidas guardadas de cada ejecución y las fuentes de esta memoria y de la presentación. Su fichero `README.md` describe la estructura, las dependencias y el orden en que se ejecutan los notebooks para reproducir los resultados.

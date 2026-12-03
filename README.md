@@ -15,7 +15,7 @@ La investigación en predicción de tendencias de mercado con *Machine Learning*
 
 Los datos son los valores del S&P 500 según su composición histórica, para reducir el sesgo de supervivencia, con periodos de prueba de 1996 a 2026. Diecisiete configuraciones se evalúan en 31 periodos anuales con tres semillas, en clasificación y en rentabilidad neta de un coste del 0,5 % por transacción, y las diferencias se contrastan con el test de Diebold-Mariano y la corrección de Holm. Ningún componente mejora a la línea base: con estas entradas y costes, los resultados apuntan a la información que recibe el modelo y a cómo se convierten sus predicciones en operaciones.
 
-Este repositorio contiene el código de los experimentos y la memoria del trabajo, escrita con Quarto.
+Este repositorio contiene el código de los experimentos, la memoria del trabajo y la presentación de la defensa, escritas con Quarto. La presentación también se publica en formato web: <https://amatosc.github.io/uax-muia-tfm/>.
 
 ## Dependencias
 
@@ -51,17 +51,19 @@ Los notebooks están en `experiments/`, se ejecutan desde esa carpeta y van nume
 ## Estructura
 
 - `content`: prosa del trabajo, un proyecto de Quarto. El formato del PDF está en `_quarto.yml`, y la maqueta de la plantilla de la UAX, en `_partials/before-body.tex` y `_tex/uax.tex`.
-  - `presentation`: diapositivas de la defensa, un proyecto de Quarto aparte: `presentation.qmd` se renderiza en revealjs y `export-pdf.sh` lo exporta a PDF con el mismo diseño. Las figuras se incrustan de los notebooks, como en el PDF de la memoria; `slides.lua` dibuja antetítulos e iconos, `theme.scss` aplica el sistema de diseño «Alex» y `print.html` ajusta la exportación a PDF.
+  - `presentation`: diapositivas de la defensa, un proyecto de Quarto aparte: `presentation.qmd` se renderiza en revealjs, `export-pdf.sh` lo exporta a PDF con el mismo diseño y `publish-web.sh` copia el HTML a `www/`. Las figuras se incrustan de los notebooks, como en el PDF de la memoria; `slides.lua` dibuja antetítulos e iconos, `theme.scss` aplica el sistema de diseño «Alex» y `print.html` ajusta la exportación a PDF.
 - `experiments`: todo el código.
   - Notebooks `00_*` a `09_*`: ver [Orden de ejecución](#orden-de-ejecución-de-los-notebooks).
   - `config/settings.toml`: decisiones de diseño cerradas y comunes a todos los notebooks. El resto de `config/` se genera y no se edita a mano: `universe.json`, `sample.json`, `tuning_lstm.json` y `tuning_xgboost.json`.
-  - `lib/`: código común a varios notebooks (datos, periodos, etiquetas, variables, *backtest*, modelos e informes).
+  - `lib/`: código común a varios notebooks (datos, periodos, etiquetas, variables, datos de cada periodo del experimento, *backtest*, modelos e informes).
   - `tests/`: pruebas de `lib/` con series sintéticas.
   - `results/`: entrenamientos y evaluación guardados por los notebooks (generado, ignorado por git).
   - `runpod/run.sh`: ejecución remota en RunPod (ver abajo).
 - `data`: `raw` (histórico diario de cada ticker, lo actualiza `00_universe`) e `index` (S&P 500, para clasificar los regímenes de mercado).
 - `assets`: logo de la UAX y letra Roboto de las figuras.
-- `artefacts` y `research`: documentos de referencia y artículos (carpetas locales, excluidas del control de versiones).
+- `www`: versión web de la presentación (`index.html`, generado con `publish-web.sh`), la carpeta que se publica en GitHub Pages.
+- `.github`: el workflow `pages.yml`, que publica `www/` en GitHub Pages, y la configuración de Dependabot para las acciones.
+- `artefacts` y `research`: documentos de referencia y artículos (carpetas locales, excluidas del control de versiones salvo los PDF finales de la memoria y la presentación, en `artefacts`).
 - `.claude`: configuración de Claude Code y la skill `tfm-language` (estilo y siglas).
 
 ## Reproducción
@@ -72,7 +74,7 @@ Con las [dependencias](#dependencias) instaladas:
 # Crear el entorno virtual (.venv) con las dependencias fijadas
 uv sync
 
-# Renderizar el PDF en content/.render/index.pdf
+# Renderizar el PDF en content/.render/AlejandroMatosCaballero.pdf
 cd content
 quarto render
 ```
@@ -85,7 +87,10 @@ La presentación de la defensa se genera aparte, en `content/presentation/.rende
 cd content/presentation
 quarto preview presentation.qmd               # revealjs en el navegador, se recarga al guardar
 sh export-pdf.sh                              # PDF con el mismo diseño que la web (necesita Chrome)
+sh publish-web.sh                             # versión web, copiada a www/index.html
 ```
+
+La versión web se publica en <https://amatosc.github.io/uax-muia-tfm/>: al llegar a `main` un cambio en `www/`, el workflow `.github/workflows/pages.yml` sube esa carpeta a GitHub Pages tal cual (en Settings › Pages, la fuente debe ser «GitHub Actions»).
 
 ### macOS: OpenMP de PyTorch y XGBoost
 
