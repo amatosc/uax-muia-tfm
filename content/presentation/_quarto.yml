@@ -1,6 +1,6 @@
 # Presentación de la defensa: proyecto propio, separado del manuscript de content/ (que solo renderiza index.qmd).
 # Para iterar: `quarto preview presentation.qmd` (revealjs, en el navegador).
-# Versión final: `quarto render presentation.qmd --to pptx`.
+# PDF con el mismo diseño: `sh export-pdf.sh` (tras renderizar en revealjs).
 # Versión web (GitHub Pages, carpeta www/): `sh publish-web.sh`.
 project:
   output-dir: .render
