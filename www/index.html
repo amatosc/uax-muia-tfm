@@ -1202,8 +1202,13 @@ Alejandro Matos Caballero
 </div>
 </div>
 <aside class="notes">
-<p>Predecir tendencias de mercado no es solo elegir un modelo, porque plantea al menos cuatro problemas, y este trabajo aborda tres de ellos con un estudio de ablación. Parte de una red <em>Long Short-Term Memory</em> (LSTM) sencilla, la línea base, y le añade una solución por problema, primero sola y después combinada con las demás.</p>
-<p>El resultado es negativo: ningún componente mejora la línea base, porque ningún modelo predice la dirección de forma apreciable, y lo que gana cada uno depende, sobre todo, de cuánto compra en una muestra alcista. Con estas entradas y estos costes, por tanto, el margen no está en estos componentes, sino en la información que recibe el modelo y en cómo se usan sus predicciones.</p>
+<ul>
+<li>Es el trabajo entero en una diapositiva; el resto lo desarrolla.</li>
+<li>Problema: la investigación se ha centrado en el modelo; aquí, el modelo se fija y se estudia lo demás.</li>
+<li>Propuesta: es un estudio de ablación sobre una red <em>Long Short-Term Memory</em> (LSTM); el modelo de control es XGBoost.</li>
+<li>Resultado: es negativo, y lo adelanto desde el principio.</li>
+<li>Conclusión: vale para estas entradas y estos costes, no para cualquier planteamiento.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1225,7 +1230,9 @@ display:block!important;
 <li>Conclusiones</li>
 </ol>
 <aside class="notes">
-<p>La presentación sigue el orden del trabajo.</p>
+<ul>
+<li>Sigue el orden de la memoria.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1272,8 +1279,12 @@ display:block!important;
 <p>Con tan poca señal, lo decisivo no es tanto la capacidad del modelo como qué se le pide predecir y cómo se usan sus predicciones.</p>
 </div>
 <aside class="notes">
-<p>El trabajo nace de mi interés por los mercados como inversor particular, y el problema tiene una ventaja poco habitual en inteligencia artificial: el resultado se mide en dinero. Por eso cada modelo se evalúa por lo que ganaría después de costes.</p>
-<p>A la vez, es un problema difícil: las series no son estacionarias, apenas tienen señal y, al probar muchas configuraciones, alguna puede parecer buena solo por azar. Con tan poca señal, lo decisivo no es tanto el modelo como qué se le pide predecir y cómo se usan sus predicciones.</p>
+<ul>
+<li>Origen: mi interés por los mercados como inversor particular.</li>
+<li>Rendimiento económico: una ventaja poco habitual en inteligencia artificial, porque el resultado se mide en dinero; por eso cada modelo se evalúa neto de costes.</li>
+<li>Muy poca señal: lo que parece predecir dentro de la muestra suele fallar fuera de ella.</li>
+<li><em>Backtest overfitting</em>: por eso el protocolo de evaluación es exigente y corrige por selección.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1321,8 +1332,13 @@ display:block!important;
 <p><strong>Criterio de éxito:</strong> tras costes, el modelo completo (con los tres componentes) rinde significativamente mejor que la línea base, y la mejora se reproduce en un modelo de control. En cualquier caso, la ablación mide cada componente.</p>
 </div>
 <aside class="notes">
-<p>Sin embargo, la investigación se ha centrado sobre todo en proponer modelos más capaces, cuando, además del modelo, hay al menos cuatro problemas. Cada uno tiene soluciones propuestas, pero estudiadas por separado, de modo que no se sabe si al combinarlas se suman, se solapan o se estorban.</p>
-<p>Por eso el trabajo fija el modelo, una LSTM, y le añade las soluciones de los tres primeros problemas; el cuarto era opcional. El criterio de éxito se fijó de antemano: el modelo completo debe rendir significativamente mejor que la línea base después de costes, y la mejora debe repetirse en un modelo de control de otra familia, XGBoost. Se cumpla o no, la ablación mide lo que aporta cada componente.</p>
+<ul>
+<li>El hueco: cada solución se ha estudiado por separado, de modo que no se sabe si al combinarlas se suman, se solapan o se estorban.</li>
+<li>Por eso se fija el modelo, una LSTM, y se cambia lo demás.</li>
+<li>Problema 4: era un objetivo opcional y queda como trabajo futuro.</li>
+<li>Criterio de éxito: se fijó de antemano, antes de ver las pruebas; el modelo de control es XGBoost.</li>
+<li>Se cumpla o no, la ablación mide cada componente: el estudio informa en cualquier caso.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1372,10 +1388,13 @@ display:block!important;
 <p>Las dos primeras restan peso a los movimientos pequeños: se esperaba que se solaparan.</p>
 </div>
 <aside class="notes">
-<p>El primer componente cambia lo que se predice. Con el signo de la rentabilidad, una subida de unas décimas cuenta igual que una amplia. La triple barrera añade la clase lateral, de modo que solo cuenta como subida o bajada un movimiento que compensaría el coste de operar.</p>
-<p>El segundo cambia cómo se penalizan los errores. Con la entropía cruzada todos pesan igual; la pérdida ponderada da más peso a los movimientos grandes, que son los que importan en dinero.</p>
-<p>El tercero decide cuándo operar: el modelo se queda con el 70 % de sus predicciones más seguras, con un umbral posterior o con <em>SelectiveNet</em>, que aprende a abstenerse durante el entrenamiento.</p>
-<p>Como la triple barrera y la pérdida ponderada actúan sobre el mismo ruido, se esperaba que se solaparan.</p>
+<ul>
+<li>Triple barrera: con el signo, una subida de unas décimas cuenta igual que una amplia, aunque no cubra el coste de operar; la clase lateral la aparta.</li>
+<li>Pérdida ponderada: con la entropía cruzada, todos los errores pesan igual; aquí pesan más los que importan en dinero.</li>
+<li>Abstención: el umbral se aplica después de entrenar, mientras que <em>SelectiveNet</em> aprende a abstenerse durante el entrenamiento.</li>
+<li>Solape esperado: las dos primeras actúan sobre el mismo ruido, los movimientos pequeños.</li>
+<li>El detalle de cada una está en la reserva, si preguntan.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1424,8 +1443,14 @@ Figura 1: Periodos de estudio, con letra mayor para la presentación de la defe
 </div>
 </div></div>
 <aside class="notes">
-<p>El universo son las 1.229 empresas que han pasado por el S&amp;P 500 desde 1996, no solo las actuales, para no trabajar únicamente con las que han sobrevivido: es el sesgo de supervivencia. De ellas, 621 tienen datos válidos.</p>
-<p>En cada uno de los 31 periodos anuales, el modelo se entrena con los tres años anteriores y se prueba en el siguiente. Como las etiquetas miran cinco sesiones hacia delante, se retiran las últimas del entrenamiento, que dependen de precios de la prueba: así se evita el <em>data leakage</em>. Por la misma razón, todas las decisiones se toman sin datos de prueba. La entrada son las últimas 240 rentabilidades diarias, como en Fischer y Krauss (2018), de quienes se toma la línea base.</p>
+<ul>
+<li>Universo: todas las empresas que han pasado por el índice, no solo las actuales, para no estudiar únicamente las que han sobrevivido.</li>
+<li>Figura, arriba: cada periodo se entrena con tres años y se prueba en el siguiente; avanza un año cada vez.</li>
+<li>Figura, abajo: en cada periodo entran los miembros del índice en la fecha de corte, lo que un inversor sabía ese día, y se mantienen en la prueba aunque salgan.</li>
+<li>Purga: la etiqueta mira cinco sesiones hacia delante, de modo que las últimas del entrenamiento dependen de precios de la prueba; retirarlas evita el <em>data leakage</em>.</li>
+<li>Por la misma razón, todas las decisiones de diseño se toman sin datos de prueba.</li>
+<li>Entrada: como en Fischer y Krauss (2018), de quienes se toma la línea base.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1492,9 +1517,15 @@ display:block!important;
 </div>
 <p><span class="small muted">651 entrenamientos de la LSTM · una diferencia solo se confirma con Diebold-Mariano y Holm, y si es estable entre semillas y regímenes</span></p>
 <aside class="notes">
-<p>Con esos datos se entrenan 17 configuraciones. La red es siempre la de Fischer y Krauss, para que las diferencias se deban a los componentes, y la escalera añade uno en cada peldaño hasta el modelo completo: L3a, con el umbral, y L3b, con <em>SelectiveNet</em>.</p>
-<p>Las ablaciones inversas retiran un solo componente del modelo completo. El diseño 2 × 2 cruza etiqueta y pérdida, para medir si sus efectos se suman. Y la escalera se repite con XGBoost, para ver si lo observado depende de la red.</p>
-<p>Cada configuración se mide en clasificación, con el coeficiente de correlación de Matthews (MCC), el acierto direccional y el área bajo la curva ROC (AUC-ROC), y en dinero, neto de costes, frente a una referencia simple: comprar todo el universo. Una diferencia solo se confirma si el contraste de Diebold-Mariano es significativo tras corregir por comparaciones múltiples y se mantiene entre semillas y regímenes.</p>
+<ul>
+<li>Red: siempre la de Fischer y Krauss, para que las diferencias se deban a los componentes.</li>
+<li>Escalera: cada peldaño añade un componente; L3a y L3b solo difieren en la vía de abstención.</li>
+<li>Ablaciones inversas y 2 × 2: lo que aporta cada componente dentro del modelo completo y si los efectos de etiqueta y pérdida se suman.</li>
+<li>XGBoost: comprueba si lo observado depende de la red.</li>
+<li>Siglas, al leerlas: MCC, coeficiente de correlación de Matthews; AUC-ROC, área bajo la curva ROC.</li>
+<li>Referencia: separa lo que se gana por predecir de lo que se gana solo por estar invertido.</li>
+<li>Diebold-Mariano compara dos configuraciones día a día; Holm corrige por hacer muchos contrastes.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1560,8 +1591,12 @@ display:block!important;
 <p>En una muestra alcista, dejar de comprar cuesta rentabilidad.</p>
 </div>
 <aside class="notes">
-<p>Paso a los resultados, empezando por la triple barrera. Se esperaba que mejorara a la línea base, pero la empeora: la rentabilidad anual baja del 6,2 % al −1,7 %, una diferencia confirmada, y la mejora del acierto direccional no es significativa.</p>
-<p>La tabla explica por qué. El modelo predice la clase lateral en dos de cada tres observaciones, y como la clase lateral no opera, solo compra en el 30 % de los casos, frente al 92 % de la línea base. En una muestra alcista, dejar de comprar cuesta rentabilidad, y esta idea, que el resultado depende sobre todo de cuánto compra el modelo, aparece en todos los resultados.</p>
+<ul>
+<li>Hipótesis: al apartar los movimientos que no cubren el coste, debía mejorar.</li>
+<li>Tabla: la clave es la columna «lateral»; esa clase no opera, de modo que el modelo deja de comprar.</li>
+<li>Por qué cuesta: la muestra es alcista, y quien no compra se pierde la subida.</li>
+<li>Esta idea, que el resultado depende sobre todo de cuánto compra el modelo, vuelve en todos los resultados.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1631,9 +1666,12 @@ display:block!important;
 </table>
 <p><span class="small muted">Rentabilidad anual, neta de costes. La interacción entre las dos es significativa tras la corrección de Holm.</span></p>
 <aside class="notes">
-<p>Al añadir la pérdida ponderada, se esperaba que se solapara con la triple barrera, porque las dos restan peso a los movimientos pequeños. No se solapan: se compensan.</p>
-<p>La clave está en la columna de la clase lateral. Como la pérdida ponderada resta peso a las observaciones laterales, el modelo con triple barrera deja casi de predecir esa clase, que pasa del 67,6 % de las predicciones al 0,6 %, y al dejar de predecirla vuelve a comprar, en el 79 % de las observaciones. Es decir, las dos mueven la posición neta en sentidos opuestos: la triple barrera reduce las compras y la pérdida ponderada las recupera.</p>
-<p>De ahí que, con la pérdida ponderada, la triple barrera reste mucho menos: la rentabilidad baja del 1,9 % al −1,0 %, en lugar de bajar del 6,2 % al −1,7 %. La diferencia entre lo que resta en un caso y en el otro es la interacción, y es significativa, aunque ninguna combinación llega a la línea base.</p>
+<ul>
+<li>Tabla, columna «lateral»: la pérdida ponderada resta peso a las observaciones laterales, de movimientos pequeños, y el modelo casi deja de predecirlas.</li>
+<li>Al dejar de predecir «lateral», vuelve a comprar: la triple barrera reduce las compras y la pérdida ponderada las recupera.</li>
+<li>Interacción: sin pesos, la triple barrera resta casi 8 puntos (6,2 → −1,7); con pesos, unos 3 (1,9 → −1,0). Esa diferencia es significativa.</li>
+<li>Aun así, ninguna combinación llega a la línea base.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1685,9 +1723,13 @@ Figura 2: Capital acumulado con la rentabilidad neta, en escala logarítmica, c
 </div>
 </div></div>
 <aside class="notes">
-<p>Todo esto tiene una explicación común: ningún modelo predice la dirección de forma apreciable, porque su AUC-ROC está entre 0,495 y 0,509, y 0,5 es el azar. Si ninguno predice, lo que los distingue es su posición neta, es decir, cuánto compran más de lo que venden, y en una muestra alcista comprar casi siempre es lo que más rinde.</p>
-<p>La línea base compra el 92,4 % de las observaciones, de modo que se comporta casi como la referencia. En la figura, va con las demás hasta 2012 y, desde entonces, crece casi al ritmo de la referencia, la curva gris de arriba, aunque en el conjunto de la muestra rinde mucho menos que ella.</p>
-<p>La triple barrera sin pesos, en cambio, reduce la posición neta y hace que los valores entren y salgan del mercado con más frecuencia, lo que aumenta los costes. Esa es la causa común: la triple barrera empeora porque deja de comprar, y la pérdida ponderada la compensa porque recupera las compras.</p>
+<ul>
+<li>Sin señal, lo que distingue a los modelos es su posición neta: cuánto compran más de lo que venden.</li>
+<li>En una muestra alcista, comprar casi siempre es lo que más rinde.</li>
+<li>Figura: la curva gris de arriba es la referencia; L0 va con las demás hasta 2012 y, desde entonces, crece casi a su ritmo, aunque en el conjunto rinde mucho menos.</li>
+<li>Triple barrera sin pesos: reduce la posición neta y hace que los valores entren y salgan más del mercado, lo que aumenta los costes.</li>
+<li>Causa común de las dos diapositivas anteriores: la triple barrera empeora porque deja de comprar, y la pérdida ponderada la compensa porque recupera las compras.</li>
+</ul>
 <p><strong>Si preguntan</strong></p>
 <ul>
 <li>¿Qué muestra la figura? El capital acumulado, en escala logarítmica: la referencia lo multiplica por unas 45 y L0, por unas 6.</li>
@@ -1744,8 +1786,12 @@ Figura 3: H6: MCC y ratio de Sharpe neto de cada configuración, con letra mayo
 </div>
 </div></div>
 <aside class="notes">
-<p>¿Y clasificar mejor lleva a ganar más? Cada punto es una configuración: cuanto más a la derecha, mejor clasifica, y cuanto más arriba, más gana. Si clasificar bien diera dinero, los puntos subirían hacia la derecha; sin embargo, el orden por MCC y el orden por Sharpe casi no se parecen.</p>
-<p>Los extremos explican por qué. A la derecha están las configuraciones con la triple barrera sin pesos, que tienen una señal débil pero operan mucho en proporción a lo que invierten, por lo que ganan con un coste del 0,25 % y pierden con el 0,5 % supuesto. Arriba están la línea base y la variante con solo la pérdida ponderada, que apenas clasifican mejor que el azar, pero compran en la mayoría de las observaciones. Elegir el modelo por cómo clasifica habría llevado, por tanto, a configuraciones que pierden dinero.</p>
+<ul>
+<li>τ de Kendall: compara los dos órdenes; un valor cercano a 0 indica que no se parecen.</li>
+<li>Derecha: con la triple barrera sin pesos, la señal es débil, pero operan mucho en proporción a lo que invierten; por eso el coste decide si ganan.</li>
+<li>Arriba: la línea base y la variante con solo la pérdida ponderada apenas superan el azar, pero compran en la mayoría de las observaciones.</li>
+<li>De ahí que se evalúe en dinero, neto de costes, y no solo en clasificación.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1784,9 +1830,14 @@ display:block!important;
 <p>Las diferencias confirmadas son estables, pero ninguna es una mejora sobre la línea base.</p>
 </div>
 <aside class="notes">
-<p>Queda el tercer componente. La abstención apenas reduce el riesgo del modelo completo: su error baja del 68 % al 64 %, aun operando en el 10 % de los casos, porque cuando el modelo está más seguro acierta casi igual que cuando duda. En dinero, empeora el resultado por la misma causa de antes: compra menos y, al entrar y salir más del mercado, paga más costes. Entre las dos vías no hay diferencias significativas, así que basta el umbral, que es más sencillo.</p>
-<p>Con esto, el criterio de éxito no se cumple, ni en la LSTM ni en el control. Lo que sí se reproduce es el patrón: 13 de los 14 efectos tienen el mismo signo en las dos familias, de modo que lo observado depende del planteamiento, y no de la red.</p>
-<p>Por último, estas diferencias son fiables: cinco de los 13 contrastes son significativos, ninguno a favor de un componente, y son estables entre semillas, en cuatro de los cinco regímenes y en las dos comprobaciones. Y el Sharpe de la línea base no supera el máximo esperable por azar.</p>
+<ul>
+<li>Abstención: el error apenas baja porque, cuando el modelo está más seguro, acierta casi igual que cuando duda; no hay predicciones mejores que elegir.</li>
+<li>En dinero empeora por la causa de antes: compra menos y entra y sale más del mercado, lo que aumenta los costes. Basta el umbral, que es más sencillo.</li>
+<li>Criterio de éxito: no se cumple en ninguna familia, aunque el patrón sí se reproduce, de modo que lo observado depende del planteamiento y no de la red.</li>
+<li>Robustez: ninguno de los cinco contrastes significativos es a favor de un componente. El régimen que falla es el bajista, porque comprar más gana cuando el mercado sube y pierde cuando cae.</li>
+<li>Ni la mejor configuración, la línea base, supera lo que daría la mejor de 17 sin capacidad predictiva.</li>
+<li>El detalle de cada tarjeta está en la reserva.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1832,8 +1883,12 @@ display:block!important;
 <p><span class="small muted"><strong>Limitaciones:</strong> solo rentabilidades pasadas · un mercado, una frecuencia y un horizonte · coste fijo del 0,5 % · sesgo de supervivencia residual.<br>
 <strong>Trabajo futuro:</strong> adaptación al régimen · decidir según el coste (histéresis) · entradas más informativas.</span></p>
 <aside class="notes">
-<p>Ningún componente mejora la línea base, en ninguna de las dos familias: la triple barrera y la pérdida ponderada se compensan, y la abstención apenas reduce el riesgo. La razón de fondo es que ningún modelo predice la dirección de forma apreciable, y el resultado depende de cuánto compra cada uno en una muestra alcista.</p>
-<p>Esto se sabe gracias al protocolo: sin la referencia de mercado, la línea base parecería predecir, y sin costes, la triple barrera sin pesos parecería una mejora. No es el resultado que se esperaba, pero acota dónde buscar: en la información que recibe el modelo y en cómo se convierten sus predicciones en operaciones. Son, con la adaptación al régimen, las líneas de trabajo futuro.</p>
+<ul>
+<li>El veredicto vale para las dos familias, LSTM y XGBoost.</li>
+<li>Por qué se sabe: es el valor del protocolo, porque la referencia de mercado y los costes evitan dos conclusiones falsas.</li>
+<li>Dónde buscar: la histéresis aprovecharía la señal débil de la triple barrera sin pesos, que gana con la mitad del coste.</li>
+<li>Limitaciones: citarlas sin leerlas; la principal, que el modelo solo ve rentabilidades pasadas.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1852,7 +1907,10 @@ display:block!important;
 <p>Un modelo que casi siempre compra gana dinero en un mercado que sube, mientras que una señal que mejora la clasificación puede perderlo si obliga a operar más.</p>
 </blockquote>
 <aside class="notes">
-<p>Cierro con la idea que resume el trabajo: lo que más pesa en el resultado económico no es lo que el modelo predice, sino la tendencia alcista de la muestra y, después, los costes.</p>
+<ul>
+<li>Dejar que se lea; no repetirla.</li>
+<li>Lo que más pesa en el resultado económico no es lo que el modelo predice, sino la tendencia alcista de la muestra y, después, los costes.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1872,7 +1930,10 @@ display:block!important;
 <p><span><svg class="icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></svg><a href="https://github.com/amatosc/uax-muia-tfm">github.com/amatosc/uax-muia-tfm</a></span> <span><svg class="icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg><a href="https://amatosc.github.io/uax-muia-tfm/">amatosc.github.io/uax-muia-tfm</a></span> <span><svg class="icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2"></circle></svg><a href="https://www.linkedin.com/in/amatosc/">linkedin.com/in/amatosc</a></span></p>
 </div>
 <aside class="notes">
-<p>Gracias. Quedo a disposición del tribunal para las preguntas.</p>
+<ul>
+<li>Gracias; quedo a disposición del tribunal para las preguntas.</li>
+<li>Reserva, tras esta diapositiva: hipótesis, cada componente, protocolo, abstención, criterio de éxito, robustez, trabajo futuro y tablas. Vista general con la tecla O.</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -2389,7 +2450,7 @@ display:block!important;
 <h2><span class="kicker">Reserva</span>Búsqueda de hiperparámetros</h2>
 <div class="quarto-embed-nb-cell" data-notebook="/Users/alex/Library/Mobile Documents/com~apple~CloudDocs/education/universidad/UAX/MUIA/tfm.nosync/experiments/05_tuning_lstm.ipynb" data-notebook-title="Ajuste de hiperparámetros y de la cobertura de la abstención" data-notebook-cellid="cell-tbl-tun-lstm">
 <div class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:46:01.641968Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:46:01.641869Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:46:01.646732Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:46:01.646318Z&quot;}}" data-execution_count="8">
-<div id="tbl-tun-lstm" class="cell quarto-float quarto-figure quarto-figure-center" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:46:01.641968Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:46:01.641869Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:46:01.646732Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:46:01.646318Z&quot;}}" data-execution_count="8">
+<div id="tbl-tun-lstm" class="cell quarto-float quarto-figure quarto-figure-center" data-execution_count="8" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:46:01.641968Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:46:01.641869Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:46:01.646732Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:46:01.646318Z&quot;}}">
 <figure class="quarto-float quarto-float-tbl">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tun-lstm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Tabla 1: Malla de la LSTM: pérdida de validación (entropía cruzada) media entre semillas y su desviación típica, tasa de acierto, MCC, épocas entrenadas y mejor época (la que restaura la parada temprana) y minutos por entrenamiento, de mejor a peor pérdida. En negrita, la elegida.
@@ -2537,7 +2598,7 @@ display:block!important;
 <h2><span class="kicker">Reserva</span>Sensibilidad a los costes</h2>
 <div class="quarto-embed-nb-cell" data-notebook="/Users/alex/Library/Mobile Documents/com~apple~CloudDocs/education/universidad/UAX/MUIA/tfm.nosync/experiments/08_evaluation.ipynb" data-notebook-title="Evaluación: métricas de las configuraciones en las pruebas" data-notebook-cellid="cell-tbl-eva-sensibilidad">
 <div class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:53:54.727523Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:53:54.727456Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:53:54.731265Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:53:54.730873Z&quot;}}" data-execution_count="11">
-<div id="tbl-eva-sensibilidad" class="cell quarto-float quarto-figure quarto-figure-center" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:53:54.727523Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:53:54.727456Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:53:54.731265Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:53:54.730873Z&quot;}}" data-execution_count="11">
+<div id="tbl-eva-sensibilidad" class="cell quarto-float quarto-figure quarto-figure-center" data-execution_count="11" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:53:54.727523Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:53:54.727456Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:53:54.731265Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:53:54.730873Z&quot;}}">
 <figure class="quarto-float quarto-float-tbl">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eva-sensibilidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Tabla 2: Sensibilidad a los costes: ratio de Sharpe de la serie diaria media entre semillas con cada coste por transacción, en puntos básicos (0 es la rentabilidad bruta), con las mismas señales y la misma cobertura. La última fila es la referencia de mercado, con todas las observaciones compradas.
@@ -2722,7 +2783,7 @@ Tabla 2: Sensibilidad a los costes: ratio de Sharpe de la serie diaria media en
 <h2><span class="kicker">Reserva</span>Resultados por régimen de mercado</h2>
 <div class="quarto-embed-nb-cell" data-notebook="/Users/alex/Library/Mobile Documents/com~apple~CloudDocs/education/universidad/UAX/MUIA/tfm.nosync/experiments/08_evaluation.ipynb" data-notebook-title="Evaluación: métricas de las configuraciones en las pruebas" data-notebook-cellid="cell-tbl-eva-regimenes">
 <div class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:53:55.863826Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:53:55.863751Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:53:55.869913Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:53:55.869420Z&quot;}}" data-execution_count="20">
-<div id="tbl-eva-regimenes" class="cell quarto-float quarto-figure quarto-figure-center" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:53:55.863826Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:53:55.863751Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:53:55.869913Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:53:55.869420Z&quot;}}" data-execution_count="20">
+<div id="tbl-eva-regimenes" class="cell quarto-float quarto-figure quarto-figure-center" data-execution_count="20" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:53:55.863826Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:53:55.863751Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:53:55.869913Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:53:55.869420Z&quot;}}">
 <figure class="quarto-float quarto-float-tbl">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eva-regimenes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Tabla 3: Ratio de Sharpe neto de cada configuración en cada grupo de régimen de mercado, con la serie diaria media entre semillas, y días de cada grupo con rentabilidad: la primera sesión de prueba no la tiene, porque las carteras se forman a su cierre.
@@ -2899,7 +2960,7 @@ Tabla 3: Ratio de Sharpe neto de cada configuración en cada grupo de régimen 
 <h2><span class="kicker">Reserva</span>Corrección por selección</h2>
 <div class="quarto-embed-nb-cell" data-notebook="/Users/alex/Library/Mobile Documents/com~apple~CloudDocs/education/universidad/UAX/MUIA/tfm.nosync/experiments/09_analysis.ipynb" data-notebook-title="Contrastes de las hipótesis" data-notebook-cellid="cell-tbl-ana-dsr">
 <div class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:51:00.384015Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:51:00.383940Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:51:00.387799Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:51:00.387335Z&quot;}}" data-execution_count="13">
-<div id="tbl-ana-dsr" class="cell quarto-float quarto-figure quarto-figure-center" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:51:00.384015Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:51:00.383940Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:51:00.387799Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:51:00.387335Z&quot;}}" data-execution_count="13">
+<div id="tbl-ana-dsr" class="cell quarto-float quarto-figure quarto-figure-center" data-execution_count="13" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-01T07:51:00.384015Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-01T07:51:00.383940Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-01T07:51:00.387799Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-01T07:51:00.387335Z&quot;}}">
 <figure class="quarto-float quarto-float-tbl">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ana-dsr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Tabla 4: Ratio de Sharpe neto anualizado de cada configuración en los periodos de prueba, con la serie diaria media entre semillas, y DSR: probabilidad de que supere el máximo esperado por azar entre las configuraciones probadas, que da la última fila.
